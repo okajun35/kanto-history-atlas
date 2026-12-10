@@ -47,3 +47,6 @@ next-env.d.ts
 /.uv-cache/
 
 /data-src/
+
+# copied from node_modules at build time
+/public/maplibre/

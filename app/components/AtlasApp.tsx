@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Map as MapLibreMap, NavigationControl } from "maplibre-gl";
+import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 
 import { parseTextToCommands } from "@/lib/commandParser";
@@ -183,6 +183,8 @@ export default function AtlasApp() {
     const container = containerRef.current;
     if (!container) return;
 
+    // The bundler moves maplibre-gl.mjs, so point MapLibre at the worker copied to public/ (scripts/copy-maplibre-worker.mjs).
+    setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
     const map = new MapLibreMap({
       container,
       style: createMapStyle(),
