@@ -18,9 +18,11 @@ Kanto History Atlas の Phase 0 技術検証用アプリです。最初のシナ
 | --- | --- |
 | `app/` | Next.js App Router のページ、レイアウト、グローバルスタイル |
 | `components/` | 地図と操作 UI を構成する React コンポーネント |
-| `lib/` | テキストコマンドの変換や検証など、UI から分離したロジック |
+| `lib/` | テキストコマンドや歴史シードデータの検証など、UI から分離したロジック |
+| `data/seed/` | 歴史シナリオのシードデータ（JSON、データの正） |
 | `migrations/` | Amplify Gen 3 backend のデータベースへ適用する SQL マイグレーション |
-| `public/data/` | 加工済みの GeoJSON データ（生成物だがコミット対象） |
+| `public/data/` | 加工済みの GeoJSON と公開用シナリオ JSON（生成物だがコミット対象） |
+| `seeds/` | DB 投入用 SQL（生成物だがコミット対象） |
 | `scripts/` | データ準備、MapLibre Worker のコピー、結合テストなどのスクリプト |
 
 ## データの準備
@@ -32,6 +34,35 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 ```
 
 元データは `data-src/` にダウンロードされます。`data-src/` は gitignore 済みなのでコミットしません。生成される `public/data/edo-coast.geojson` と `public/data/edo-roads.geojson` はコミット対象です。
+
+## 歴史データ
+
+歴史シナリオのデータの正（source of truth）は `data/seed/<scenario>.json` です。シナリオごとに 1 ファイルを置き、`scenario`、`sources`、`sites`、`events`、`steps`、`claims` を持ちます。史跡・出来事・出典は slug で参照し、claim は出典のどの箇所が位置・日付・内容の何を裏付けるかを記録します。claim の `aspect` は `location`、`date`、`content` のいずれかです。
+
+検証の要点は次のとおりです。
+
+- slug は `^[a-z0-9]+(-[a-z0-9]+)*$` で、種類ごとに一意です。
+- `site_slug`、`event_slug`、`entity_slug`、`source_slug` の参照先が存在すること。
+- 座標は経度 138.9〜140.9、緯度 34.8〜36.6 の範囲内です。
+- 日付は `date_precision` と一致する形式で、存在する日付です。`end_date` は `start_date` 以降です。
+- 出来事と `display_year` はシナリオの `start_year`〜`end_year` の範囲内です。
+- `steps` は 1 からの連番で、published の出来事だけを参照できます。
+- published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"` の claim を少なくとも 1 件持ちます。
+- published の出来事が参照する史跡も published です。出典 URL は https で、`license` は必須です。
+
+生成と検証は次のコマンドで実行します。検証に失敗した場合は生成物を書きません。
+
+```bash
+npm run data:build
+```
+
+生成物は `public/data/scenarios/<scenario-slug>.json` と `seeds/<scenario-slug>.sql` です。どちらもレビューできるようコミット対象にします。公開用 JSON には published の史跡・出来事・steps と、それらの claim、claim が参照する出典だけが入ります。DB 用 SQL には draft も入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON を生成します。
+
+preview 環境への投入は、マイグレーション適用後に担当者が次のコマンドで行います（このリポジトリでの作業時には実行しません）。
+
+```bash
+AWS_REGION=ap-northeast-1 aws amplifygen3 backend seed --env preview --file seeds/<scenario-slug>.sql
+```
 
 ## ローカルでの開発
 
@@ -54,7 +85,7 @@ npm run lint
 npm run build
 ```
 
-- `npm test`: Vitest による単体テスト。UI コマンドの変換と検証を確認します。
+- `npm test`: Vitest による単体テスト。UI コマンド、歴史データ検証、公開用 JSON・SQL 生成の中核を確認します。
 - `npm run lint`: ESLint による静的検査です。
 - `npm run build`: 本番ビルドの確認です。
 

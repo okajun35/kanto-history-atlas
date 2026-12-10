@@ -1,0 +1,18 @@
+{
+  "scenario": {
+    "slug": "s06-black-ships",
+    "title": "ペリーの黒船来航",
+    "summary": "",
+    "start_year": 1853,
+    "end_year": 1854,
+    "default_camera": {
+      "center": [139.75, 35.4],
+      "zoom": 9
+    }
+  },
+  "sources": [],
+  "sites": [],
+  "events": [],
+  "steps": [],
+  "claims": []
+}

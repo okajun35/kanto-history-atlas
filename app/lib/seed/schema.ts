@@ -1,0 +1,127 @@
+import { z } from "zod";
+
+import { isValidDayString } from "./dates";
+
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const MAP_MIN_LON = 138.9;
+export const MAP_MAX_LON = 140.9;
+export const MAP_MIN_LAT = 34.8;
+export const MAP_MAX_LAT = 36.6;
+
+const slugSchema = z
+  .string()
+  .regex(SLUG_PATTERN, "slug は英小文字・数字・ハイフンだけを使い、ハイフンで区切ってください");
+
+const nonEmptyString = z.string().refine((value) => value.trim().length > 0, "空文字にできません");
+
+const longitudeSchema = z
+  .number()
+  .finite()
+  .min(MAP_MIN_LON, `経度は ${MAP_MIN_LON} 以上にしてください`)
+  .max(MAP_MAX_LON, `経度は ${MAP_MAX_LON} 以下にしてください`);
+
+const latitudeSchema = z
+  .number()
+  .finite()
+  .min(MAP_MIN_LAT, `緯度は ${MAP_MIN_LAT} 以上にしてください`)
+  .max(MAP_MAX_LAT, `緯度は ${MAP_MAX_LAT} 以下にしてください`);
+
+export const cameraSchema = z
+  .object({
+    center: z.tuple([longitudeSchema, latitudeSchema]),
+    zoom: z.number().finite().min(0, "zoom は 0 以上にしてください").max(24, "zoom は 24 以下にしてください"),
+  })
+  .strict();
+
+export const scenarioSchema = z
+  .object({
+    slug: slugSchema,
+    title: nonEmptyString,
+    summary: z.string(),
+    start_year: z.number().int(),
+    end_year: z.number().int(),
+    default_camera: cameraSchema,
+  })
+  .strict();
+
+export const sourceSchema = z
+  .object({
+    slug: slugSchema,
+    title: nonEmptyString,
+    publisher: nonEmptyString,
+    url: z.url().refine((value) => value.startsWith("https://"), "url は https にしてください"),
+    published: nonEmptyString,
+    accessed_at: z.string().refine(isValidDayString, "accessed_at は存在する YYYY-MM-DD 形式の日付にしてください"),
+    license: nonEmptyString,
+    kind: z.enum(["primary", "secondary", "dataset"]),
+    citation: nonEmptyString,
+  })
+  .strict();
+
+export const siteSchema = z
+  .object({
+    slug: slugSchema,
+    name: nonEmptyString,
+    site_type: nonEmptyString,
+    lon: longitudeSchema,
+    lat: latitudeSchema,
+    location_basis: z.enum(["original_site", "ruins", "monument", "reconstructed", "estimated"]),
+    description: z.string(),
+    publish_status: z.enum(["draft", "published"]),
+  })
+  .strict();
+
+export const eventSchema = z
+  .object({
+    slug: slugSchema,
+    title: nonEmptyString,
+    start_date: z.string(),
+    end_date: z.string().nullable(),
+    date_precision: z.enum(["day", "month", "year"]),
+    japanese_date: z.string().nullable().default(null),
+    site_slug: slugSchema.nullable(),
+    summary: z.string(),
+    publish_status: z.enum(["draft", "published"]),
+  })
+  .strict();
+
+export const stepSchema = z
+  .object({
+    seq: z.number().int().positive("seq は 1 以上の整数にしてください"),
+    event_slug: slugSchema,
+    display_year: z.number().int(),
+    camera: cameraSchema,
+  })
+  .strict();
+
+export const claimSchema = z
+  .object({
+    entity_type: z.enum(["site", "event"]),
+    entity_slug: slugSchema,
+    source_slug: slugSchema,
+    locator: nonEmptyString,
+    assertion: nonEmptyString,
+    certainty: z.enum(["confirmed", "estimated", "disputed"]),
+    aspect: z.enum(["location", "date", "content"]).nullish(),
+  })
+  .strict();
+
+export const seedDataSchema = z
+  .object({
+    scenario: scenarioSchema,
+    sources: z.array(sourceSchema),
+    sites: z.array(siteSchema),
+    events: z.array(eventSchema),
+    steps: z.array(stepSchema),
+    claims: z.array(claimSchema),
+  })
+  .strict();
+
+export type SeedDataInput = z.input<typeof seedDataSchema>;
+export type SeedData = z.output<typeof seedDataSchema>;
+export type ScenarioSeed = z.output<typeof scenarioSchema>;
+export type SourceSeed = z.output<typeof sourceSchema>;
+export type SiteSeed = z.output<typeof siteSchema>;
+export type EventSeed = z.output<typeof eventSchema>;
+export type StepSeed = z.output<typeof stepSchema>;
+export type ClaimSeed = z.output<typeof claimSchema>;

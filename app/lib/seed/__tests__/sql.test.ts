@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+
+import { buildSeedSql, escapeSqlString } from "../sql";
+import { validateSeedData, type SeedData } from "../validate";
+
+function seedWithQuotes(): SeedData {
+  const input = {
+    scenario: {
+      slug: "test-scenario",
+      title: "O'Neil の検証用シナリオ",
+      summary: "引用符 ' を含む架空データ",
+      start_year: 1853,
+      end_year: 1854,
+      default_camera: { center: [139.75, 35.4], zoom: 9 },
+    },
+    sources: [
+      {
+        slug: "test-source",
+        title: "架空の検証用史料",
+        publisher: "検証用出版者",
+        url: "https://example.com/source",
+        published: "1900",
+        accessed_at: "2026-12-10",
+        license: "Public domain",
+        kind: "primary",
+        citation: "検証用引用表記",
+      },
+    ],
+    sites: [
+      {
+        slug: "test-site",
+        name: "架空の検証用史跡",
+        site_type: "test-type",
+        lon: 139.7,
+        lat: 35.2,
+        location_basis: "estimated",
+        description: "実在しない検証用の説明",
+        publish_status: "draft",
+      },
+    ],
+    events: [
+      {
+        slug: "test-event",
+        title: "架空の検証用出来事",
+        start_date: "1853-07-08",
+        end_date: null,
+        date_precision: "day",
+        japanese_date: "検証用 '和暦'",
+        site_slug: "test-site",
+        summary: "実在しない検証用の出来事",
+        publish_status: "draft",
+      },
+    ],
+    steps: [],
+    claims: [
+      {
+        entity_type: "site",
+        entity_slug: "test-site",
+        source_slug: "test-source",
+        aspect: "location",
+        locator: "p. 1",
+        assertion: "O'Neil の位置という架空の主張",
+        certainty: "estimated",
+      },
+    ],
+  };
+  const result = validateSeedData(input);
+  if (!result.ok) throw new Error(`fixture must be valid: ${JSON.stringify(result.errors)}`);
+  return result.data;
+}
+
+function emptySeed(): SeedData {
+  const result = validateSeedData({
+    scenario: {
+      slug: "empty-scenario",
+      title: "空の検証用シナリオ",
+      summary: "",
+      start_year: 1853,
+      end_year: 1854,
+      default_camera: { center: [139.75, 35.4], zoom: 9 },
+    },
+    sources: [],
+    sites: [],
+    events: [],
+    steps: [],
+    claims: [],
+  });
+  if (!result.ok) throw new Error("empty fixture must be valid");
+  return result.data;
+}
+
+describe("escapeSqlString", () => {
+  it("シングルクォートを二重化して文字列を引用する", () => {
+    expect(escapeSqlString("O'Neil 'test'")).toBe("'O''Neil ''test'''");
+  });
+});
+
+describe("buildSeedSql", () => {
+  it("シングルクォートを含む値を正しくエスケープする", () => {
+    const sql = buildSeedSql(seedWithQuotes());
+    expect(sql).toContain("'O''Neil の検証用シナリオ'");
+    expect(sql).toContain("'O''Neil の位置という架空の主張'");
+    expect(sql).toContain("'検証用 ''和暦'''");
+    expect(sql).not.toContain("'O'Neil");
+  });
+
+  it("トランザクションと slug キーの upsert を含む", () => {
+    const sql = buildSeedSql(seedWithQuotes());
+    expect(sql).toMatch(/^begin;\n/);
+    expect(sql).toMatch(/\ncommit;\n?$/);
+    expect(sql).toContain("insert into public.scenarios");
+    expect(sql).toContain("insert into public.historical_sites");
+    expect(sql).toContain("insert into public.historical_sources");
+    expect(sql).toContain("insert into public.historical_events");
+    expect(sql).toContain("on conflict (slug) do update");
+    expect(sql).toContain("extensions.st_makepoint");
+    expect(sql).toContain("'draft'");
+  });
+
+  it("seed に無くなったレコードを消す削除文を含む", () => {
+    const sql = buildSeedSql(seedWithQuotes());
+    expect(sql).toContain("delete from public.scenario_sites");
+    expect(sql).toContain("delete from public.historical_events");
+    expect(sql).toContain("delete from public.scenario_steps");
+    expect(sql).toContain("delete from public.feature_sources");
+    expect(sql).toContain("delete from public.historical_sources");
+    expect(sql).toContain("ss.scenario_id <>");
+  });
+
+  it("配列の入力順が変わっても同じ SQL を生成する", () => {
+    const seed = seedWithQuotes();
+    const reordered = {
+      ...seed,
+      sources: [...seed.sources].reverse(),
+      sites: [...seed.sites].reverse(),
+      events: [...seed.events].reverse(),
+      steps: [...seed.steps].reverse(),
+      claims: [...seed.claims].reverse(),
+    };
+
+    expect(buildSeedSql(reordered)).toBe(buildSeedSql(seed));
+  });
+
+  it("同じ入力からは常に同じ SQL を生成する", () => {
+    const seed = seedWithQuotes();
+    expect(buildSeedSql(seed)).toBe(buildSeedSql(seed));
+  });
+
+  it("空のシナリオでも scenario upsert と削除文を生成する", () => {
+    const sql = buildSeedSql(emptySeed());
+    expect(sql).toContain("insert into public.scenarios");
+    expect(sql).toContain("expected_site_slugs");
+    expect(sql).toContain("select cast(null as text) as slug where false");
+    expect(sql).not.toContain("insert into public.historical_sites");
+  });
+});

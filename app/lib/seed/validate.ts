@@ -1,0 +1,199 @@
+import type { z } from "zod";
+
+import { isValidDateForPrecision } from "./dates";
+import { seedDataSchema, type SeedData } from "./schema";
+
+export type { SeedData } from "./schema";
+export type { DatePrecision } from "./dates";
+
+export type ValidationIssue = {
+  path: string;
+  message: string;
+};
+
+export type ValidationResult =
+  | { ok: true; data: SeedData; errors: [] }
+  | { ok: false; errors: ValidationIssue[] };
+
+function formatZodPath(path: PropertyKey[]): string {
+  let formatted = "";
+  for (const part of path) {
+    if (typeof part === "number") {
+      formatted += `[${part}]`;
+    } else {
+      formatted += formatted.length === 0 ? String(part) : `.${String(part)}`;
+    }
+  }
+  return formatted.length === 0 ? "(root)" : formatted;
+}
+
+function zodIssues(error: z.ZodError): ValidationIssue[] {
+  return error.issues.map((issue) => ({
+    path: formatZodPath(issue.path),
+    message: issue.message,
+  }));
+}
+
+function yearOf(date: string): number {
+  return Number(date.slice(0, 4));
+}
+
+function pushUniqueSlugErrors(records: readonly { slug: string }[], kind: "sources" | "sites" | "events", errors: ValidationIssue[]): void {
+  const firstIndexBySlug = new Map<string, number>();
+  records.forEach((record, index) => {
+    const firstIndex = firstIndexBySlug.get(record.slug);
+    if (firstIndex === undefined) {
+      firstIndexBySlug.set(record.slug, index);
+      return;
+    }
+    errors.push({
+      path: `${kind}[${index}].slug`,
+      message: `slug "${record.slug}" は ${kind}[${firstIndex}] と重複しています`,
+    });
+  });
+}
+
+export function validateSeedData(input: unknown): ValidationResult {
+  const parsed = seedDataSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, errors: zodIssues(parsed.error) };
+  }
+
+  const data = parsed.data;
+  const errors: ValidationIssue[] = [];
+  const add = (path: string, message: string) => errors.push({ path, message });
+
+  if (data.scenario.start_year > data.scenario.end_year) {
+    add("scenario.end_year", "end_year は start_year 以降にしてください");
+  }
+
+  pushUniqueSlugErrors(data.sources, "sources", errors);
+  pushUniqueSlugErrors(data.sites, "sites", errors);
+  pushUniqueSlugErrors(data.events, "events", errors);
+
+  const siteSlugs = new Set(data.sites.map((site) => site.slug));
+  const eventSlugs = new Set(data.events.map((event) => event.slug));
+  const sourceSlugs = new Set(data.sources.map((source) => source.slug));
+  const siteBySlug = new Map(data.sites.map((site) => [site.slug, site]));
+  const eventBySlug = new Map(data.events.map((event) => [event.slug, event]));
+
+  data.events.forEach((event, index) => {
+    const path = `events[${index}]`;
+    if (event.site_slug !== null && !siteSlugs.has(event.site_slug)) {
+      add(`${path}.site_slug`, `参照先の史跡 "${event.site_slug}" が存在しません`);
+    }
+
+    const precision = event.date_precision;
+    const startIsValid = isValidDateForPrecision(event.start_date, precision);
+    if (!startIsValid) {
+      add(
+        `${path}.start_date`,
+        `date_precision が "${precision}" の場合は存在する ${precision === "day" ? "YYYY-MM-DD" : precision === "month" ? "YYYY-MM" : "YYYY"} 形式の日付にしてください`,
+      );
+    }
+
+    let endIsValid = true;
+    if (event.end_date !== null) {
+      endIsValid = isValidDateForPrecision(event.end_date, precision);
+      if (!endIsValid) {
+        add(
+          `${path}.end_date`,
+          `date_precision が "${precision}" の場合は start_date と同じ精度の存在する日付にしてください`,
+        );
+      } else if (startIsValid && event.end_date < event.start_date) {
+        add(`${path}.end_date`, "end_date は start_date 以降にしてください");
+      }
+    }
+
+    if (startIsValid) {
+      const startYear = yearOf(event.start_date);
+      if (startYear < data.scenario.start_year || startYear > data.scenario.end_year) {
+        add(
+          `${path}.start_date`,
+          `出来事の年 ${startYear} は scenario の範囲 ${data.scenario.start_year}〜${data.scenario.end_year} 内にしてください`,
+        );
+      }
+    }
+    if (event.end_date !== null && endIsValid) {
+      const endYear = yearOf(event.end_date);
+      if (endYear < data.scenario.start_year || endYear > data.scenario.end_year) {
+        add(
+          `${path}.end_date`,
+          `出来事の年 ${endYear} は scenario の範囲 ${data.scenario.start_year}〜${data.scenario.end_year} 内にしてください`,
+        );
+      }
+    }
+
+    if (event.publish_status === "published" && event.site_slug !== null) {
+      const site = siteBySlug.get(event.site_slug);
+      if (site && site.publish_status !== "published") {
+        add(`${path}.site_slug`, `published の出来事が参照する史跡 "${event.site_slug}" も published にしてください`);
+      }
+    }
+  });
+
+  const sortedSeqs = data.steps.map((step) => step.seq).sort((a, b) => a - b);
+  const expectedSeqs = data.steps.map((_, index) => index + 1);
+  if (sortedSeqs.join(",") !== expectedSeqs.join(",")) {
+    add("steps", `seq は 1 から始まる連番にしてください（現在: ${sortedSeqs.join(", ")}）`);
+  }
+
+  const seenSeqs = new Set<number>();
+  data.steps.forEach((step, index) => {
+    const path = `steps[${index}]`;
+    if (seenSeqs.has(step.seq)) {
+      add(`${path}.seq`, `seq ${step.seq} が重複しています`);
+    }
+    seenSeqs.add(step.seq);
+
+    const event = eventBySlug.get(step.event_slug);
+    if (!event) {
+      add(`${path}.event_slug`, `参照先の出来事 "${step.event_slug}" が存在しません`);
+    } else if (event.publish_status !== "published") {
+      add(`${path}.event_slug`, `steps は published の出来事だけを参照できます（"${step.event_slug}" は ${event.publish_status}）`);
+    }
+
+    if (step.display_year < data.scenario.start_year || step.display_year > data.scenario.end_year) {
+      add(
+        `${path}.display_year`,
+        `display_year ${step.display_year} は scenario の範囲 ${data.scenario.start_year}〜${data.scenario.end_year} 内にしてください`,
+      );
+    }
+  });
+
+  data.claims.forEach((claim, index) => {
+    const path = `claims[${index}]`;
+    const entityExists = claim.entity_type === "site" ? siteSlugs.has(claim.entity_slug) : eventSlugs.has(claim.entity_slug);
+    if (!entityExists) {
+      add(`${path}.entity_slug`, `参照先の ${claim.entity_type} "${claim.entity_slug}" が存在しません`);
+    }
+    if (!sourceSlugs.has(claim.source_slug)) {
+      add(`${path}.source_slug`, `参照先の出典 "${claim.source_slug}" が存在しません`);
+    }
+  });
+
+  data.sites.forEach((site, index) => {
+    if (site.publish_status !== "published") return;
+    const claims = data.claims.filter((claim) => claim.entity_type === "site" && claim.entity_slug === site.slug);
+    if (claims.length === 0) {
+      add(`sites[${index}]`, `published の史跡 "${site.slug}" は 1 件以上の claim が必要です`);
+    }
+    if (!claims.some((claim) => claim.aspect === "location")) {
+      add(`sites[${index}]`, `published の史跡 "${site.slug}" は aspect "location" の claim が必要です`);
+    }
+  });
+
+  data.events.forEach((event, index) => {
+    if (event.publish_status !== "published") return;
+    const claims = data.claims.filter((claim) => claim.entity_type === "event" && claim.entity_slug === event.slug);
+    if (claims.length === 0) {
+      add(`events[${index}]`, `published の出来事 "${event.slug}" は 1 件以上の claim が必要です`);
+    }
+    if (!claims.some((claim) => claim.aspect === "date")) {
+      add(`events[${index}]`, `published の出来事 "${event.slug}" は aspect "date" の claim が必要です`);
+    }
+  });
+
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data, errors: [] };
+}
