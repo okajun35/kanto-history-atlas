@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:nearby": "bash scripts/test_nearby_preview.sh"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
