@@ -1,4 +1,5 @@
-import { LAYER_IDS, type LayerId, type MapCommand } from "./mapCommands";
+import { LAYER_IDS, type LayerId, type MapCommand, type PlaybackAction } from "./mapCommands";
+import type { EventSeed, SeedData, SiteSeed, StepSeed } from "./seed/schema";
 
 export interface TextCommandParseResult {
   matched: boolean;
@@ -6,13 +7,18 @@ export interface TextCommandParseResult {
   message?: string;
 }
 
+export interface TextCommandParseOptions {
+  scenario?: SeedData;
+}
+
 export const COMMAND_USAGE_MESSAGE =
-  "使える言い方の例: 「海岸線を表示して」「海岸線を消して」「街道を表示して」「陰影を消して」「東京湾を見せて」「関東全体を表示して」";
+  "使える言い方の例: 「海岸線を表示して」「海岸線を消して」「史跡を消して」「東京湾を見せて」「再生」「次へ」「久里浜を見せて」";
 
 const LAYER_KEYWORDS: ReadonlyArray<{ layerId: LayerId; keywords: string[] }> = [
   { layerId: "hillshade", keywords: ["陰影", "地形"] },
   { layerId: "edo-coast", keywords: ["海岸線"] },
   { layerId: "edo-roads", keywords: ["街道"] },
+  { layerId: "sites", keywords: ["史跡"] },
 ];
 
 const PRESET_KEYWORDS = [
@@ -22,18 +28,224 @@ const PRESET_KEYWORDS = [
 
 const NEGATIVE_PATTERN = /(消して|非表示|消す|隠して|表示しない|消去)/;
 
-export function parseTextToCommands(text: string): TextCommandParseResult {
+const PLAYBACK_KEYWORDS: ReadonlyArray<{ keyword: string; action: PlaybackAction; weak: boolean }> = [
+  { keyword: "一時停止", action: "pause", weak: false },
+  { keyword: "戻って", action: "prev", weak: false },
+  { keyword: "始めて", action: "play", weak: true },
+  { keyword: "止めて", action: "pause", weak: true },
+  { keyword: "再生", action: "play", weak: false },
+  { keyword: "次へ", action: "next", weak: false },
+  { keyword: "次に", action: "next", weak: false },
+  { keyword: "前へ", action: "prev", weak: false },
+  { keyword: "前に", action: "prev", weak: false },
+  { keyword: "停止", action: "pause", weak: true },
+  { keyword: "次", action: "next", weak: true },
+  { keyword: "前", action: "prev", weak: true },
+];
+
+const TRAILING_GENERIC_SITE_WORDS = ["記念碑", "資料館", "公園", "跡地", "跡"] as const;
+
+type AliasSource = "base" | "inner" | "keyword" | "event";
+
+interface SiteAlias {
+  alias: string;
+  source: AliasSource;
+  eventLinked: boolean;
+}
+
+interface SiteMatch {
+  site: SiteSeed;
+  index: number;
+  score: number;
+  alias: string;
+  siteOrder: number;
+}
+
+function layerStopRequested(text: string, layerIds: readonly LayerId[]): boolean {
+  return layerIds.some((layerId) => {
+    const entry = LAYER_KEYWORDS.find((candidate) => candidate.layerId === layerId);
+    return entry?.keywords.some((keyword) => {
+      const keywordIndex = text.indexOf(keyword);
+      if (keywordIndex < 0) return false;
+      const afterKeyword = text.slice(keywordIndex + keyword.length);
+      return /^[^。、，,]{0,8}止めて/.test(afterKeyword);
+    });
+  });
+}
+
+function playbackCommands(text: string, skipWeakPause: boolean): MapCommand[] {
+  interface KeywordMatch {
+    keyword: string;
+    action: PlaybackAction;
+    weak: boolean;
+    index: number;
+  }
+
+  const matches: KeywordMatch[] = [];
+  for (const entry of PLAYBACK_KEYWORDS) {
+    let searchFrom = 0;
+    while (searchFrom < text.length) {
+      const index = text.indexOf(entry.keyword, searchFrom);
+      if (index < 0) break;
+      matches.push({ ...entry, index });
+      searchFrom = index + entry.keyword.length;
+    }
+  }
+
+  matches.sort((left, right) => left.index - right.index || right.keyword.length - left.keyword.length);
+  const selected: KeywordMatch[] = [];
+  let coveredEnd = -1;
+  for (const match of matches) {
+    if (match.index < coveredEnd) continue;
+    selected.push(match);
+    coveredEnd = match.index + match.keyword.length;
+  }
+
+  return selected
+    .filter((match) => !(skipWeakPause && match.weak && match.action === "pause"))
+    .map((match) => ({ name: "control_playback", args: { action: match.action } }));
+}
+
+function addAlias(aliases: Map<string, SiteAlias>, value: string, source: AliasSource, eventLinked = false): void {
+  const alias = value.trim();
+  if (alias.length < 2) return;
+  const existing = aliases.get(alias);
+  if (!existing) {
+    aliases.set(alias, { alias, source, eventLinked });
+    return;
+  }
+  aliases.set(alias, { ...existing, eventLinked: existing.eventLinked || eventLinked });
+}
+
+function suffixVariants(value: string): string[] {
+  const variants = [value];
+  let current = value;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const suffix of TRAILING_GENERIC_SITE_WORDS) {
+      if (current.endsWith(suffix) && current.length > suffix.length) {
+        current = current.slice(0, -suffix.length);
+        variants.push(current);
+        changed = true;
+      }
+    }
+  }
+  return variants;
+}
+
+function splitSiteName(name: string): { base: string; inners: string[] } {
+  const inners = [...name.matchAll(/[（(]([^）)]+)[）)]/g)].map((match) => match[1].trim()).filter(Boolean);
+  const base = name.replace(/[（(][^）)]*[）)]/g, "").trim();
+  return { base, inners };
+}
+
+function locationPrefixFromTitle(title: string): string | null {
+  const match = title.match(/^([^にでがをはの、。]{2,12})[にでがをはの]/u);
+  return match?.[1] ?? null;
+}
+
+function addTreatyAliases(aliases: Map<string, SiteAlias>, text: string, source: AliasSource, eventLinked: boolean): void {
+  if (!text.includes("条約")) return;
+  addAlias(aliases, "条約", source, eventLinked);
+  const match = text.match(/[^\s（）()の]*条約/u);
+  if (match) addAlias(aliases, match[0], source, eventLinked);
+}
+
+function siteAliases(site: SiteSeed, events: readonly EventSeed[]): SiteAlias[] {
+  const aliases = new Map<string, SiteAlias>();
+  const { base, inners } = splitSiteName(site.name);
+
+  for (const variant of suffixVariants(base)) addAlias(aliases, variant, "base");
+  for (const inner of inners) {
+    if (inner.length < 3) continue;
+    for (const variant of suffixVariants(inner)) addAlias(aliases, variant, "inner");
+  }
+
+  if (base.includes("台場")) addAlias(aliases, "台場", "keyword");
+  addTreatyAliases(aliases, base, "keyword", false);
+  for (const inner of inners) addTreatyAliases(aliases, inner, "keyword", false);
+
+  const linkedEvents = events.filter((event) => event.site_slug === site.slug);
+  for (const event of linkedEvents) {
+    const prefix = locationPrefixFromTitle(event.title);
+    if (prefix) addAlias(aliases, prefix, "event", true);
+    addTreatyAliases(aliases, event.title, "event", true);
+  }
+
+  return [...aliases.values()];
+}
+
+function aliasScore(alias: SiteAlias, site: SiteSeed, events: readonly EventSeed[]): number {
+  const sourceScore: Record<AliasSource, number> = { base: 8, inner: 6, event: 5, keyword: 3 };
+  const linkedEventBonus = events.some((event) => event.site_slug === site.slug && event.title.includes(alias.alias)) ? 15 : 0;
+  return alias.alias.length * 10 + sourceScore[alias.source] + linkedEventBonus + (alias.eventLinked ? 4 : 0);
+}
+
+function findSiteMatch(text: string, scenario: SeedData): SiteMatch | null {
+  const matches: SiteMatch[] = [];
+  scenario.sites.forEach((site, siteOrder) => {
+    for (const alias of siteAliases(site, scenario.events)) {
+      const index = text.indexOf(alias.alias);
+      if (index < 0) continue;
+      matches.push({
+        site,
+        index,
+        score: aliasScore(alias, site, scenario.events),
+        alias: alias.alias,
+        siteOrder,
+      });
+    }
+  });
+
+  if (matches.length === 0) return null;
+  matches.sort(
+    (left, right) =>
+      right.score - left.score ||
+      left.index - right.index ||
+      left.siteOrder - right.siteOrder ||
+      (left.site.slug < right.site.slug ? -1 : left.site.slug > right.site.slug ? 1 : 0),
+  );
+  const bestScore = matches[0].score;
+  const bestIndex = matches[0].index;
+  const best = matches.find((match) => match.score === bestScore && match.index === bestIndex);
+  return best ?? matches[0];
+}
+
+function stepForSite(scenario: SeedData, siteSlug: string): StepSeed | undefined {
+  const eventsBySlug = new Map(scenario.events.map((event) => [event.slug, event]));
+  return [...scenario.steps]
+    .sort((left, right) => left.seq - right.seq)
+    .find((step) => eventsBySlug.get(step.event_slug)?.site_slug === siteSlug);
+}
+
+function yearStepCommands(text: string, scenario: SeedData, existingSeqs: Set<number>): MapCommand[] {
+  const commands: MapCommand[] = [];
+  const yearPattern = /(^|\D)(\d{4})(?=年|\D|$)/g;
+  for (const match of text.matchAll(yearPattern)) {
+    const year = Number(match[2]);
+    if (year < scenario.scenario.start_year || year > scenario.scenario.end_year) continue;
+    const step = [...scenario.steps].sort((left, right) => left.seq - right.seq).find((candidate) => candidate.display_year === year);
+    if (!step || existingSeqs.has(step.seq)) continue;
+    existingSeqs.add(step.seq);
+    commands.push({ name: "select_step", args: { seq: step.seq } });
+  }
+  return commands;
+}
+
+export function parseTextToCommands(text: string, options: TextCommandParseOptions = {}): TextCommandParseResult {
   const normalized = text.trim();
   const commands: MapCommand[] = [];
   if (!normalized) {
     return { matched: false, commands, message: COMMAND_USAGE_MESSAGE };
   }
 
-  const enabled = !NEGATIVE_PATTERN.test(normalized);
   const layerIds = LAYER_IDS.filter((layerId) => {
     const entry = LAYER_KEYWORDS.find((candidate) => candidate.layerId === layerId);
     return entry?.keywords.some((keyword) => normalized.includes(keyword));
   });
+  const layerStopped = layerStopRequested(normalized, layerIds);
+  const enabled = !NEGATIVE_PATTERN.test(normalized) && !layerStopped;
 
   if (layerIds.length > 0) {
     commands.push({ name: "set_layers", args: { layer_ids: layerIds, enabled } });
@@ -49,6 +261,25 @@ export function parseTextToCommands(text: string): TextCommandParseResult {
   for (const entry of presetMatches) {
     commands.push({ name: "fly_to_preset", args: { preset: entry.preset } });
   }
+
+  const selectedStepSeqs = new Set<number>();
+  let siteMatch: SiteMatch | null = null;
+  if (options.scenario) {
+    siteMatch = findSiteMatch(normalized, options.scenario);
+    if (siteMatch) {
+      const step = stepForSite(options.scenario, siteMatch.site.slug);
+      if (step) {
+        selectedStepSeqs.add(step.seq);
+        commands.push({ name: "select_step", args: { seq: step.seq } });
+      }
+    }
+    commands.push(...yearStepCommands(normalized, options.scenario, selectedStepSeqs));
+    if (siteMatch) {
+      commands.push({ name: "focus_site", args: { site_slug: siteMatch.site.slug } });
+    }
+  }
+
+  commands.push(...playbackCommands(normalized, layerStopped));
 
   if (commands.length === 0) {
     return { matched: false, commands, message: COMMAND_USAGE_MESSAGE };

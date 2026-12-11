@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { parseTextToCommands } from "../commandParser";
 import { MapController, validateMapCommand } from "../mapCommands";
+import type { SeedData } from "../seed/schema";
 
 describe("parseTextToCommands", () => {
   it("海岸線の表示を set_layers コマンドに変換する", () => {
@@ -183,5 +184,298 @@ describe("MapController", () => {
     expect(actions.setLayers).not.toHaveBeenCalled();
     expect(actions.flyToPreset).not.toHaveBeenCalled();
     if (result.status === "rejected") expect(result.reason).toContain("許可されていないコマンド");
+  });
+});
+
+function parserScenario(): SeedData {
+  return {
+    scenario: {
+      slug: "command-test",
+      title: "コマンドテスト用シナリオ",
+      summary: "実在の史実を表さない fixture",
+      start_year: 1853,
+      end_year: 1854,
+      default_camera: { center: [139.75, 35.4], zoom: 9 },
+    },
+    sources: [],
+    sites: [
+      {
+        slug: "perry-landing-monument",
+        name: "ペリー上陸記念碑（ペリー公園）",
+        site_type: "monument",
+        lon: 139.712,
+        lat: 35.224,
+        location_basis: "monument",
+        description: "",
+        publish_status: "published",
+      },
+      {
+        slug: "uraga-bugyosho-site",
+        name: "浦賀奉行所跡",
+        site_type: "magistrate_office",
+        lon: 139.719,
+        lat: 35.236,
+        location_basis: "ruins",
+        description: "",
+        publish_status: "published",
+      },
+      {
+        slug: "uraga-tomyodo",
+        name: "燈明堂（浦賀）",
+        site_type: "lighthouse",
+        lon: 139.729,
+        lat: 35.232,
+        location_basis: "reconstructed",
+        description: "",
+        publish_status: "published",
+      },
+      {
+        slug: "shinagawa-daiba-3",
+        name: "品川台場（第三台場）",
+        site_type: "battery",
+        lon: 139.772,
+        lat: 35.633,
+        location_basis: "original_site",
+        description: "",
+        publish_status: "published",
+      },
+      {
+        slug: "shinagawa-daiba-6",
+        name: "品川台場（第六台場）",
+        site_type: "battery",
+        lon: 139.766,
+        lat: 35.633,
+        location_basis: "original_site",
+        description: "",
+        publish_status: "published",
+      },
+      {
+        slug: "yokohama-treaty-site",
+        name: "日米和親条約締結の地（横浜開港資料館）",
+        site_type: "treaty_site",
+        lon: 139.644,
+        lat: 35.447,
+        location_basis: "original_site",
+        description: "",
+        publish_status: "published",
+      },
+    ],
+    events: [
+      {
+        slug: "kurihama-landing",
+        title: "久里浜に上陸し、大統領の国書を渡す",
+        start_date: "1853-07-14",
+        end_date: null,
+        date_precision: "day",
+        japanese_date: null,
+        site_slug: "perry-landing-monument",
+        summary: "",
+        publish_status: "published",
+      },
+      {
+        slug: "daiba-construction",
+        title: "品川台場の築造が始まる",
+        start_date: "1853",
+        end_date: null,
+        date_precision: "year",
+        japanese_date: null,
+        site_slug: "shinagawa-daiba-3",
+        summary: "",
+        publish_status: "published",
+      },
+      {
+        slug: "treaty",
+        title: "横浜で日米和親条約を締結",
+        start_date: "1854-03-31",
+        end_date: null,
+        date_precision: "day",
+        japanese_date: null,
+        site_slug: "yokohama-treaty-site",
+        summary: "",
+        publish_status: "published",
+      },
+    ],
+    steps: [
+      { seq: 1, event_slug: "kurihama-landing", display_year: 1853, camera: { center: [139.712, 35.224], zoom: 13 } },
+      { seq: 2, event_slug: "daiba-construction", display_year: 1853, camera: { center: [139.772, 35.633], zoom: 13 } },
+      { seq: 3, event_slug: "treaty", display_year: 1854, camera: { center: [139.644, 35.447], zoom: 14 } },
+    ],
+    claims: [],
+  };
+}
+
+describe("parseTextToCommands の再生・シナリオ操作", () => {
+  it.each([
+    ["再生して", "play"],
+    ["始めて", "play"],
+    ["止めて", "pause"],
+    ["一時停止して", "pause"],
+    ["次へ", "next"],
+    ["次", "next"],
+    ["前へ", "prev"],
+    ["戻って", "prev"],
+  ] as const)("%s を playback %s に変換する", (text, action) => {
+    const result = parseTextToCommands(text);
+    expect(result.commands).toEqual([{ name: "control_playback", args: { action } }]);
+  });
+
+  it("レイヤー名を含む「止めて」は再生停止ではなくレイヤー操作として解釈する", () => {
+    const result = parseTextToCommands("海岸線の表示を止めて");
+    expect(result.commands).toEqual([
+      {
+        name: "set_layers",
+        args: { layer_ids: ["edo-coast"], enabled: false },
+      },
+    ]);
+  });
+
+  it("史跡レイヤーの表示切替を解釈する", () => {
+    expect(parseTextToCommands("史跡を消して").commands).toEqual([
+      {
+        name: "set_layers",
+        args: { layer_ids: ["sites"], enabled: false },
+      },
+    ]);
+  });
+
+  it.each([
+    ["浦賀奉行所", "uraga-bugyosho-site"],
+    ["久里浜", "perry-landing-monument"],
+    ["ペリー", "perry-landing-monument"],
+    ["燈明堂", "uraga-tomyodo"],
+    ["第三台場", "shinagawa-daiba-3"],
+    ["第六台場", "shinagawa-daiba-6"],
+    ["台場", "shinagawa-daiba-3"],
+    ["条約", "yokohama-treaty-site"],
+    ["横浜", "yokohama-treaty-site"],
+  ] as const)("%s を対応する史跡への focus_site に変換する", (keyword, siteSlug) => {
+    const result = parseTextToCommands(`${keyword}を見せて`, { scenario: parserScenario() });
+    expect(result.commands).toContainEqual({ name: "focus_site", args: { site_slug: siteSlug } });
+  });
+
+  it("史跡に対応する出来事がある場合は先にその step を選ぶ", () => {
+    const result = parseTextToCommands("久里浜を見せて", { scenario: parserScenario() });
+    expect(result.commands).toEqual([
+      { name: "select_step", args: { seq: 1 } },
+      { name: "focus_site", args: { site_slug: "perry-landing-monument" } },
+    ]);
+  });
+
+  it("条約の語では条約締結の step と史跡の両方を選ぶ", () => {
+    const result = parseTextToCommands("条約を見せて", { scenario: parserScenario() });
+    expect(result.commands).toEqual([
+      { name: "select_step", args: { seq: 3 } },
+      { name: "focus_site", args: { site_slug: "yokohama-treaty-site" } },
+    ]);
+  });
+
+  it("西暦年から最初に一致する step を選ぶ", () => {
+    const result = parseTextToCommands("1854年を表示して", { scenario: parserScenario() });
+    expect(result.commands).toContainEqual({ name: "select_step", args: { seq: 3 } });
+  });
+
+  it("シナリオがなければ史跡名だけでは focus_site を作らない", () => {
+    const result = parseTextToCommands("久里浜を見せて");
+    expect(result.commands.some((command) => command.name === "focus_site")).toBe(false);
+  });
+});
+
+describe("validateMapCommand のシナリオ操作", () => {
+  const context = {
+    stepSeqs: [1, 2, 3],
+    siteSlugs: ["alpha-site", "beta-site"],
+  };
+
+  it.each(["play", "pause", "next", "prev"] as const)("正しい control_playback %s を受理する", (action) => {
+    expect(
+      validateMapCommand({ name: "control_playback", args: { action } }, context),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("不正な playback action を拒否する", () => {
+    expect(
+      validateMapCommand({ name: "control_playback", args: { action: "rewind" } }, context).ok,
+    ).toBe(false);
+    expect(
+      validateMapCommand({ name: "control_playback", args: { action: "play", speed: 2 } }, context).ok,
+    ).toBe(false);
+  });
+
+  it("存在する seq の select_step だけを受理する", () => {
+    expect(validateMapCommand({ name: "select_step", args: { seq: 2 } }, context)).toMatchObject({ ok: true });
+    expect(validateMapCommand({ name: "select_step", args: { seq: 4 } }, context).ok).toBe(false);
+    expect(validateMapCommand({ name: "select_step", args: { seq: 1.5 } }, context).ok).toBe(false);
+    expect(validateMapCommand({ name: "select_step", args: { seq: "2" } }, context).ok).toBe(false);
+  });
+
+  it("seq の一覧がない select_step は受理しない", () => {
+    const result = validateMapCommand({ name: "select_step", args: { seq: 1 } });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("seq");
+  });
+
+  it("存在する史跡 slug の focus_site だけを受理する", () => {
+    expect(
+      validateMapCommand({ name: "focus_site", args: { site_slug: "alpha-site" } }, context),
+    ).toMatchObject({ ok: true });
+    expect(
+      validateMapCommand({ name: "focus_site", args: { site_slug: "missing-site" } }, context).ok,
+    ).toBe(false);
+    expect(validateMapCommand({ name: "focus_site", args: { site_slug: 1 } }, context).ok).toBe(false);
+  });
+
+  it("史跡 slug の一覧がない focus_site は受理しない", () => {
+    const result = validateMapCommand({ name: "focus_site", args: { site_slug: "alpha-site" } });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("slug");
+  });
+
+  it("set_layers で sites レイヤーを受理する", () => {
+    expect(
+      validateMapCommand({ name: "set_layers", args: { layer_ids: ["sites"], enabled: true } }),
+    ).toMatchObject({ ok: true });
+  });
+});
+
+describe("MapController のシナリオ操作", () => {
+  it("再生・step 選択・史跡フォーカスをアクションへ渡す", () => {
+    const actions = {
+      setLayers: vi.fn(),
+      flyToPreset: vi.fn(),
+      controlPlayback: vi.fn(),
+      selectStep: vi.fn(),
+      focusSite: vi.fn(),
+    };
+    const context = { stepSeqs: [1, 2], siteSlugs: ["alpha-site"] };
+    const controller = new MapController(actions, context);
+
+    expect(controller.execute({ name: "control_playback", args: { action: "play" } })).toMatchObject({
+      status: "executed",
+    });
+    expect(actions.controlPlayback).toHaveBeenCalledWith("play");
+
+    expect(controller.execute({ name: "select_step", args: { seq: 2 } })).toMatchObject({ status: "executed" });
+    expect(actions.selectStep).toHaveBeenCalledWith(2);
+
+    expect(controller.execute({ name: "focus_site", args: { site_slug: "alpha-site" } })).toMatchObject({
+      status: "executed",
+    });
+    expect(actions.focusSite).toHaveBeenCalledWith("alpha-site");
+  });
+
+  it("シナリオのコンテキストに合わないコマンドは実行しない", () => {
+    const actions = {
+      setLayers: vi.fn(),
+      flyToPreset: vi.fn(),
+      controlPlayback: vi.fn(),
+      selectStep: vi.fn(),
+      focusSite: vi.fn(),
+    };
+    const controller = new MapController(actions, { stepSeqs: [1], siteSlugs: ["alpha-site"] });
+
+    expect(controller.execute({ name: "select_step", args: { seq: 99 } }).status).toBe("rejected");
+    expect(controller.execute({ name: "focus_site", args: { site_slug: "missing" } }).status).toBe("rejected");
+    expect(actions.selectStep).not.toHaveBeenCalled();
+    expect(actions.focusSite).not.toHaveBeenCalled();
   });
 });
