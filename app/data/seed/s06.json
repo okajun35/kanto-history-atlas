@@ -156,7 +156,7 @@
       "lat": 35.224175,
       "location_basis": "monument",
       "description": "1853年7月14日（嘉永6年6月9日）にペリーが上陸し、浦賀奉行がアメリカ大統領の国書を受け取った場所に建つ記念碑。碑は明治34年（1901年）7月に建てられた。地図上の点は記念碑の位置で、上陸地点はこの付近。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "uraga-bugyosho-site",
@@ -166,7 +166,7 @@
       "lat": 35.236488,
       "location_basis": "ruins",
       "description": "享保5年（1720年）に開設された浦賀奉行所の跡地（浦賀奉行所跡地公園）。江戸を往来する船の検査などを担い、1853年のペリー来航では奉行所の役人が交渉にあたり、久里浜で国書を受け取ることになった。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "uraga-tomyodo",
@@ -176,7 +176,7 @@
       "lat": 35.23283333,
       "location_basis": "reconstructed",
       "description": "江戸時代に浦賀港の入口・燈明崎にあった和式灯台の跡地（横須賀市指定史跡）。現在の建物は石垣の上に復元されたもの。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "shinagawa-daiba-3",
@@ -186,7 +186,7 @@
       "lat": 35.633333333,
       "location_basis": "original_site",
       "description": "ペリー来航を受け、幕府が江戸湾防備のために品川沖に築いた台場（砲台）の一つ。第三台場と第六台場が現存し、大正15年（1926年）に国の史跡に指定された。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "shinagawa-daiba-6",
@@ -196,7 +196,7 @@
       "lat": 35.633611111,
       "location_basis": "original_site",
       "description": "ペリー来航を受け、幕府が江戸湾防備のために品川沖に築いた台場（砲台）の一つ。第三台場と第六台場が現存し、大正15年（1926年）に国の史跡に指定された。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "yokohama-treaty-site",
@@ -206,7 +206,7 @@
       "lat": 35.4475,
       "location_basis": "original_site",
       "description": "1854年に日米和親条約が結ばれた場所。条約の交渉と調印が行われた応接所はすでになく、現在は横浜開港資料館が建つ。地図上の点は資料館の位置。",
-      "publish_status": "draft"
+      "publish_status": "published"
     }
   ],
   "events": [
@@ -219,7 +219,7 @@
       "japanese_date": "嘉永6年6月3日",
       "site_slug": null,
       "summary": "ペリーが率いるアメリカ艦隊4隻が浦賀沖に現れ、夕方に投錨した。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kurihama-landing-1853",
@@ -230,7 +230,7 @@
       "japanese_date": "嘉永6年6月9日",
       "site_slug": "perry-landing-monument",
       "summary": "ペリーが久里浜（記録では Gori-hama）に上陸し、浦賀奉行がアメリカ大統領の国書を受け取った。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "departure-1853",
@@ -241,7 +241,7 @@
       "japanese_date": null,
       "site_slug": null,
       "summary": "国書への返答を翌年に受け取ることにして、艦隊は江戸湾を離れた。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "shinagawa-daiba-construction",
@@ -252,7 +252,7 @@
       "japanese_date": "嘉永6年",
       "site_slug": "shinagawa-daiba-3",
       "summary": "ペリー来航を受け、幕府は江戸湾防備のため品川沖に台場（砲台）の築造を始めた。工事は翌年にかけて続いた。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "return-1854",
@@ -263,7 +263,7 @@
       "japanese_date": null,
       "site_slug": null,
       "summary": "国書への返答を受け取るため、ペリーの艦隊が再び江戸湾に入り、前回の来航時に「American Anchorage」と名付けた地点に停泊した。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "treaty-of-kanagawa-1854",
@@ -274,10 +274,83 @@
       "japanese_date": null,
       "site_slug": "yokohama-treaty-site",
       "summary": "横浜村に設けられた応接所（記録では treaty house）で、ペリーと日本側の全権が条約に調印した。",
-      "publish_status": "draft"
+      "publish_status": "published"
     }
   ],
-  "steps": [],
+  "steps": [
+    {
+      "seq": 1,
+      "event_slug": "arrival-1853",
+      "display_year": 1853,
+      "camera": {
+        "center": [
+          139.72,
+          35.24
+        ],
+        "zoom": 11
+      }
+    },
+    {
+      "seq": 2,
+      "event_slug": "kurihama-landing-1853",
+      "display_year": 1853,
+      "camera": {
+        "center": [
+          139.712,
+          35.224
+        ],
+        "zoom": 13
+      }
+    },
+    {
+      "seq": 3,
+      "event_slug": "departure-1853",
+      "display_year": 1853,
+      "camera": {
+        "center": [
+          139.75,
+          35.3
+        ],
+        "zoom": 9.5
+      }
+    },
+    {
+      "seq": 4,
+      "event_slug": "shinagawa-daiba-construction",
+      "display_year": 1853,
+      "camera": {
+        "center": [
+          139.77,
+          35.633
+        ],
+        "zoom": 13
+      }
+    },
+    {
+      "seq": 5,
+      "event_slug": "return-1854",
+      "display_year": 1854,
+      "camera": {
+        "center": [
+          139.7,
+          35.35
+        ],
+        "zoom": 10
+      }
+    },
+    {
+      "seq": 6,
+      "event_slug": "treaty-of-kanagawa-1854",
+      "display_year": 1854,
+      "camera": {
+        "center": [
+          139.644,
+          35.4475
+        ],
+        "zoom": 14
+      }
+    }
+  ],
   "claims": [
     {
       "entity_type": "site",

@@ -18,12 +18,12 @@ on conflict (slug) do update set
 
 insert into public.historical_sites (slug, name, site_type, geom, description, location_basis, publish_status)
 values
-  ('perry-landing-monument', 'ペリー上陸記念碑（ペリー公園）', 'monument', extensions.st_setsrid(extensions.st_makepoint(139.712031, 35.224175), 4326)::extensions.geography, '1853年7月14日（嘉永6年6月9日）にペリーが上陸し、浦賀奉行がアメリカ大統領の国書を受け取った場所に建つ記念碑。碑は明治34年（1901年）7月に建てられた。地図上の点は記念碑の位置で、上陸地点はこの付近。', 'monument', 'draft'),
-  ('shinagawa-daiba-3', '品川台場（第三台場）', 'battery', extensions.st_setsrid(extensions.st_makepoint(139.772222222, 35.633333333), 4326)::extensions.geography, 'ペリー来航を受け、幕府が江戸湾防備のために品川沖に築いた台場（砲台）の一つ。第三台場と第六台場が現存し、大正15年（1926年）に国の史跡に指定された。', 'original_site', 'draft'),
-  ('shinagawa-daiba-6', '品川台場（第六台場）', 'battery', extensions.st_setsrid(extensions.st_makepoint(139.766666666, 35.633611111), 4326)::extensions.geography, 'ペリー来航を受け、幕府が江戸湾防備のために品川沖に築いた台場（砲台）の一つ。第三台場と第六台場が現存し、大正15年（1926年）に国の史跡に指定された。', 'original_site', 'draft'),
-  ('uraga-bugyosho-site', '浦賀奉行所跡', 'magistrate_office', extensions.st_setsrid(extensions.st_makepoint(139.719208, 35.236488), 4326)::extensions.geography, '享保5年（1720年）に開設された浦賀奉行所の跡地（浦賀奉行所跡地公園）。江戸を往来する船の検査などを担い、1853年のペリー来航では奉行所の役人が交渉にあたり、久里浜で国書を受け取ることになった。', 'ruins', 'draft'),
-  ('uraga-tomyodo', '燈明堂（浦賀）', 'lighthouse', extensions.st_setsrid(extensions.st_makepoint(139.72902778, 35.23283333), 4326)::extensions.geography, '江戸時代に浦賀港の入口・燈明崎にあった和式灯台の跡地（横須賀市指定史跡）。現在の建物は石垣の上に復元されたもの。', 'reconstructed', 'draft'),
-  ('yokohama-treaty-site', '日米和親条約締結の地（横浜開港資料館）', 'treaty_site', extensions.st_setsrid(extensions.st_makepoint(139.644, 35.4475), 4326)::extensions.geography, '1854年に日米和親条約が結ばれた場所。条約の交渉と調印が行われた応接所はすでになく、現在は横浜開港資料館が建つ。地図上の点は資料館の位置。', 'original_site', 'draft')
+  ('perry-landing-monument', 'ペリー上陸記念碑（ペリー公園）', 'monument', extensions.st_setsrid(extensions.st_makepoint(139.712031, 35.224175), 4326)::extensions.geography, '1853年7月14日（嘉永6年6月9日）にペリーが上陸し、浦賀奉行がアメリカ大統領の国書を受け取った場所に建つ記念碑。碑は明治34年（1901年）7月に建てられた。地図上の点は記念碑の位置で、上陸地点はこの付近。', 'monument', 'published'),
+  ('shinagawa-daiba-3', '品川台場（第三台場）', 'battery', extensions.st_setsrid(extensions.st_makepoint(139.772222222, 35.633333333), 4326)::extensions.geography, 'ペリー来航を受け、幕府が江戸湾防備のために品川沖に築いた台場（砲台）の一つ。第三台場と第六台場が現存し、大正15年（1926年）に国の史跡に指定された。', 'original_site', 'published'),
+  ('shinagawa-daiba-6', '品川台場（第六台場）', 'battery', extensions.st_setsrid(extensions.st_makepoint(139.766666666, 35.633611111), 4326)::extensions.geography, 'ペリー来航を受け、幕府が江戸湾防備のために品川沖に築いた台場（砲台）の一つ。第三台場と第六台場が現存し、大正15年（1926年）に国の史跡に指定された。', 'original_site', 'published'),
+  ('uraga-bugyosho-site', '浦賀奉行所跡', 'magistrate_office', extensions.st_setsrid(extensions.st_makepoint(139.719208, 35.236488), 4326)::extensions.geography, '享保5年（1720年）に開設された浦賀奉行所の跡地（浦賀奉行所跡地公園）。江戸を往来する船の検査などを担い、1853年のペリー来航では奉行所の役人が交渉にあたり、久里浜で国書を受け取ることになった。', 'ruins', 'published'),
+  ('uraga-tomyodo', '燈明堂（浦賀）', 'lighthouse', extensions.st_setsrid(extensions.st_makepoint(139.72902778, 35.23283333), 4326)::extensions.geography, '江戸時代に浦賀港の入口・燈明崎にあった和式灯台の跡地（横須賀市指定史跡）。現在の建物は石垣の上に復元されたもの。', 'reconstructed', 'published'),
+  ('yokohama-treaty-site', '日米和親条約締結の地（横浜開港資料館）', 'treaty_site', extensions.st_setsrid(extensions.st_makepoint(139.644, 35.4475), 4326)::extensions.geography, '1854年に日米和親条約が結ばれた場所。条約の交渉と調印が行われた応接所はすでになく、現在は横浜開港資料館が建つ。地図上の点は資料館の位置。', 'original_site', 'published')
 on conflict (slug) do update set
   name = excluded.name,
   site_type = excluded.site_type,
@@ -85,12 +85,12 @@ select
   input.summary,
   input.publish_status
 from (values
-  ('shinagawa-daiba-construction', '品川台場の築造が始まる', '1853', cast(null as text), 'year', '嘉永6年', 'shinagawa-daiba-3', 'ペリー来航を受け、幕府は江戸湾防備のため品川沖に台場（砲台）の築造を始めた。工事は翌年にかけて続いた。', 'draft'),
-  ('arrival-1853', 'ペリー艦隊が浦賀沖に来航', '1853-07-08', cast(null as text), 'day', '嘉永6年6月3日', cast(null as text), 'ペリーが率いるアメリカ艦隊4隻が浦賀沖に現れ、夕方に投錨した。', 'draft'),
-  ('kurihama-landing-1853', '久里浜に上陸し、大統領の国書を渡す', '1853-07-14', cast(null as text), 'day', '嘉永6年6月9日', 'perry-landing-monument', 'ペリーが久里浜（記録では Gori-hama）に上陸し、浦賀奉行がアメリカ大統領の国書を受け取った。', 'draft'),
-  ('departure-1853', '艦隊が江戸湾を去る', '1853-07-17', cast(null as text), 'day', cast(null as text), cast(null as text), '国書への返答を翌年に受け取ることにして、艦隊は江戸湾を離れた。', 'draft'),
-  ('return-1854', 'ペリー艦隊が再び来航', '1854-02-13', cast(null as text), 'day', cast(null as text), cast(null as text), '国書への返答を受け取るため、ペリーの艦隊が再び江戸湾に入り、前回の来航時に「American Anchorage」と名付けた地点に停泊した。', 'draft'),
-  ('treaty-of-kanagawa-1854', '横浜で日米和親条約を締結', '1854-03-31', cast(null as text), 'day', cast(null as text), 'yokohama-treaty-site', '横浜村に設けられた応接所（記録では treaty house）で、ペリーと日本側の全権が条約に調印した。', 'draft')
+  ('shinagawa-daiba-construction', '品川台場の築造が始まる', '1853', cast(null as text), 'year', '嘉永6年', 'shinagawa-daiba-3', 'ペリー来航を受け、幕府は江戸湾防備のため品川沖に台場（砲台）の築造を始めた。工事は翌年にかけて続いた。', 'published'),
+  ('arrival-1853', 'ペリー艦隊が浦賀沖に来航', '1853-07-08', cast(null as text), 'day', '嘉永6年6月3日', cast(null as text), 'ペリーが率いるアメリカ艦隊4隻が浦賀沖に現れ、夕方に投錨した。', 'published'),
+  ('kurihama-landing-1853', '久里浜に上陸し、大統領の国書を渡す', '1853-07-14', cast(null as text), 'day', '嘉永6年6月9日', 'perry-landing-monument', 'ペリーが久里浜（記録では Gori-hama）に上陸し、浦賀奉行がアメリカ大統領の国書を受け取った。', 'published'),
+  ('departure-1853', '艦隊が江戸湾を去る', '1853-07-17', cast(null as text), 'day', cast(null as text), cast(null as text), '国書への返答を翌年に受け取ることにして、艦隊は江戸湾を離れた。', 'published'),
+  ('return-1854', 'ペリー艦隊が再び来航', '1854-02-13', cast(null as text), 'day', cast(null as text), cast(null as text), '国書への返答を受け取るため、ペリーの艦隊が再び江戸湾に入り、前回の来航時に「American Anchorage」と名付けた地点に停泊した。', 'published'),
+  ('treaty-of-kanagawa-1854', '横浜で日米和親条約を締結', '1854-03-31', cast(null as text), 'day', cast(null as text), 'yokohama-treaty-site', '横浜村に設けられた応接所（記録では treaty house）で、ペリーと日本側の全権が条約に調印した。', 'published')
 ) as input(slug, title, start_date, end_date, date_precision, japanese_date, site_slug, summary, publish_status)
 join public.scenarios as sc on sc.slug = 's06-black-ships'
 left join public.historical_sites as hs on hs.slug = input.site_slug
@@ -160,8 +160,35 @@ where hs.id in (select stale_links.site_id from stale_links)
     where he.site_id = hs.id
   );
 
+insert into public.scenario_steps (slug, scenario_id, seq, event_id, display_year, camera)
+select input.slug, sc.id, input.seq, he.id, input.display_year, input.camera
+from (values
+  ('scenario-step-1367accdee589b8aa4478ddaf325544d', 1, 'arrival-1853', 1853, '{"center":[139.72,35.24],"zoom":11}'::jsonb),
+  ('scenario-step-c0ed90132296d3291f21ab0167e41f04', 2, 'kurihama-landing-1853', 1853, '{"center":[139.712,35.224],"zoom":13}'::jsonb),
+  ('scenario-step-c0ca473d5ba19d7a68bbf835d423751f', 3, 'departure-1853', 1853, '{"center":[139.75,35.3],"zoom":9.5}'::jsonb),
+  ('scenario-step-d76879615d08e89b24e892cd8a4915d2', 4, 'shinagawa-daiba-construction', 1853, '{"center":[139.77,35.633],"zoom":13}'::jsonb),
+  ('scenario-step-e8e421327b287858bd5b371d1d65ad97', 5, 'return-1854', 1854, '{"center":[139.7,35.35],"zoom":10}'::jsonb),
+  ('scenario-step-ed33468928af115a72d4051de7a6ebeb', 6, 'treaty-of-kanagawa-1854', 1854, '{"center":[139.644,35.4475],"zoom":14}'::jsonb)
+) as input(slug, seq, event_slug, display_year, camera)
+join public.scenarios as sc on sc.slug = 's06-black-ships'
+join public.historical_events as he on he.slug = input.event_slug
+on conflict (slug) do update set
+  scenario_id = excluded.scenario_id,
+  seq = excluded.seq,
+  event_id = excluded.event_id,
+  display_year = excluded.display_year,
+  camera = excluded.camera;
+
 with expected_step_slugs(slug) as (
-  select cast(null as text) as slug where false
+  select *
+  from (values
+    ('scenario-step-1367accdee589b8aa4478ddaf325544d'),
+    ('scenario-step-c0ed90132296d3291f21ab0167e41f04'),
+    ('scenario-step-c0ca473d5ba19d7a68bbf835d423751f'),
+    ('scenario-step-d76879615d08e89b24e892cd8a4915d2'),
+    ('scenario-step-e8e421327b287858bd5b371d1d65ad97'),
+    ('scenario-step-ed33468928af115a72d4051de7a6ebeb')
+  ) as v(slug)
 )
 delete from public.scenario_steps as st
 where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
