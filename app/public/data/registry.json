@@ -1,0 +1,318 @@
+{
+  "regions": [
+    {
+      "slug": "kamakura",
+      "name": {
+        "ja": "鎌倉",
+        "en": "Kamakura"
+      },
+      "description": {
+        "ja": "なぜ頼朝は鎌倉を政治拠点に選び、なぜその政権は滅亡したのか。",
+        "en": "Rise and Fall of a Natural Fortress"
+      },
+      "notice": {
+        "ja": "背景の地図と地形は現代のものです。歴史当時の地形とは異なります。",
+        "en": "The background map and terrain are modern. They differ from the terrain of the historical period."
+      },
+      "validation_bounds": [
+        [
+          139.45,
+          35.25
+        ],
+        [
+          139.65,
+          35.4
+        ]
+      ],
+      "max_bounds": [
+        [
+          139.4,
+          35.2
+        ],
+        [
+          139.7,
+          35.42
+        ]
+      ],
+      "min_zoom": 10,
+      "default_camera": {
+        "center": [
+          139.553,
+          35.318
+        ],
+        "zoom": 13.5
+      },
+      "camera_presets": [
+        {
+          "id": "kamakura",
+          "name": {
+            "ja": "鎌倉",
+            "en": "Kamakura"
+          },
+          "keywords": [
+            "鎌倉"
+          ],
+          "camera": {
+            "center": [
+              139.553,
+              35.318
+            ],
+            "zoom": 13.5
+          }
+        }
+      ],
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "default_layer_ids": [
+        "hillshade",
+        "sites"
+      ]
+    },
+    {
+      "slug": "kyoto",
+      "name": {
+        "ja": "京都",
+        "en": "Kyoto"
+      },
+      "description": {
+        "ja": "京都はなぜ政治的に重要でありながら、南朝はその支配を長期的に維持できなかったのか。",
+        "en": "Taking a Capital Is Not the Same as Holding It"
+      },
+      "notice": {
+        "ja": "背景の地図と地形は現代のものです。歴史当時の地形とは異なります。",
+        "en": "The background map and terrain are modern. They differ from the terrain of the historical period."
+      },
+      "validation_bounds": [
+        [
+          135.3,
+          34.2
+        ],
+        [
+          136.2,
+          35.3
+        ]
+      ],
+      "max_bounds": [
+        [
+          135.2,
+          34.1
+        ],
+        [
+          136.3,
+          35.4
+        ]
+      ],
+      "min_zoom": 8,
+      "default_camera": {
+        "center": [
+          135.768,
+          35.01
+        ],
+        "zoom": 11.5
+      },
+      "camera_presets": [
+        {
+          "id": "kyoto",
+          "name": {
+            "ja": "京都",
+            "en": "Kyoto"
+          },
+          "keywords": [
+            "京都"
+          ],
+          "camera": {
+            "center": [
+              135.768,
+              35.01
+            ],
+            "zoom": 11.5
+          }
+        }
+      ],
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "default_layer_ids": [
+        "hillshade",
+        "sites"
+      ]
+    },
+    {
+      "slug": "hakone",
+      "name": {
+        "ja": "箱根",
+        "en": "Hakone"
+      },
+      "description": {
+        "ja": "箱根・足柄はなぜ時代を超えて関東への重要な入口だったのか。",
+        "en": "The Gateway to Eastern Japan"
+      },
+      "notice": {
+        "ja": "背景の地図と地形は現代のものです。歴史当時の地形とは異なります。",
+        "en": "The background map and terrain are modern. They differ from the terrain of the historical period."
+      },
+      "validation_bounds": [
+        [
+          138.8,
+          35.05
+        ],
+        [
+          139.3,
+          35.45
+        ]
+      ],
+      "max_bounds": [
+        [
+          138.7,
+          34.95
+        ],
+        [
+          139.4,
+          35.55
+        ]
+      ],
+      "min_zoom": 9,
+      "default_camera": {
+        "center": [
+          139.03,
+          35.23
+        ],
+        "zoom": 11.5
+      },
+      "camera_presets": [
+        {
+          "id": "hakone",
+          "name": {
+            "ja": "箱根",
+            "en": "Hakone"
+          },
+          "keywords": [
+            "箱根"
+          ],
+          "camera": {
+            "center": [
+              139.03,
+              35.23
+            ],
+            "zoom": 11.5
+          }
+        }
+      ],
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "default_layer_ids": [
+        "hillshade",
+        "sites"
+      ]
+    },
+    {
+      "slug": "tokyo-bay",
+      "name": {
+        "ja": "江戸湾",
+        "en": "Edo Bay"
+      },
+      "description": {
+        "ja": "ペリー来航（1853〜1854年）。互換性確認用のシナリオです。",
+        "en": "Perry's arrival (1853–1854), retained as a compatibility scenario."
+      },
+      "notice": {
+        "ja": "海岸線と街道は江戸時代末期のデータ、背景は現代の地図です。",
+        "en": "The coastline and roads are late Edo-period data; the background map is modern."
+      },
+      "validation_bounds": [
+        [
+          138.9,
+          34.8
+        ],
+        [
+          140.9,
+          36.6
+        ]
+      ],
+      "max_bounds": [
+        [
+          138.9,
+          34.8
+        ],
+        [
+          140.9,
+          36.6
+        ]
+      ],
+      "min_zoom": 7,
+      "default_camera": {
+        "center": [
+          139.75,
+          35.4
+        ],
+        "zoom": 9
+      },
+      "camera_presets": [
+        {
+          "id": "tokyo-bay",
+          "name": {
+            "ja": "東京湾",
+            "en": "Tokyo Bay"
+          },
+          "keywords": [
+            "東京湾"
+          ],
+          "camera": {
+            "center": [
+              139.75,
+              35.4
+            ],
+            "zoom": 9
+          }
+        },
+        {
+          "id": "kanto",
+          "name": {
+            "ja": "関東",
+            "en": "Kanto"
+          },
+          "keywords": [
+            "関東"
+          ],
+          "camera": {
+            "center": [
+              139.9,
+              35.7
+            ],
+            "zoom": 7
+          }
+        }
+      ],
+      "layer_ids": [
+        "hillshade",
+        "edo-coast",
+        "edo-roads",
+        "sites"
+      ],
+      "default_layer_ids": [
+        "hillshade",
+        "edo-coast",
+        "edo-roads",
+        "sites"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "slug": "s06-black-ships",
+      "title": "ペリーの黒船来航",
+      "summary": "1853年と1854年、ペリーが率いるアメリカ艦隊が江戸湾に来航し、1854年に横浜で日米和親条約が結ばれた。浦賀・久里浜・横浜と、来航を受けて築かれた品川台場を、江戸末期の海岸線とあわせて見る。",
+      "region_slug": "tokyo-bay",
+      "start_year": 1853,
+      "end_year": 1854
+    }
+  ]
+}

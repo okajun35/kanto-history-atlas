@@ -1,3 +1,4 @@
+import type { Region } from "./history/regions";
 import { LAYER_IDS, type LayerId, type MapCommand, type PlaybackAction } from "./mapCommands";
 import type { EventSeed, SeedData, SiteSeed, StepSeed } from "./seed/schema";
 
@@ -9,6 +10,8 @@ export interface TextCommandParseResult {
 
 export interface TextCommandParseOptions {
   scenario?: SeedData;
+  region?: Region;
+  regions?: readonly Region[];
 }
 
 export const COMMAND_USAGE_MESSAGE =
@@ -16,15 +19,11 @@ export const COMMAND_USAGE_MESSAGE =
 
 const LAYER_KEYWORDS: ReadonlyArray<{ layerId: LayerId; keywords: string[] }> = [
   { layerId: "hillshade", keywords: ["陰影", "地形"] },
+  { layerId: "elevation-tint", keywords: ["標高", "段彩"] },
   { layerId: "edo-coast", keywords: ["海岸線"] },
   { layerId: "edo-roads", keywords: ["街道"] },
   { layerId: "sites", keywords: ["史跡"] },
 ];
-
-const PRESET_KEYWORDS = [
-  { preset: "tokyo-bay", keyword: "東京湾" },
-  { preset: "kanto", keyword: "関東" },
-] as const;
 
 const NEGATIVE_PATTERN = /(消して|非表示|消す|隠して|表示しない|消去)/;
 
@@ -233,6 +232,57 @@ function yearStepCommands(text: string, scenario: SeedData, existingSeqs: Set<nu
   return commands;
 }
 
+function rangesOverlap(leftStart: number, leftLength: number, rightStart: number, rightLength: number): boolean {
+  return leftStart < rightStart + rightLength && rightStart < leftStart + leftLength;
+}
+
+interface PresetKeywordMatch {
+  preset: string;
+  keyword: string;
+  index: number;
+}
+
+function presetKeywordMatches(text: string, region: Region | undefined): PresetKeywordMatch[] {
+  if (!region) return [];
+  const matches: PresetKeywordMatch[] = [];
+  for (const preset of region.camera_presets) {
+    for (const keyword of preset.keywords) {
+      const index = text.indexOf(keyword);
+      if (index >= 0) matches.push({ preset: preset.id, keyword, index });
+    }
+  }
+  return matches.sort((left, right) => left.index - right.index || right.keyword.length - left.keyword.length);
+}
+
+interface RegionKeywordMatch {
+  region: Region;
+  keyword: string;
+  index: number;
+}
+
+const REGION_KEYWORD_BLOCKLIST = ["時代", "幕府"] as const;
+
+function regionKeywordMatches(text: string, regions: readonly Region[] | undefined): RegionKeywordMatch[] {
+  if (!regions) return [];
+  const matches: RegionKeywordMatch[] = [];
+  for (const region of regions) {
+    const keywords = [region.name.ja, ...(region.slug === "tokyo-bay" ? ["黒船"] : [])];
+    for (const keyword of keywords) {
+      let searchFrom = 0;
+      while (searchFrom < text.length) {
+        const index = text.indexOf(keyword, searchFrom);
+        if (index < 0) break;
+        const afterKeyword = text.slice(index + keyword.length);
+        if (!REGION_KEYWORD_BLOCKLIST.some((blocked) => afterKeyword.startsWith(blocked))) {
+          matches.push({ region, keyword, index });
+        }
+        searchFrom = index + keyword.length;
+      }
+    }
+  }
+  return matches.sort((left, right) => left.index - right.index || right.keyword.length - left.keyword.length);
+}
+
 export function parseTextToCommands(text: string, options: TextCommandParseOptions = {}): TextCommandParseResult {
   const normalized = text.trim();
   const commands: MapCommand[] = [];
@@ -251,27 +301,50 @@ export function parseTextToCommands(text: string, options: TextCommandParseOptio
     commands.push({ name: "set_layers", args: { layer_ids: layerIds, enabled } });
   }
 
-  const presetMatches = PRESET_KEYWORDS.map((entry) => ({
-    preset: entry.preset,
-    index: normalized.indexOf(entry.keyword),
-  }))
-    .filter((entry) => entry.index >= 0)
-    .sort((a, b) => a.index - b.index);
-
-  for (const entry of presetMatches) {
-    commands.push({ name: "fly_to_preset", args: { preset: entry.preset } });
-  }
-
   const selectedStepSeqs = new Set<number>();
   let siteMatch: SiteMatch | null = null;
+  let stepForMatchedSite: StepSeed | undefined;
   if (options.scenario) {
     siteMatch = findSiteMatch(normalized, options.scenario);
     if (siteMatch) {
-      const step = stepForSite(options.scenario, siteMatch.site.slug);
-      if (step) {
-        selectedStepSeqs.add(step.seq);
-        commands.push({ name: "select_step", args: { seq: step.seq } });
-      }
+      stepForMatchedSite = stepForSite(options.scenario, siteMatch.site.slug);
+    }
+  }
+  const siteRange = siteMatch ? { index: siteMatch.index, length: siteMatch.alias.length } : null;
+  const overlapsSite = (index: number, length: number) =>
+    siteRange !== null && rangesOverlap(index, length, siteRange.index, siteRange.length);
+
+  const presetMatches = presetKeywordMatches(normalized, options.region).filter(
+    (match) => !overlapsSite(match.index, match.keyword.length),
+  );
+  const emittedPresets = new Set<string>();
+
+  const regionMatch = regionKeywordMatches(normalized, options.regions).find(
+    (match) => !overlapsSite(match.index, match.keyword.length),
+  );
+  const matchingPreset = regionMatch
+    ? presetMatches.find(
+        (match) =>
+          match.preset === regionMatch.region.slug ||
+          rangesOverlap(match.index, match.keyword.length, regionMatch.index, regionMatch.keyword.length),
+      )
+    : undefined;
+  if (regionMatch && (!options.region || regionMatch.region.slug !== options.region.slug)) {
+    commands.push({ name: "select_region", args: { region_slug: regionMatch.region.slug } });
+  } else if (regionMatch && !matchingPreset) {
+    commands.push({ name: "select_region", args: { region_slug: regionMatch.region.slug } });
+  }
+
+  for (const entry of presetMatches) {
+    if (emittedPresets.has(entry.preset)) continue;
+    emittedPresets.add(entry.preset);
+    commands.push({ name: "fly_to_preset", args: { preset: entry.preset } });
+  }
+
+  if (options.scenario) {
+    if (siteMatch && stepForMatchedSite) {
+      selectedStepSeqs.add(stepForMatchedSite.seq);
+      commands.push({ name: "select_step", args: { seq: stepForMatchedSite.seq } });
     }
     commands.push(...yearStepCommands(normalized, options.scenario, selectedStepSeqs));
     if (siteMatch) {

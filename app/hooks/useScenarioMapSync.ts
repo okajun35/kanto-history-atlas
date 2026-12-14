@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, type RefObject } from "react";
+import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
+import type { FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
+
+import type { Region } from "@/lib/history/regions";
+import { flyMapTo } from "@/lib/map/camera";
+import { MAP_LAYER_IDS } from "@/lib/map/layerCatalog";
+import type { LayerVisibility } from "@/lib/map/layerState";
+import { buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
+import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
+import type { SeedData } from "@/lib/seed/schema";
+
+interface UseScenarioMapSyncOptions {
+  mapRef: RefObject<MapLibreMap | null>;
+  mapReady: boolean;
+  region: Region | null;
+  layers: LayerVisibility | null;
+  scenario: SeedData | null;
+  playback: ScenarioPlaybackState | null;
+  playerRef: RefObject<ScenarioPlayer | null>;
+  reducedMotion: boolean;
+}
+
+export function useScenarioMapSync({
+  mapRef,
+  mapReady,
+  region,
+  layers,
+  scenario,
+  playback,
+  playerRef,
+  reducedMotion,
+}: UseScenarioMapSyncOptions): void {
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !region || !layers) return;
+    for (const layerId of region.layer_ids) {
+      for (const mapLayerId of MAP_LAYER_IDS[layerId]) {
+        if (map.getLayer(mapLayerId)) {
+          map.setLayoutProperty(mapLayerId, "visibility", layers[layerId] ? "visible" : "none");
+        }
+      }
+    }
+  }, [layers, mapReady, mapRef, region]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const source = map.getSource("sites") as GeoJSONSource | undefined;
+    source?.setData(buildSitesFeatureCollection(scenario?.sites ?? []));
+  }, [mapReady, mapRef, scenario]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !map.getLayer("sites-hit")) return;
+
+    const handleSiteClick = (event: MapLayerMouseEvent) => {
+      const slug = event.features?.[0]?.properties?.slug;
+      if (typeof slug === "string") playerRef.current?.selectSite(slug);
+    };
+    const showPointer = () => {
+      map.getCanvas().style.cursor = "pointer";
+    };
+    const hidePointer = () => {
+      map.getCanvas().style.cursor = "";
+    };
+
+    map.on("click", "sites-hit", handleSiteClick);
+    map.on("mouseenter", "sites-hit", showPointer);
+    map.on("mouseleave", "sites-hit", hidePointer);
+    return () => {
+      map.off("click", "sites-hit", handleSiteClick);
+      map.off("mouseenter", "sites-hit", showPointer);
+      map.off("mouseleave", "sites-hit", hidePointer);
+    };
+  }, [mapReady, mapRef, playerRef]);
+
+  const selectedSiteSlug = playback?.selectedSiteSlug ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !map.getLayer("sites-selected")) return;
+    const filter = ["==", ["get", "slug"], selectedSiteSlug ?? ""] as unknown as FilterSpecification;
+    map.setFilter("sites-selected", filter);
+  }, [mapReady, mapRef, selectedSiteSlug]);
+
+  const currentStep = playback?.currentStep;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !currentStep) return;
+    flyMapTo(map, currentStep.camera, reducedMotion);
+  }, [mapReady, mapRef, currentStep, reducedMotion]);
+}

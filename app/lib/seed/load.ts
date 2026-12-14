@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import type { RegionRegistry } from "../history/regions";
 import { validateSeedData, type SeedData, type ValidationIssue } from "./validate";
 
 export type LoadedSeedData = {
@@ -17,7 +18,7 @@ export type LoadSeedResult =
   | { ok: true; seeds: LoadedSeedData[]; errors: [] }
   | { ok: false; errors: LoadSeedError[] };
 
-export function loadSeedDataFiles(seedDir: string): LoadSeedResult {
+export function loadSeedDataFiles(seedDir: string, regionRegistry: RegionRegistry): LoadSeedResult {
   const errors: LoadSeedError[] = [];
   const seeds: LoadedSeedData[] = [];
 
@@ -53,7 +54,7 @@ export function loadSeedDataFiles(seedDir: string): LoadSeedResult {
       continue;
     }
 
-    const validation = validateSeedData(parsedJson);
+    const validation = validateSeedData(parsedJson, regionRegistry);
     if (!validation.ok) {
       errors.push(...validation.errors.map((error) => ({ ...error, fileName })));
       continue;

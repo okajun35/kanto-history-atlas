@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { buildPublicScenario } from "../publicScenario";
 import { validateSeedData, type SeedData } from "../validate";
+import { testRegionRegistry } from "./regionFixtures";
 
 function mixedSeedData(): SeedData {
   const input = {
     scenario: {
       slug: "test-scenario",
+      region_slug: "tokyo-bay",
       title: "生成用シナリオ",
       summary: "実在の史実を表さない生成テスト",
       start_year: 1853,
@@ -161,7 +163,7 @@ function mixedSeedData(): SeedData {
       },
     ],
   };
-  const result = validateSeedData(input);
+  const result = validateSeedData(input, testRegionRegistry());
   if (!result.ok) throw new Error(`fixture must be valid: ${JSON.stringify(result.errors)}`);
   return result.data;
 }
@@ -186,13 +188,14 @@ describe("buildPublicScenario", () => {
     expect(JSON.stringify(publicScenario)).not.toContain("draft-site");
     expect(JSON.stringify(publicScenario)).not.toContain("draft-event");
     expect(JSON.stringify(publicScenario)).not.toContain("source-unused");
-    expect(validateSeedData(publicScenario).ok).toBe(true);
+    expect(validateSeedData(publicScenario, testRegionRegistry()).ok).toBe(true);
   });
 
   it("空のシナリオから空の配列を生成する", () => {
     const empty = {
       scenario: {
         slug: "empty-scenario",
+        region_slug: "tokyo-bay",
         title: "空の検証用シナリオ",
         summary: "",
         start_year: 1853,
@@ -205,7 +208,7 @@ describe("buildPublicScenario", () => {
       steps: [],
       claims: [],
     };
-    const result = validateSeedData(empty);
+    const result = validateSeedData(empty, testRegionRegistry());
     if (!result.ok) throw new Error("empty fixture must be valid");
     expect(buildPublicScenario(result.data)).toEqual({
       ...empty,

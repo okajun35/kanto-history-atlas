@@ -3,11 +3,6 @@ import { z } from "zod";
 import { isValidDayString } from "./dates";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-export const MAP_MIN_LON = 138.9;
-export const MAP_MAX_LON = 140.9;
-export const MAP_MIN_LAT = 34.8;
-export const MAP_MAX_LAT = 36.6;
-
 const slugSchema = z
   .string()
   .regex(SLUG_PATTERN, "slug は英小文字・数字・ハイフンだけを使い、ハイフンで区切ってください");
@@ -17,25 +12,33 @@ const nonEmptyString = z.string().refine((value) => value.trim().length > 0, "�
 const longitudeSchema = z
   .number()
   .finite()
-  .min(MAP_MIN_LON, `経度は ${MAP_MIN_LON} 以上にしてください`)
-  .max(MAP_MAX_LON, `経度は ${MAP_MAX_LON} 以下にしてください`);
+  .min(-180, "経度は -180 以上にしてください")
+  .max(180, "経度は 180 以下にしてください");
 
 const latitudeSchema = z
   .number()
   .finite()
-  .min(MAP_MIN_LAT, `緯度は ${MAP_MIN_LAT} 以上にしてください`)
-  .max(MAP_MAX_LAT, `緯度は ${MAP_MAX_LAT} 以下にしてください`);
+  .min(-90, "緯度は -90 以上にしてください")
+  .max(90, "緯度は 90 以下にしてください");
 
 export const cameraSchema = z
   .object({
     center: z.tuple([longitudeSchema, latitudeSchema]),
     zoom: z.number().finite().min(0, "zoom は 0 以上にしてください").max(24, "zoom は 24 以下にしてください"),
+    pitch: z.number().finite().min(0, "pitch は 0 以上にしてください").max(85, "pitch は 85 以下にしてください").optional(),
+    bearing: z
+      .number()
+      .finite()
+      .min(-180, "bearing は -180 以上にしてください")
+      .max(180, "bearing は 180 以下にしてください")
+      .optional(),
   })
   .strict();
 
 export const scenarioSchema = z
   .object({
     slug: slugSchema,
+    region_slug: slugSchema,
     title: nonEmptyString,
     summary: z.string(),
     start_year: z.number().int(),

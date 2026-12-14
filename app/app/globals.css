@@ -85,6 +85,59 @@ h1 {
   line-height: 1.55;
 }
 
+.region-switcher {
+  display: grid;
+  gap: 7px;
+}
+
+.region-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.region-button {
+  min-width: 0;
+  padding: 8px 7px;
+  border-color: #9db5aa;
+  background: var(--white);
+  color: var(--green);
+  font-size: 13px;
+}
+
+.region-button.selected {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+
+.additional-region {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.additional-region-label {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.additional-region .region-button {
+  flex: 1;
+  font-size: 12px;
+}
+
+.scenario-pending {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .layer-controls {
   display: grid;
   gap: 7px;

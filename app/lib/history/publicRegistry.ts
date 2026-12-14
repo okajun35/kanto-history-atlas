@@ -1,0 +1,114 @@
+import { z } from "zod";
+
+import type { SeedData } from "../seed/schema";
+import { SLUG_PATTERN } from "../seed/schema";
+import { regionSchema, validateRegionRegistry, type Region, type RegionValidationIssue } from "./regions";
+
+const slugSchema = z.string().regex(SLUG_PATTERN);
+
+export const publicScenarioSummarySchema = z
+  .object({
+    slug: slugSchema,
+    title: z.string().min(1),
+    summary: z.string(),
+    region_slug: slugSchema,
+    start_year: z.number().int(),
+    end_year: z.number().int(),
+  })
+  .strict();
+
+export const publicRegistrySchema = z
+  .object({
+    regions: z.array(regionSchema).min(1),
+    scenarios: z.array(publicScenarioSummarySchema),
+  })
+  .strict();
+
+export type PublicScenarioSummary = z.output<typeof publicScenarioSummarySchema>;
+export type PublicRegistry = {
+  regions: Region[];
+  scenarios: PublicScenarioSummary[];
+};
+
+export type PublicRegistryValidationResult =
+  | { ok: true; data: PublicRegistry; errors: [] }
+  | { ok: false; errors: RegionValidationIssue[] };
+
+function formatZodPath(path: PropertyKey[]): string {
+  let formatted = "";
+  for (const part of path) {
+    if (typeof part === "number") {
+      formatted += `[${part}]`;
+    } else {
+      formatted += formatted.length === 0 ? String(part) : `.${String(part)}`;
+    }
+  }
+  return formatted.length === 0 ? "(root)" : formatted;
+}
+
+function zodIssues(error: z.ZodError): RegionValidationIssue[] {
+  return error.issues.map((issue) => ({
+    path: formatZodPath(issue.path),
+    message: issue.message,
+  }));
+}
+
+export function validatePublicRegistry(input: unknown): PublicRegistryValidationResult {
+  const parsed = publicRegistrySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errors: zodIssues(parsed.error) };
+
+  const regionValidation = validateRegionRegistry({ regions: parsed.data.regions });
+  if (!regionValidation.ok) return regionValidation;
+
+  const errors: RegionValidationIssue[] = [];
+  const regionSlugs = new Set(parsed.data.regions.map((region) => region.slug));
+  const seenScenarioSlugs = new Map<string, number>();
+  parsed.data.scenarios.forEach((scenario, index) => {
+    const firstIndex = seenScenarioSlugs.get(scenario.slug);
+    if (firstIndex === undefined) {
+      seenScenarioSlugs.set(scenario.slug, index);
+    } else {
+      errors.push({
+        path: `scenarios[${index}].slug`,
+        message: `scenario slug "${scenario.slug}" は scenarios[${firstIndex}] と重複しています`,
+      });
+    }
+    if (!regionSlugs.has(scenario.region_slug)) {
+      errors.push({
+        path: `scenarios[${index}].region_slug`,
+        message: `region_slug "${scenario.region_slug}" は地域レジストリに登録されていません`,
+      });
+    }
+  });
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      regions: regionValidation.data.regions,
+      scenarios: parsed.data.scenarios,
+    },
+    errors: [],
+  };
+}
+
+export function buildPublicRegistry(regions: Region[], publicScenarios: readonly SeedData[]): PublicRegistry {
+  return {
+    regions,
+    scenarios: publicScenarios.map((seed) => ({
+      slug: seed.scenario.slug,
+      title: seed.scenario.title,
+      summary: seed.scenario.summary,
+      region_slug: seed.scenario.region_slug,
+      start_year: seed.scenario.start_year,
+      end_year: seed.scenario.end_year,
+    })),
+  };
+}
+
+export function firstScenarioForRegion(
+  registry: Pick<PublicRegistry, "scenarios">,
+  regionSlug: string,
+): PublicScenarioSummary | null {
+  return registry.scenarios.find((scenario) => scenario.region_slug === regionSlug) ?? null;
+}

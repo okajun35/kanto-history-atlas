@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import { isValidDateForPrecision } from "./dates";
+import { formatBounds, pointInBounds, type RegionRegistry } from "../history/regions";
 import { seedDataSchema, type SeedData } from "./schema";
 
 export type { SeedData } from "./schema";
@@ -53,7 +54,7 @@ function pushUniqueSlugErrors(records: readonly { slug: string }[], kind: "sourc
   });
 }
 
-export function validateSeedData(input: unknown): ValidationResult {
+export function validateSeedData(input: unknown, regionRegistry: RegionRegistry): ValidationResult {
   const parsed = seedDataSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, errors: zodIssues(parsed.error) };
@@ -62,6 +63,39 @@ export function validateSeedData(input: unknown): ValidationResult {
   const data = parsed.data;
   const errors: ValidationIssue[] = [];
   const add = (path: string, message: string) => errors.push({ path, message });
+  const region = regionRegistry.regions.find((candidate) => candidate.slug === data.scenario.region_slug);
+
+  if (!region) {
+    add("scenario.region_slug", `region_slug "${data.scenario.region_slug}" は地域レジストリに登録されていません`);
+  } else {
+    const validationBoundsText = formatBounds(region.validation_bounds);
+    const maxBoundsText = formatBounds(region.max_bounds);
+    if (!pointInBounds(data.scenario.default_camera.center, region.max_bounds)) {
+      add(
+        "scenario.default_camera.center",
+        `scenario.default_camera の中心 [${data.scenario.default_camera.center.join(", ")}] は地域 "${region.slug}" の地図範囲（${maxBoundsText}）の外です`,
+      );
+    }
+
+    data.sites.forEach((site, index) => {
+      const path = `sites[${index}]`;
+      if (site.lon < region.validation_bounds[0][0] || site.lon > region.validation_bounds[1][0]) {
+        add(`${path}.lon`, `史跡の経度 ${site.lon} は地域 "${region.slug}" の検証範囲（${validationBoundsText}）の外です`);
+      }
+      if (site.lat < region.validation_bounds[0][1] || site.lat > region.validation_bounds[1][1]) {
+        add(`${path}.lat`, `史跡の緯度 ${site.lat} は地域 "${region.slug}" の検証範囲（${validationBoundsText}）の外です`);
+      }
+    });
+
+    data.steps.forEach((step, index) => {
+      if (!pointInBounds(step.camera.center, region.max_bounds)) {
+        add(
+          `steps[${index}].camera.center`,
+          `steps[${index}] の camera の中心 [${step.camera.center.join(", ")}] は地域 "${region.slug}" の地図範囲（${maxBoundsText}）の外です`,
+        );
+      }
+    });
+  }
 
   if (data.scenario.start_year > data.scenario.end_year) {
     add("scenario.end_year", "end_year は start_year 以降にしてください");

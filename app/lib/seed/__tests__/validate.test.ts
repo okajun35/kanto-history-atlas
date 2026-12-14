@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { SeedDataInput } from "../schema";
 import { validateSeedData } from "../validate";
+import { testRegionRegistry } from "./regionFixtures";
 
 function validSeedData(): SeedDataInput {
   return {
     scenario: {
       slug: "test-scenario",
+      region_slug: "tokyo-bay",
       title: "検証用シナリオ",
       summary: "実在の史実を表さない検証用データ",
       start_year: 1853,
@@ -83,14 +85,14 @@ function validSeedData(): SeedDataInput {
 }
 
 function validationPaths(input: unknown): string[] {
-  const result = validateSeedData(input);
+  const result = validateSeedData(input, testRegionRegistry());
   expect(result.ok).toBe(false);
   return result.errors.map((error) => `${error.path}: ${error.message}`);
 }
 
 describe("validateSeedData", () => {
   it("規則を満たす架空データを受理する", () => {
-    const result = validateSeedData(validSeedData());
+    const result = validateSeedData(validSeedData(), testRegionRegistry());
     expect(result).toMatchObject({ ok: true, errors: [] });
   });
 
@@ -145,7 +147,7 @@ describe("validateSeedData", () => {
     const seed = validSeedData();
     seed.steps[0].camera.center = [141, 35.2];
     const messages = validationPaths(seed);
-    expect(messages.some((message) => message.startsWith("steps[0].camera.center[0]"))).toBe(true);
+    expect(messages.some((message) => message.startsWith("steps[0].camera.center"))).toBe(true);
   });
 
   it.each([
@@ -190,7 +192,7 @@ describe("validateSeedData", () => {
     seed.events[0].date_precision = precision;
     seed.events[0].start_date = startDate;
     seed.events[0].end_date = endDate;
-    expect(validateSeedData(seed).ok).toBe(true);
+    expect(validateSeedData(seed, testRegionRegistry()).ok).toBe(true);
   });
 
   it("シナリオ期間外の出来事年を拒否する", () => {
@@ -284,8 +286,61 @@ describe("validateSeedData", () => {
     seed.events[0].site_slug = "missing-site";
     seed.claims[0].entity_slug = "missing-site";
     seed.steps[0].display_year = 1900;
-    const result = validateSeedData(seed);
+    const result = validateSeedData(seed, testRegionRegistry());
     expect(result.ok).toBe(false);
     expect(result.errors.length).toBeGreaterThanOrEqual(2);
   });
+  it("京都の座標は kyoto のシナリオでは有効で tokyo-bay では無効にする", () => {
+    const seed = validSeedData();
+    seed.sites[0].lon = 135.768;
+    seed.sites[0].lat = 35.01;
+    seed.steps[0].camera.center = [135.768, 35.01];
+    seed.scenario.default_camera.center = [135.768, 35.01];
+
+    expect(validateSeedData(seed, testRegionRegistry()).ok).toBe(false);
+
+    seed.scenario.region_slug = "kyoto";
+    expect(validateSeedData(seed, testRegionRegistry())).toMatchObject({ ok: true, errors: [] });
+  });
+
+  it("未登録の region_slug を拒否する", () => {
+    const seed = validSeedData();
+    seed.scenario.region_slug = "missing-region";
+    const messages = validationPaths(seed);
+    expect(
+      messages.some((message) => message.startsWith("scenario.region_slug") && message.includes("missing-region")),
+    ).toBe(true);
+  });
+
+  it("scenario.default_camera の中心が地域の max_bounds 外であることを拒否する", () => {
+    const seed = validSeedData();
+    seed.scenario.default_camera.center = [141, 35.2];
+    const messages = validationPaths(seed);
+    expect(
+      messages.some((message) => message.startsWith("scenario.default_camera.center") && message.includes("地図範囲")),
+    ).toBe(true);
+  });
+
+  it("経度・緯度は世界座標の基本範囲も検証する", () => {
+    const seed = validSeedData();
+    seed.scenario.region_slug = "kyoto";
+    seed.sites[0].lon = 181;
+    seed.sites[0].lat = 35.01;
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("sites[0].lon"))).toBe(true);
+  });
+
+  it("実データ data/seed/s06.json を実データの地域レジストリで受理する", async () => {
+    const { readFileSync } = await import("node:fs");
+    const path = await import("node:path");
+    const { validateRegionRegistry } = await import("../../history/regions");
+    const regionsInput: unknown = JSON.parse(
+      readFileSync(path.resolve(__dirname, "../../../data/regions.json"), "utf8"),
+    );
+    const regions = validateRegionRegistry(regionsInput);
+    if (!regions.ok) throw new Error(`regions fixture must be valid: ${JSON.stringify(regions.errors)}`);
+    const seedInput: unknown = JSON.parse(readFileSync(path.resolve(__dirname, "../../../data/seed/s06.json"), "utf8"));
+    expect(validateSeedData(seedInput, regions.data)).toMatchObject({ ok: true, errors: [] });
+  });
+
 });

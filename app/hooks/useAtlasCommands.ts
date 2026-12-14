@@ -1,0 +1,171 @@
+"use client";
+
+import { useCallback, useMemo, useState, type FormEvent, type RefObject } from "react";
+import type { Map as MapLibreMap } from "maplibre-gl";
+
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import type { PublicRegistry } from "@/lib/history/publicRegistry";
+import type { Region } from "@/lib/history/regions";
+import { parseTextToCommands } from "@/lib/commandParser";
+import { flyMapTo } from "@/lib/map/camera";
+import type { LayerVisibility } from "@/lib/map/layerState";
+import { MapController, type MapCommandValidationContext, type PlaybackAction } from "@/lib/mapCommands";
+import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
+import type { SeedData } from "@/lib/seed/schema";
+
+interface UseAtlasCommandsOptions {
+  registry: PublicRegistry | null;
+  region: Region | null;
+  scenario: SeedData | null;
+  playback: ScenarioPlaybackState | null;
+  layers: LayerVisibility | null;
+  mapRef: RefObject<MapLibreMap | null>;
+  playerRef: RefObject<ScenarioPlayer | null>;
+  reducedMotion: boolean;
+  selectRegion(regionSlug: string): boolean;
+  onLayersChange(layers: LayerVisibility): void;
+}
+
+export function useAtlasCommands({
+  registry,
+  region,
+  scenario,
+  playback,
+  layers,
+  mapRef,
+  playerRef,
+  reducedMotion,
+  selectRegion,
+  onLayersChange,
+}: UseAtlasCommandsOptions) {
+  const [commandText, setCommandText] = useState("");
+  const [commandFeedback, setCommandFeedback] = useState<string | null>(null);
+
+  const play = useCallback(() => {
+    const player = playerRef.current;
+    if (!player || !playback) return;
+    if (!playback.canNext && playback.stepCount > 1) {
+      player.goToSeq(playback.steps[0].seq);
+    }
+    player.play();
+  }, [playback, playerRef]);
+
+  const controlPlayback = useCallback(
+    (action: PlaybackAction) => {
+      const player = playerRef.current;
+      if (!player) return;
+      if (action === "play") play();
+      if (action === "pause") player.pause();
+      if (action === "next") player.next();
+      if (action === "prev") player.prev();
+    },
+    [play, playerRef],
+  );
+
+  const focusSite = useCallback(
+    (siteSlug: string) => {
+      const player = playerRef.current;
+      const site = scenario?.sites.find((candidate) => candidate.slug === siteSlug);
+      if (!player || !site || !player.selectSite(siteSlug)) return;
+      if (mapRef.current) {
+        flyMapTo(mapRef.current, { center: [site.lon, site.lat], zoom: 14 }, reducedMotion, 1100);
+      }
+    },
+    [mapRef, playerRef, reducedMotion, scenario],
+  );
+
+  const commandValidationContext = useMemo<MapCommandValidationContext>(() => {
+    if (!registry || !region) return {};
+    return {
+      stepSeqs: scenario?.steps.map((step) => step.seq),
+      siteSlugs: scenario?.sites.map((site) => site.slug),
+      layerIds: region.layer_ids,
+      cameraPresets: region.camera_presets.map((preset) => preset.id),
+      regionSlugs: registry.regions.map((candidate) => candidate.slug),
+    };
+  }, [registry, region, scenario]);
+
+  function submitCommand(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!registry || !region) {
+      setCommandFeedback("地域情報を読み込んでいます。しばらく待ってから送信してください。");
+      return;
+    }
+
+    const parsed = parseTextToCommands(commandText, {
+      scenario: scenario ?? undefined,
+      region,
+      regions: registry.regions,
+    });
+    if (!parsed.matched) {
+      setCommandFeedback(parsed.message ?? "コマンドに変換できませんでした。");
+      return;
+    }
+
+    const controller = new MapController(
+      {
+        setLayers(layerIds, enabled) {
+          if (!layers) return;
+          const next = { ...layers };
+          for (const layerId of layerIds) next[layerId] = enabled;
+          onLayersChange(next);
+        },
+        flyToPreset(presetId) {
+          const preset = region.camera_presets.find((candidate) => candidate.id === presetId);
+          if (preset && mapRef.current) {
+            flyMapTo(mapRef.current, preset.camera, reducedMotion);
+          }
+        },
+        selectRegion(regionSlug) {
+          selectRegion(regionSlug);
+        },
+        controlPlayback(action) {
+          controlPlayback(action);
+        },
+        selectStep(seq) {
+          playerRef.current?.goToSeq(seq);
+        },
+        focusSite(siteSlug) {
+          focusSite(siteSlug);
+        },
+      },
+      commandValidationContext,
+    );
+    const failures = parsed.commands
+      .map((command) => controller.execute(command))
+      .filter((result) => result.status === "rejected");
+
+    if (failures.length > 0) {
+      const reason = failures[0].status === "rejected" ? failures[0].reason : "コマンドを拒否しました。";
+      setCommandFeedback(`コマンドを実行できませんでした: ${reason}`);
+    } else {
+      setCommandFeedback(`${parsed.commands.length} 件のコマンドを実行しました。`);
+    }
+  }
+
+  const handleTranscript = useCallback((transcript: string) => {
+    setCommandText(transcript);
+    setCommandFeedback("音声認識の結果を入力欄に入れました。内容を確認して送信してください。");
+  }, []);
+  const { speechSupported, microphoneState, startRecognition } = useSpeechRecognition(handleTranscript);
+  const effectiveMicrophoneState = speechSupported ? microphoneState : "unsupported";
+  const microphoneDisabled = effectiveMicrophoneState !== "ready" && effectiveMicrophoneState !== "listening";
+
+  return {
+    commandText,
+    setCommandText,
+    commandFeedback,
+    microphoneState: effectiveMicrophoneState,
+    microphoneDisabled,
+    startRecognition,
+    submitCommand,
+    playbackControls: {
+      play,
+      pause: () => playerRef.current?.pause(),
+      next: () => playerRef.current?.next(),
+      prev: () => playerRef.current?.prev(),
+      selectStep: (seq: number) => playerRef.current?.goToSeq(seq),
+      clearSiteSelection: () => playerRef.current?.clearSiteSelection(),
+    },
+  };
+}
