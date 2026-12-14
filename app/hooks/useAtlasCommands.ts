@@ -4,12 +4,13 @@ import { useCallback, useMemo, useState, type FormEvent, type RefObject } from "
 import type { Map as MapLibreMap } from "maplibre-gl";
 
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import terrainProfilesJson from "@/data/terrain/profiles.json";
 import type { PublicRegistry } from "@/lib/history/publicRegistry";
 import type { Region } from "@/lib/history/regions";
 import { parseTextToCommands } from "@/lib/commandParser";
 import { flyMapTo } from "@/lib/map/camera";
 import type { LayerVisibility } from "@/lib/map/layerState";
-import { MapController, type MapCommandValidationContext, type PlaybackAction } from "@/lib/mapCommands";
+import { MapController, type MapCommandValidationContext, type PlaybackAction, type TerrainMode } from "@/lib/mapCommands";
 import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
 import type { SeedData } from "@/lib/seed/schema";
 
@@ -24,6 +25,8 @@ interface UseAtlasCommandsOptions {
   reducedMotion: boolean;
   selectRegion(regionSlug: string): boolean;
   onLayersChange(layers: LayerVisibility): void;
+  setTerrainMode(mode: TerrainMode): void;
+  showElevationProfile(profileSlug: string): void;
 }
 
 export function useAtlasCommands({
@@ -37,6 +40,8 @@ export function useAtlasCommands({
   reducedMotion,
   selectRegion,
   onLayersChange,
+  setTerrainMode,
+  showElevationProfile,
 }: UseAtlasCommandsOptions) {
   const [commandText, setCommandText] = useState("");
   const [commandFeedback, setCommandFeedback] = useState<string | null>(null);
@@ -82,6 +87,9 @@ export function useAtlasCommands({
       layerIds: region.layer_ids,
       cameraPresets: region.camera_presets.map((preset) => preset.id),
       regionSlugs: registry.regions.map((candidate) => candidate.slug),
+      terrainProfileSlugs: registry.terrain_profiles
+        .filter((profile) => profile.region_slug === region.slug)
+        .map((profile) => profile.slug),
     };
   }, [registry, region, scenario]);
 
@@ -96,6 +104,7 @@ export function useAtlasCommands({
       scenario: scenario ?? undefined,
       region,
       regions: registry.regions,
+      terrainProfiles: terrainProfilesJson.profiles,
     });
     if (!parsed.matched) {
       setCommandFeedback(parsed.message ?? "コマンドに変換できませんでした。");
@@ -127,6 +136,12 @@ export function useAtlasCommands({
         },
         focusSite(siteSlug) {
           focusSite(siteSlug);
+        },
+        setTerrainMode(mode) {
+          setTerrainMode(mode);
+        },
+        showElevationProfile(profileSlug) {
+          showElevationProfile(profileSlug);
         },
       },
       commandValidationContext,

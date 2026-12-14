@@ -8,6 +8,9 @@ export type CameraPreset = string;
 export const PLAYBACK_ACTIONS = ["play", "pause", "next", "prev"] as const;
 export type PlaybackAction = (typeof PLAYBACK_ACTIONS)[number];
 
+export const TERRAIN_MODES = ["2d", "3d"] as const;
+export type TerrainMode = (typeof TERRAIN_MODES)[number];
+
 export type MapCommand =
   | {
       name: "set_layers";
@@ -32,6 +35,14 @@ export type MapCommand =
   | {
       name: "focus_site";
       args: { site_slug: string };
+    }
+  | {
+      name: "set_terrain_mode";
+      args: { mode: TerrainMode };
+    }
+  | {
+      name: "show_elevation_profile";
+      args: { profile_id: string };
     };
 
 export interface MapCommandValidationContext {
@@ -40,6 +51,7 @@ export interface MapCommandValidationContext {
   layerIds?: readonly LayerId[];
   cameraPresets?: readonly string[];
   regionSlugs?: readonly string[];
+  terrainProfileSlugs?: readonly string[];
 }
 
 export type ValidationResult =
@@ -53,6 +65,8 @@ export interface MapActions {
   controlPlayback?(action: PlaybackAction): void;
   selectStep?(seq: number): void;
   focusSite?(siteSlug: string): void;
+  setTerrainMode?(mode: TerrainMode): void;
+  showElevationProfile?(profileId: string): void;
 }
 
 export type CommandExecutionResult =
@@ -194,6 +208,38 @@ function validateFocusSite(args: unknown, context: MapCommandValidationContext):
   };
 }
 
+function validateSetTerrainMode(args: unknown): ValidationResult {
+  if (!isRecord(args) || !hasOnlyKeys(args, ["mode"])) {
+    return reject("set_terrain_mode の引数は mode だけです");
+  }
+  if (typeof args.mode !== "string" || !TERRAIN_MODES.includes(args.mode as TerrainMode)) {
+    return reject(`許可されていない地形表示モードです: ${String(args.mode)}`);
+  }
+  return {
+    ok: true,
+    command: { name: "set_terrain_mode", args: { mode: args.mode as TerrainMode } },
+  };
+}
+
+function validateShowElevationProfile(args: unknown, context: MapCommandValidationContext): ValidationResult {
+  if (!isRecord(args) || !hasOnlyKeys(args, ["profile_id"])) {
+    return reject("show_elevation_profile の引数は profile_id だけです");
+  }
+  if (!context.terrainProfileSlugs) {
+    return reject("show_elevation_profile を検証するには選択中の地域の断面一覧が必要です");
+  }
+  if (typeof args.profile_id !== "string" || args.profile_id.length === 0) {
+    return reject("profile_id は空でない文字列である必要があります");
+  }
+  if (!context.terrainProfileSlugs.includes(args.profile_id)) {
+    return reject(`選択中の地域では利用できない断面です: ${args.profile_id}`);
+  }
+  return {
+    ok: true,
+    command: { name: "show_elevation_profile", args: { profile_id: args.profile_id } },
+  };
+}
+
 export function validateMapCommand(input: unknown, context: MapCommandValidationContext = {}): ValidationResult {
   if (!isRecord(input) || !hasOnlyKeys(input, ["name", "args"])) {
     return reject("コマンドは name と args を持つオブジェクトである必要があります");
@@ -215,6 +261,12 @@ export function validateMapCommand(input: unknown, context: MapCommandValidation
   }
   if (input.name === "focus_site") {
     return validateFocusSite(input.args, context);
+  }
+  if (input.name === "set_terrain_mode") {
+    return validateSetTerrainMode(input.args);
+  }
+  if (input.name === "show_elevation_profile") {
+    return validateShowElevationProfile(input.args, context);
   }
   return reject(`許可されていないコマンドです: ${String(input.name)}`);
 }
@@ -245,9 +297,15 @@ export class MapController {
     } else if (command.name === "select_step") {
       if (!this.actions.selectStep) return { status: "rejected", reason: "step 選択は現在利用できません" };
       this.actions.selectStep(command.args.seq);
-    } else {
+    } else if (command.name === "focus_site") {
       if (!this.actions.focusSite) return { status: "rejected", reason: "史跡フォーカスは現在利用できません" };
       this.actions.focusSite(command.args.site_slug);
+    } else if (command.name === "set_terrain_mode") {
+      if (!this.actions.setTerrainMode) return { status: "rejected", reason: "地形表示モードの切り替えは現在利用できません" };
+      this.actions.setTerrainMode(command.args.mode);
+    } else {
+      if (!this.actions.showElevationProfile) return { status: "rejected", reason: "断面図の表示は現在利用できません" };
+      this.actions.showElevationProfile(command.args.profile_id);
     }
     return { status: "executed", command };
   }

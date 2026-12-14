@@ -1,21 +1,30 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import CommandForm from "@/components/atlas/CommandForm";
+import ElevationTintLegend from "@/components/atlas/ElevationTintLegend";
 import LayerControls from "@/components/atlas/LayerControls";
 import RegionSwitcher from "@/components/atlas/RegionSwitcher";
 import ScenarioHeading from "@/components/atlas/ScenarioHeading";
 import SiteLegend from "@/components/atlas/SiteLegend";
+import TerrainControls from "@/components/atlas/TerrainControls";
+import TerrainModeBadge from "@/components/atlas/TerrainModeBadge";
+import TerrainProfileControls from "@/components/atlas/TerrainProfileControls";
+import ElevationProfile from "@/components/ElevationProfile";
 import ScenarioPanel from "@/components/ScenarioPanel";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
 import { useAtlasMap } from "@/hooks/useAtlasMap";
 import { useAtlasRegistry } from "@/hooks/useAtlasRegistry";
+import { useElevationProfile } from "@/hooks/useElevationProfile";
+import { useProfileMapSync, type ProfileHighlightState } from "@/hooks/useProfileMapSync";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
+import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
 import { defaultLayerVisibility, type LayerVisibility } from "@/lib/map/layerState";
+import type { TerrainMode } from "@/lib/mapCommands";
 
 export default function AtlasApp() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -33,7 +42,25 @@ export default function AtlasApp() {
         ? layerSelection.layers
         : defaultLayerVisibility(region);
 
-  const { mapRef, mapReady } = useAtlasMap({ containerRef, region, reducedMotion });
+  const [terrainMode, setTerrainModeState] = useState<TerrainMode>("2d");
+  const [terrainExaggeration, setTerrainExaggeration] = useState(1.5);
+  const [terrainFeedback, setTerrainFeedback] = useState<string | null>(null);
+  const handleTerrainModeChange = useCallback((mode: TerrainMode) => {
+    setTerrainModeState(mode);
+    setTerrainFeedback(null);
+  }, []);
+  const profilesForRegion = useMemo(
+    () => registry?.terrain_profiles.filter((profile) => profile.region_slug === region?.slug) ?? [],
+    [registry, region?.slug],
+  );
+  const [profileSelection, setProfileSelection] = useState<{ regionSlug: string; profileSlug: string } | null>(null);
+  const requestedProfileSlug = profileSelection && region && profileSelection.regionSlug === region.slug ? profileSelection.profileSlug : null;
+  const activeProfileSlug = profilesForRegion.some((profile) => profile.slug === requestedProfileSlug)
+    ? requestedProfileSlug
+    : null;
+  const includeDemAttribution = terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null;
+
+  const { mapRef, mapReady } = useAtlasMap({ containerRef, region, reducedMotion, includeDemAttribution });
   const { scenario, playback, playerRef, scenarioLoadState } = useScenarioPlayer(registry, selection);
 
   useScenarioMapSync({
@@ -45,6 +72,73 @@ export default function AtlasApp() {
     playback,
     playerRef,
     reducedMotion,
+  });
+
+  const handleDemFailure = useCallback(() => {
+    setTerrainModeState("2d");
+    setTerrainFeedback(
+      terrainMode === "3d"
+        ? "標高タイルを繰り返し取得できなかったため、2D表示に戻しました。事前計算済みの断面図と2D地図は引き続き利用できます。"
+        : "標高タイルを繰り返し取得できなかったため、標高段彩を無効にしました。事前計算済みの断面図と2D地図は引き続き利用できます。",
+    );
+    if (region && layers?.["elevation-tint"]) {
+      setLayerSelection({ regionSlug: region.slug, layers: { ...layers, "elevation-tint": false } });
+    }
+  }, [layers, region, terrainMode]);
+
+  useTerrainMapSync({
+    mapRef,
+    mapReady,
+    region,
+    layers,
+    terrainMode,
+    exaggeration: terrainExaggeration,
+    reducedMotion,
+    onDemFailure: handleDemFailure,
+  });
+
+  const {
+    profile: elevationProfile,
+    loadState: elevationProfileLoadState,
+    errorMessage: elevationProfileError,
+  } = useElevationProfile(activeProfileSlug);
+  const [profileHighlight, setProfileHighlight] = useState<ProfileHighlightState | null>(null);
+
+  const selectElevationProfile = useCallback(
+    (profileSlug: string | null) => {
+      if (!region || !profileSlug) {
+        setProfileSelection(null);
+        return;
+      }
+      setProfileSelection({ regionSlug: region.slug, profileSlug });
+    },
+    [region],
+  );
+
+  const handleChartProfileHighlight = useCallback(
+    (sampleIndex: number | null) => {
+      if (!activeProfileSlug) return;
+      setProfileHighlight((current) => {
+        if (sampleIndex === null) return current?.source === "chart" ? null : current;
+        return { profileSlug: activeProfileSlug, sampleIndex, source: "chart" };
+      });
+    },
+    [activeProfileSlug],
+  );
+
+  const handleMapProfileHighlight = useCallback((profileSlug: string, sampleIndex: number | null) => {
+    setProfileHighlight((current) => {
+      if (sampleIndex === null) return current?.source === "map" ? null : current;
+      return { profileSlug, sampleIndex, source: "map" };
+    });
+  }, []);
+
+  useProfileMapSync({
+    mapRef,
+    mapReady,
+    profile: elevationProfile,
+    highlight: profileHighlight,
+    onMapHighlight: handleMapProfileHighlight,
   });
 
   const {
@@ -69,15 +163,23 @@ export default function AtlasApp() {
     onLayersChange(nextLayers) {
       if (region) setLayerSelection({ regionSlug: region.slug, layers: nextLayers });
     },
+    setTerrainMode: handleTerrainModeChange,
+    showElevationProfile(profileSlug) {
+      selectElevationProfile(profileSlug);
+    },
   });
 
   const feedback =
+    terrainFeedback ??
     commandFeedback ??
     (urlMessages.length > 0 ? urlMessages.join(" ") : "テキストまたは音声で地図を操作できます。");
+  const highlightedProfileSampleIndex =
+    activeProfileSlug && profileHighlight?.profileSlug === activeProfileSlug ? profileHighlight.sampleIndex : null;
 
   return (
     <main className="atlas-shell">
       <div ref={containerRef} className="map-container" aria-label={`${region?.name.ja ?? "地域"}の歴史地図`} />
+      <TerrainModeBadge mode={terrainMode} exaggeration={terrainExaggeration} />
       <section className="control-panel" aria-labelledby="atlas-title">
         <div>
           <p className="eyebrow">地形から歴史を読み解く</p>
@@ -98,9 +200,32 @@ export default function AtlasApp() {
         )}
 
         {region && <ScenarioHeading region={region} scenario={scenario} loadState={scenarioLoadState} />}
-        {region && layers && <LayerControls region={region} layers={layers} onChangeLayer={(layerId, enabled) => {
-          setLayerSelection({ regionSlug: region.slug, layers: { ...layers, [layerId]: enabled } });
-        }} />}
+        {region && layers && (
+          <LayerControls
+            region={region}
+            layers={layers}
+            onChangeLayer={(layerId, enabled) => {
+              if (layerId === "elevation-tint" && enabled) setTerrainFeedback(null);
+              setLayerSelection({ regionSlug: region.slug, layers: { ...layers, [layerId]: enabled } });
+            }}
+          />
+        )}
+        {region && layers?.["elevation-tint"] && <ElevationTintLegend region={region} />}
+        {region && (
+          <TerrainControls
+            mode={terrainMode}
+            exaggeration={terrainExaggeration}
+            onModeChange={handleTerrainModeChange}
+            onExaggerationChange={setTerrainExaggeration}
+          />
+        )}
+        {region && (
+          <TerrainProfileControls
+            profiles={profilesForRegion}
+            selectedProfileSlug={activeProfileSlug}
+            onSelectProfile={selectElevationProfile}
+          />
+        )}
         {region?.layer_ids.includes("sites") && <SiteLegend />}
 
         <CommandForm
@@ -118,6 +243,17 @@ export default function AtlasApp() {
         {registryLoadState === "ready" && !mapReady && <p className="loading">地図を読み込んでいます…</p>}
       </section>
 
+      {activeProfileSlug && (
+        <ElevationProfile
+          profile={elevationProfile}
+          loadState={elevationProfileLoadState}
+          errorMessage={elevationProfileError}
+          highlightedSampleIndex={highlightedProfileSampleIndex}
+          onChartHighlight={handleChartProfileHighlight}
+          onClose={() => setProfileSelection(null)}
+          hasTimeline={Boolean(playback)}
+        />
+      )}
       {scenario && playback && (
         <ScenarioPanel
           scenario={scenario}

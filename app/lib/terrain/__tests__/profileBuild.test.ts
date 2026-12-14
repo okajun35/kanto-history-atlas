@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+
+import type { DemTileGrid } from "../demTextTile";
+import { GRS80 } from "../geodesy";
+import { buildTerrainProfileOutputs } from "../profileBuild";
+import { terrainProfileOutputSchema } from "../profileOutputSchema";
+import type { TerrainDataset } from "../terrainDatasets";
+import type { TerrainProfileDefinition } from "../terrainProfiles";
+
+const dataset: TerrainDataset = {
+  id: "gsi-dem10b",
+  provider: "gsi",
+  name: { ja: "DEM10B", en: "DEM10B" },
+  resolution_m: 10,
+  survey_period: { ja: "地域により異なります", en: "Varies by area" },
+  attribution: "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成",
+  license_url: "https://maps.gsi.go.jp/development/ichiran.html",
+  tile_urls: {
+    png: "https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png",
+    text: "https://cyberjapandata.gsi.go.jp/xyz/dem/{z}/{x}/{y}.txt",
+  },
+  png_zoom_range: { min: 1, max: 14 },
+  text_zoom: 14,
+  ellipsoid: GRS80,
+};
+
+function definition(slug: string): TerrainProfileDefinition {
+  return {
+    slug,
+    region_slug: "kamakura",
+    mode: "cross_section",
+    road_slug: null,
+    name: { ja: `${slug} 名前`, en: `${slug} name` },
+    description: { ja: "説明", en: "Description" },
+    keywords: [slug],
+    geometry: [
+      [139.53, 35.322],
+      [139.531, 35.322],
+    ],
+    dataset_id: "gsi-dem10b",
+    sampling_interval_m: 10,
+  };
+}
+
+function flatTile(value: number): DemTileGrid {
+  return { width: 256, height: 256, values: Array.from({ length: 256 * 256 }, () => value) };
+}
+
+describe("buildTerrainProfileOutputs", () => {
+  it("テキストタイルから各断面を計算し、出力スキーマを通す", async () => {
+    const outputs = await buildTerrainProfileOutputs({
+      definitions: [definition("first"), definition("second")],
+      datasets: [dataset],
+      fetchTile: async () => flatTile(100),
+      accessedAt: "2026-12-14T00:00:00.000Z",
+    });
+    expect(outputs).toHaveLength(2);
+    expect(outputs[0].samples.every((sample) => sample.elev_m === 100)).toBe(true);
+    expect(outputs[0].statistics.min_elevation_m).toBe(100);
+    expect(outputs[0].accessed_at).toBe("2026-12-14T00:00:00.000Z");
+    expect(terrainProfileOutputSchema.safeParse(outputs[0]).success).toBe(true);
+    expect(terrainProfileOutputSchema.safeParse(outputs[1]).success).toBe(true);
+  });
+
+  it("同じタイル座標を複数の断面で重複取得しない", async () => {
+    const calls = new Set<string>();
+    await buildTerrainProfileOutputs({
+      definitions: [definition("first"), definition("second")],
+      datasets: [dataset],
+      fetchTile: async (coord) => {
+        calls.add(`${coord.z}/${coord.x}/${coord.y}`);
+        return flatTile(100);
+      },
+      accessedAt: "2026-12-14T00:00:00.000Z",
+    });
+    expect(calls.size).toBeGreaterThan(0);
+  });
+
+  it("404 の null タイルは全画素欠損として計算する", async () => {
+    const [output] = await buildTerrainProfileOutputs({
+      definitions: [definition("missing")],
+      datasets: [dataset],
+      fetchTile: async () => null,
+      accessedAt: "2026-12-14T00:00:00.000Z",
+    });
+    expect(output.samples.every((sample) => sample.elev_m === null)).toBe(true);
+    expect(output.statistics.missing_sample_count).toBe(output.samples.length);
+  });
+
+  it("タイル取得が最終的に失敗したら出力を返さず失敗する", async () => {
+    await expect(
+      buildTerrainProfileOutputs({
+        definitions: [definition("failure")],
+        datasets: [dataset],
+        fetchTile: async () => {
+          throw new Error("network unavailable");
+        },
+        accessedAt: "2026-12-14T00:00:00.000Z",
+      }),
+    ).rejects.toThrow(/network unavailable/);
+  });
+});

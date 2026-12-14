@@ -8,14 +8,21 @@ export interface TextCommandParseResult {
   message?: string;
 }
 
+export interface TerrainProfileCommandTarget {
+  slug: string;
+  region_slug: string;
+  keywords: readonly string[];
+}
+
 export interface TextCommandParseOptions {
   scenario?: SeedData;
   region?: Region;
   regions?: readonly Region[];
+  terrainProfiles?: readonly TerrainProfileCommandTarget[];
 }
 
 export const COMMAND_USAGE_MESSAGE =
-  "使える言い方の例: 「海岸線を表示して」「海岸線を消して」「史跡を消して」「東京湾を見せて」「再生」「次へ」「久里浜を見せて」";
+  "使える言い方の例: 「海岸線を表示して」「海岸線を消して」「史跡を消して」「東京湾を見せて」「再生」「次へ」「久里浜を見せて」「3D」「断面を見せて」";
 
 const LAYER_KEYWORDS: ReadonlyArray<{ layerId: LayerId; keywords: string[] }> = [
   { layerId: "hillshade", keywords: ["陰影", "地形"] },
@@ -283,6 +290,73 @@ function regionKeywordMatches(text: string, regions: readonly Region[] | undefin
   return matches.sort((left, right) => left.index - right.index || right.keyword.length - left.keyword.length);
 }
 
+interface TerrainModeMatch {
+  keyword: string;
+  mode: "2d" | "3d";
+  index: number;
+}
+
+function terrainModeCommands(text: string): { commands: MapCommand[]; hasExplicit3d: boolean } {
+  const lowered = text.toLowerCase();
+  const entries: Array<{ keyword: string; mode: "2d" | "3d" }> = [
+    { keyword: "3d", mode: "3d" },
+    { keyword: "立体", mode: "3d" },
+    { keyword: "2d", mode: "2d" },
+    { keyword: "平面", mode: "2d" },
+  ];
+  const matches: TerrainModeMatch[] = [];
+  for (const entry of entries) {
+    let searchFrom = 0;
+    while (searchFrom < lowered.length) {
+      const index = lowered.indexOf(entry.keyword, searchFrom);
+      if (index < 0) break;
+      matches.push({ ...entry, index });
+      searchFrom = index + entry.keyword.length;
+    }
+  }
+  matches.sort((left, right) => left.index - right.index || right.keyword.length - left.keyword.length);
+  const selected: TerrainModeMatch[] = [];
+  let coveredEnd = -1;
+  for (const match of matches) {
+    if (match.index < coveredEnd) continue;
+    selected.push(match);
+    coveredEnd = match.index + match.keyword.length;
+  }
+  return {
+    commands: selected.map((match) => ({ name: "set_terrain_mode", args: { mode: match.mode } })),
+    hasExplicit3d: selected.some((match) => match.mode === "3d"),
+  };
+}
+
+function elevationProfileCommand(
+  text: string,
+  region: Region | undefined,
+  profiles: readonly TerrainProfileCommandTarget[] | undefined,
+): MapCommand | null {
+  if (!region || !profiles || !text.includes("断面")) return null;
+  const candidates = profiles.filter((profile) => profile.region_slug === region.slug);
+  if (candidates.length === 0) return null;
+
+  let matched: TerrainProfileCommandTarget | null = null;
+  let matchedIndex = Number.POSITIVE_INFINITY;
+  let matchedKeywordLength = 0;
+  for (const profile of candidates) {
+    for (const keyword of profile.keywords) {
+      const index = text.indexOf(keyword);
+      if (index < 0) continue;
+      if (index < matchedIndex || (index === matchedIndex && keyword.length > matchedKeywordLength)) {
+        matched = profile;
+        matchedIndex = index;
+        matchedKeywordLength = keyword.length;
+      }
+    }
+  }
+  const genericProfileRequest = /^(?:標高|地形)?の?断面図?(?:を)?(?:見せて|表示して|出して|ください)?[。！!]?$/.test(text);
+  const selected = matched ?? (genericProfileRequest ? candidates[0] : null);
+  if (!selected) return null;
+  return { name: "show_elevation_profile", args: { profile_id: selected.slug } };
+}
+
 export function parseTextToCommands(text: string, options: TextCommandParseOptions = {}): TextCommandParseResult {
   const normalized = text.trim();
   const commands: MapCommand[] = [];
@@ -290,9 +364,20 @@ export function parseTextToCommands(text: string, options: TextCommandParseOptio
     return { matched: false, commands, message: COMMAND_USAGE_MESSAGE };
   }
 
+  const terrainModes = terrainModeCommands(normalized);
+  commands.push(...terrainModes.commands);
+  const profileCommand = elevationProfileCommand(normalized, options.region, options.terrainProfiles);
+  if (profileCommand) commands.push(profileCommand);
+  const suppressTerrainLayerWords = normalized.includes("断面");
+
   const layerIds = LAYER_IDS.filter((layerId) => {
     const entry = LAYER_KEYWORDS.find((candidate) => candidate.layerId === layerId);
-    return entry?.keywords.some((keyword) => normalized.includes(keyword));
+    return entry?.keywords.some((keyword) => {
+      if (!normalized.includes(keyword)) return false;
+      if (terrainModes.hasExplicit3d && keyword === "地形") return false;
+      if (suppressTerrainLayerWords && (keyword === "地形" || keyword === "標高")) return false;
+      return true;
+    });
   });
   const layerStopped = layerStopRequested(normalized, layerIds);
   const enabled = !NEGATIVE_PATTERN.test(normalized) && !layerStopped;

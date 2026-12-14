@@ -34,6 +34,15 @@ export const cameraPresetSchema = z
   })
   .strict();
 
+const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, "色は #rrggbb 形式にしてください");
+
+export const elevationRampSchema = z
+  .object({
+    stops_m: z.array(z.number().finite()).min(2),
+    colors: z.array(hexColorSchema).min(2),
+  })
+  .strict();
+
 export const regionSchema = z
   .object({
     slug: slugSchema,
@@ -47,6 +56,7 @@ export const regionSchema = z
     camera_presets: z.array(cameraPresetSchema),
     layer_ids: z.array(z.string().min(1)).min(1),
     default_layer_ids: z.array(z.string().min(1)),
+    elevation_ramp: elevationRampSchema.optional(),
   })
   .strict();
 
@@ -201,6 +211,24 @@ export function validateRegionRegistry(input: unknown): RegionRegistryValidation
       }
       defaultLayerIds.add(layerId);
     });
+
+    if (region.elevation_ramp) {
+      const ramp = region.elevation_ramp;
+      if (ramp.stops_m.length !== ramp.colors.length) {
+        add(`${basePath}.elevation_ramp`, "elevation_ramp の stops_m と colors は同じ数にしてください");
+      }
+      for (let index = 1; index < ramp.stops_m.length; index += 1) {
+        if (ramp.stops_m[index] <= ramp.stops_m[index - 1]) {
+          add(`${basePath}.elevation_ramp.stops_m[${index}]`, "elevation_ramp の標高は狭い順（単調増加）にしてください");
+        }
+      }
+      const highestColor = ramp.colors.at(-1)?.toLowerCase();
+      if (highestColor === "#fff" || highestColor === "#ffffff") {
+        add(`${basePath}.elevation_ramp.colors`, "最高値の色に白を使わないでください（欠損と区別するため）");
+      }
+    } else if (layerIds.has("elevation-tint")) {
+      add(`${basePath}.elevation_ramp`, "elevation-tint を使う地域には elevation_ramp が必要です");
+    }
   });
 
   if (errors.length > 0) return { ok: false, errors };

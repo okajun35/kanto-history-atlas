@@ -8,6 +8,14 @@ import { validateRegionRegistry } from "../regions";
 const regionValidation = validateRegionRegistry(regionsJson);
 if (!regionValidation.ok) throw new Error("regions.json must be valid for public registry tests");
 
+const generatedProfileSummary = {
+  slug: "kamakura-ew",
+  region_slug: "kamakura",
+  mode: "cross_section" as const,
+  name: { ja: "鎌倉 東西断面", en: "Kamakura east-west section" },
+};
+
+
 function publicSeed(): SeedData {
   return {
     scenario: {
@@ -54,6 +62,7 @@ describe("buildPublicRegistry", () => {
   it("地域一覧と公開シナリオの要約だけを含める", () => {
     const registry = buildPublicRegistry(regionValidation.data.regions, [publicSeed()]);
     expect(registry.regions).toEqual(regionValidation.data.regions);
+    expect(registry.terrain_profiles).toEqual([]);
     expect(registry.scenarios).toEqual([
       {
         slug: "s06-black-ships",
@@ -87,5 +96,31 @@ describe("buildPublicRegistry", () => {
     const registry = buildPublicRegistry(regionValidation.data.regions, [publicSeed()]);
     const invalid = { ...registry, scenarios: [...registry.scenarios, registry.scenarios[0]] };
     expect(validatePublicRegistry(invalid).ok).toBe(false);
+  });
+});
+
+
+describe("terrain profile summaries in public registry", () => {
+  it("生成済みの断面の要約を含められる", () => {
+    const registry = buildPublicRegistry(regionValidation.data.regions, [publicSeed()], [generatedProfileSummary]);
+    expect(registry.terrain_profiles).toEqual([generatedProfileSummary]);
+    expect(validatePublicRegistry(registry)).toMatchObject({ ok: true, errors: [] });
+  });
+
+  it("断面 slug の重複と未登録地域を拒否する", () => {
+    const duplicate = buildPublicRegistry(regionValidation.data.regions, [publicSeed()], [
+      generatedProfileSummary,
+      generatedProfileSummary,
+    ]);
+    expect(validatePublicRegistry(duplicate).ok).toBe(false);
+
+    const missingRegion = buildPublicRegistry(regionValidation.data.regions, [publicSeed()], [
+      { ...generatedProfileSummary, region_slug: "missing-region" },
+    ]);
+    const result = validatePublicRegistry(missingRegion);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((error) => error.path === "terrain_profiles[0].region_slug")).toBe(true);
+    }
   });
 });

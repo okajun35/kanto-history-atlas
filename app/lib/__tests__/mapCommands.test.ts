@@ -619,3 +619,104 @@ describe("MapController の地域操作", () => {
     expect(actions.selectRegion).toHaveBeenCalledWith("kamakura");
   });
 });
+
+describe("terrain commands", () => {
+  const kamakuraProfiles = [
+    { slug: "kamakura-ew", region_slug: "kamakura", keywords: ["東西", "鎌倉東西"] },
+    { slug: "kamakura-ns", region_slug: "kamakura", keywords: ["南北", "由比ヶ浜", "鎌倉南北"] },
+    { slug: "kyoto-ew", region_slug: "kyoto", keywords: ["東西", "盆地", "京都東西"] },
+  ];
+
+  it("「3D」「立体」を set_terrain_mode 3d に、「2D」「平面」を 2d に解釈する", () => {
+    expect(parseTextToCommands("3Dにして", parserOptions(undefined, kamakuraRegion)).commands).toEqual([
+      { name: "set_terrain_mode", args: { mode: "3d" } },
+    ]);
+    expect(parseTextToCommands("立体表示にして", parserOptions(undefined, kamakuraRegion)).commands).toEqual([
+      { name: "set_terrain_mode", args: { mode: "3d" } },
+    ]);
+    expect(parseTextToCommands("2Dに戻して", parserOptions(undefined, kamakuraRegion)).commands).toEqual([
+      { name: "set_terrain_mode", args: { mode: "2d" } },
+    ]);
+    expect(parseTextToCommands("平面で見せて", parserOptions(undefined, kamakuraRegion)).commands).toEqual([
+      { name: "set_terrain_mode", args: { mode: "2d" } },
+    ]);
+  });
+
+  it("「3D地形」では hillshade の地形レイヤー解釈を優先させない", () => {
+    const result = parseTextToCommands("3D地形にして", parserOptions(undefined, kamakuraRegion));
+    expect(result.commands).toEqual([{ name: "set_terrain_mode", args: { mode: "3d" } }]);
+  });
+
+  it("断面だけなら地域の最初の断面、keywords を含めば対応する断面を選ぶ", () => {
+    const options = { ...parserOptions(undefined, kamakuraRegion), terrainProfiles: kamakuraProfiles };
+    expect(parseTextToCommands("断面を見せて", options).commands).toEqual([
+      { name: "show_elevation_profile", args: { profile_id: "kamakura-ew" } },
+    ]);
+    expect(parseTextToCommands("南北の断面を見せて", options).commands).toEqual([
+      { name: "show_elevation_profile", args: { profile_id: "kamakura-ns" } },
+    ]);
+    expect(parseTextToCommands("東西断面を見せて", options).commands).toEqual([
+      { name: "show_elevation_profile", args: { profile_id: "kamakura-ew" } },
+    ]);
+  });
+
+  it("「標高断面」では elevation-tint の標高レイヤー解釈を優先させない", () => {
+    const result = parseTextToCommands("標高断面を見せて", {
+      ...parserOptions(undefined, kamakuraRegion),
+      terrainProfiles: kamakuraProfiles,
+    });
+    expect(result.commands).toEqual([{ name: "show_elevation_profile", args: { profile_id: "kamakura-ew" } }]);
+  });
+
+  it("別地域の断面は選択中の地域では解釈しない", () => {
+    const result = parseTextToCommands("盆地の断面を見せて", {
+      ...parserOptions(undefined, kamakuraRegion),
+      terrainProfiles: kamakuraProfiles,
+    });
+    expect(result.commands.some((command) => command.name === "show_elevation_profile")).toBe(false);
+  });
+
+  it("set_terrain_mode を検証し、不正な mode や余分な key を拒否する", () => {
+    expect(validateMapCommand({ name: "set_terrain_mode", args: { mode: "3d" } })).toMatchObject({ ok: true });
+    expect(validateMapCommand({ name: "set_terrain_mode", args: { mode: "4d" } }).ok).toBe(false);
+    expect(validateMapCommand({ name: "set_terrain_mode", args: { mode: "3d", extra: true } }).ok).toBe(false);
+  });
+
+  it("show_elevation_profile は選択中の地域に登録済みの断面だけ許可する", () => {
+    const context = { ...commandContext(kamakuraRegion), terrainProfileSlugs: ["kamakura-ew"] };
+    expect(
+      validateMapCommand({ name: "show_elevation_profile", args: { profile_id: "kamakura-ew" } }, context),
+    ).toMatchObject({ ok: true });
+    const rejected = validateMapCommand(
+      { name: "show_elevation_profile", args: { profile_id: "kyoto-ew" } },
+      context,
+    );
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) expect(rejected.reason).toContain("kyoto-ew");
+  });
+
+  it("MapController が地形コマンドをアクションへ渡し、未提供アクションを拒否する", () => {
+    const actions = {
+      setLayers: vi.fn(),
+      flyToPreset: vi.fn(),
+      setTerrainMode: vi.fn(),
+      showElevationProfile: vi.fn(),
+    };
+    const controller = new MapController(actions, {
+      ...commandContext(kamakuraRegion),
+      terrainProfileSlugs: ["kamakura-ew"],
+    });
+    expect(controller.execute({ name: "set_terrain_mode", args: { mode: "3d" } })).toMatchObject({ status: "executed" });
+    expect(actions.setTerrainMode).toHaveBeenCalledWith("3d");
+    expect(
+      controller.execute({ name: "show_elevation_profile", args: { profile_id: "kamakura-ew" } }),
+    ).toMatchObject({ status: "executed" });
+    expect(actions.showElevationProfile).toHaveBeenCalledWith("kamakura-ew");
+
+    const withoutActions = new MapController({ setLayers: vi.fn(), flyToPreset: vi.fn() }, {
+      ...commandContext(kamakuraRegion),
+      terrainProfileSlugs: ["kamakura-ew"],
+    });
+    expect(withoutActions.execute({ name: "set_terrain_mode", args: { mode: "3d" } }).status).toBe("rejected");
+  });
+});
