@@ -222,7 +222,7 @@ function stepForSite(scenario: SeedData, siteSlug: string): StepSeed | undefined
   const eventsBySlug = new Map(scenario.events.map((event) => [event.slug, event]));
   return [...scenario.steps]
     .sort((left, right) => left.seq - right.seq)
-    .find((step) => eventsBySlug.get(step.event_slug)?.site_slug === siteSlug);
+    .find((step) => step.event_slug !== null && eventsBySlug.get(step.event_slug)?.site_slug === siteSlug);
 }
 
 function yearStepCommands(text: string, scenario: SeedData, existingSeqs: Set<number>): MapCommand[] {

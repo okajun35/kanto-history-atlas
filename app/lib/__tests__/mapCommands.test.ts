@@ -398,6 +398,15 @@ describe("parseTextToCommands の再生・シナリオ操作", () => {
     expect(result.commands).toContainEqual({ name: "select_step", args: { seq: 3 } });
   });
 
+
+  it("出来事を持たない章があっても史跡名と年の解釈を続行する", () => {
+    const scenario = parserScenario();
+    scenario.steps.push({ seq: 4, slug: "terrain-only", event_slug: null, display_year: 1854, camera: { center: [139.7, 35.3], zoom: 9 } });
+    const result = parseTextToCommands("久里浜を見せて", parserOptions(scenario));
+    expect(result.commands).toContainEqual({ name: "select_step", args: { seq: 1 } });
+    expect(result.commands).toContainEqual({ name: "focus_site", args: { site_slug: "perry-landing-monument" } });
+  });
+
   it("シナリオがなければ史跡名だけでは focus_site を作らない", () => {
     const result = parseTextToCommands("久里浜を見せて", parserOptions());
     expect(result.commands.some((command) => command.name === "focus_site")).toBe(false);
@@ -407,6 +416,7 @@ describe("parseTextToCommands の再生・シナリオ操作", () => {
 describe("validateMapCommand のシナリオ操作", () => {
   const context = {
     stepSeqs: [1, 2, 3],
+    chapterSlugs: ["terrain-question", "castle-question"],
     siteSlugs: ["alpha-site", "beta-site"],
   };
 
@@ -454,6 +464,24 @@ describe("validateMapCommand のシナリオ操作", () => {
     if (!result.ok) expect(result.reason).toContain("slug");
   });
 
+
+  it("存在する章 slug の select_chapter だけを受理する", () => {
+    expect(
+      validateMapCommand({ name: "select_chapter", args: { chapter_slug: "terrain-question" } }, context),
+    ).toMatchObject({ ok: true });
+    expect(
+      validateMapCommand({ name: "select_chapter", args: { chapter_slug: "missing-chapter" } }, context).ok,
+    ).toBe(false);
+    expect(validateMapCommand({ name: "select_chapter", args: { chapter_slug: "" } }, context).ok).toBe(false);
+    expect(validateMapCommand({ name: "select_chapter", args: { chapter_slug: 1 } }, context).ok).toBe(false);
+  });
+
+  it("章 slug の一覧がない select_chapter は受理しない", () => {
+    const result = validateMapCommand({ name: "select_chapter", args: { chapter_slug: "terrain-question" } });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("chapter_slug");
+  });
+
   it("set_layers で sites レイヤーを受理する", () => {
     expect(
       validateMapCommand({ name: "set_layers", args: { layer_ids: ["sites"], enabled: true } }),
@@ -485,6 +513,20 @@ describe("MapController のシナリオ操作", () => {
       status: "executed",
     });
     expect(actions.focusSite).toHaveBeenCalledWith("alpha-site");
+  });
+
+
+  it("select_chapter をアクションへ渡す", () => {
+    const actions = {
+      setLayers: vi.fn(),
+      flyToPreset: vi.fn(),
+      selectChapter: vi.fn(),
+    };
+    const controller = new MapController(actions, { chapterSlugs: ["terrain-question"] });
+    expect(
+      controller.execute({ name: "select_chapter", args: { chapter_slug: "terrain-question" } }),
+    ).toMatchObject({ status: "executed" });
+    expect(actions.selectChapter).toHaveBeenCalledWith("terrain-question");
   });
 
   it("シナリオのコンテキストに合わないコマンドは実行しない", () => {

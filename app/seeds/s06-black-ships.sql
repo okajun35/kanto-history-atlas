@@ -1,8 +1,9 @@
 begin;
 
-insert into public.scenarios (slug, title, summary, start_year, end_year, default_camera)
+insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera)
 values (
   's06-black-ships',
+  'tokyo-bay',
   'ペリーの黒船来航',
   '1853年と1854年、ペリーが率いるアメリカ艦隊が江戸湾に来航し、1854年に横浜で日米和親条約が結ばれた。浦賀・久里浜・横浜と、来航を受けて築かれた品川台場を、江戸末期の海岸線とあわせて見る。',
   1853,
@@ -10,6 +11,7 @@ values (
   '{"center":[139.75,35.4],"zoom":9}'::jsonb
 )
 on conflict (slug) do update set
+  region_slug = excluded.region_slug,
   title = excluded.title,
   summary = excluded.summary,
   start_year = excluded.start_year,
@@ -160,24 +162,26 @@ where hs.id in (select stale_links.site_id from stale_links)
     where he.site_id = hs.id
   );
 
-insert into public.scenario_steps (slug, scenario_id, seq, event_id, display_year, camera)
-select input.slug, sc.id, input.seq, he.id, input.display_year, input.camera
+insert into public.scenario_steps (slug, scenario_id, seq, event_id, display_year, camera, chapter_slug, chapter)
+select input.slug, sc.id, input.seq, he.id, input.display_year, input.camera, input.chapter_slug, input.chapter
 from (values
-  ('scenario-step-1367accdee589b8aa4478ddaf325544d', 1, 'arrival-1853', 1853, '{"center":[139.72,35.24],"zoom":11}'::jsonb),
-  ('scenario-step-c0ed90132296d3291f21ab0167e41f04', 2, 'kurihama-landing-1853', 1853, '{"center":[139.712,35.224],"zoom":13}'::jsonb),
-  ('scenario-step-c0ca473d5ba19d7a68bbf835d423751f', 3, 'departure-1853', 1853, '{"center":[139.75,35.3],"zoom":9.5}'::jsonb),
-  ('scenario-step-d76879615d08e89b24e892cd8a4915d2', 4, 'shinagawa-daiba-construction', 1853, '{"center":[139.77,35.633],"zoom":13}'::jsonb),
-  ('scenario-step-e8e421327b287858bd5b371d1d65ad97', 5, 'return-1854', 1854, '{"center":[139.7,35.35],"zoom":10}'::jsonb),
-  ('scenario-step-ed33468928af115a72d4051de7a6ebeb', 6, 'treaty-of-kanagawa-1854', 1854, '{"center":[139.644,35.4475],"zoom":14}'::jsonb)
-) as input(slug, seq, event_slug, display_year, camera)
+  ('scenario-step-1367accdee589b8aa4478ddaf325544d', 1, 'arrival-1853', 1853, '{"center":[139.72,35.24],"zoom":11}'::jsonb, cast(null as text), '{}'::jsonb),
+  ('scenario-step-c0ed90132296d3291f21ab0167e41f04', 2, 'kurihama-landing-1853', 1853, '{"center":[139.712,35.224],"zoom":13}'::jsonb, cast(null as text), '{}'::jsonb),
+  ('scenario-step-c0ca473d5ba19d7a68bbf835d423751f', 3, 'departure-1853', 1853, '{"center":[139.75,35.3],"zoom":9.5}'::jsonb, cast(null as text), '{}'::jsonb),
+  ('scenario-step-d76879615d08e89b24e892cd8a4915d2', 4, 'shinagawa-daiba-construction', 1853, '{"center":[139.77,35.633],"zoom":13}'::jsonb, cast(null as text), '{}'::jsonb),
+  ('scenario-step-e8e421327b287858bd5b371d1d65ad97', 5, 'return-1854', 1854, '{"center":[139.7,35.35],"zoom":10}'::jsonb, cast(null as text), '{}'::jsonb),
+  ('scenario-step-ed33468928af115a72d4051de7a6ebeb', 6, 'treaty-of-kanagawa-1854', 1854, '{"center":[139.644,35.4475],"zoom":14}'::jsonb, cast(null as text), '{}'::jsonb)
+) as input(slug, seq, event_slug, display_year, camera, chapter_slug, chapter)
 join public.scenarios as sc on sc.slug = 's06-black-ships'
-join public.historical_events as he on he.slug = input.event_slug
+left join public.historical_events as he on he.slug = input.event_slug
 on conflict (slug) do update set
   scenario_id = excluded.scenario_id,
   seq = excluded.seq,
   event_id = excluded.event_id,
   display_year = excluded.display_year,
-  camera = excluded.camera;
+  camera = excluded.camera,
+  chapter_slug = excluded.chapter_slug,
+  chapter = excluded.chapter;
 
 with expected_step_slugs(slug) as (
   select *
@@ -198,57 +202,66 @@ where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug =
     where expected.slug = st.slug
   );
 
-insert into public.feature_sources (slug, entity_type, site_id, event_id, source_id, aspect, locator, assertion, certainty)
+insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, source_id, aspect, locator, assertion, certainty, claim_type, profile_slug)
 select
   input.slug,
   input.entity_type,
   site.id,
   event.id,
+  step_row.id,
   source.id,
   input.aspect,
   input.locator,
   input.assertion,
-  input.certainty
+  input.certainty,
+  input.claim_type,
+  input.profile_slug
 from (values
-  ('feature-source-d67cac75aab39dc311135bb87cc99862', 'event', 'arrival-1853', 'perry-narrative-vol1', 'date', 'pp. 230–232', '7月7日（木）の翌朝に伊豆沖から江戸湾に入り、午後5時ごろ浦賀沖に投錨した', 'confirmed'),
-  ('feature-source-feac9f68df36a8d1b79cb733783c1e08', 'event', 'arrival-1853', 'yokosuka-jokisen-hi', 'date', '本文', '1853年7月8日（嘉永6年6月3日）に4隻の艦隊が浦賀・鴨居沖に現れた', 'confirmed'),
-  ('feature-source-9b6a7d3576203710b1417e61051b8fcd', 'event', 'departure-1853', 'perry-narrative-vol1', 'date', 'p. 270', '7月17日（日）の朝に艦隊が停泊地を離れた', 'confirmed'),
-  ('feature-source-59cdf37aa53c5bfe3bc9183db3472c0c', 'event', 'kurihama-landing-1853', 'perry-narrative-vol1', 'date', 'p. 252 以降', '7月14日（木）、Gori-hama での応接', 'confirmed'),
-  ('feature-source-f6f9c5e7d296ba6c952a8216ed93b900', 'event', 'kurihama-landing-1853', 'yokosuka-perry-park', 'date', '本文', '嘉永6年6月9日（1853年7月14日）に上陸し、浦賀奉行が国書を受け取った', 'confirmed'),
-  ('feature-source-1e2b575334aa8201264356e757cfb517', 'event', 'return-1854', 'perry-narrative-vol1', 'date', 'p. 326', '2月13日の午後3時ごろ、American anchorage に到着した', 'confirmed'),
-  ('feature-source-b6c93e51dcce637bd75d524f83b3d507', 'event', 'shinagawa-daiba-construction', 'bunka-shinagawa-daiba', 'content', '解説文', '嘉永6年の米艦渡来を受け、海防のため幕府が築造した', 'confirmed'),
-  ('feature-source-1f099d6792ea620b456dc320da268fa4', 'event', 'shinagawa-daiba-construction', 'minato-shinagawa-daiba-docs', 'date', '本文', '品川台場は嘉永6年（1853年）から翌年12月にかけて築造された', 'confirmed'),
-  ('feature-source-605b5049804fbc374931cb96e5cd793f', 'event', 'treaty-of-kanagawa-1854', 'perry-narrative-vol1', 'date', 'p. 376', '1854年3月31日（金）、treaty house で条約に調印した', 'confirmed'),
-  ('feature-source-8a4900a8227446fbd7563410e51dc449', 'event', 'treaty-of-kanagawa-1854', 'yokohama-kaikou-archives', 'content', '施設紹介の本文', '締結の地が現在の横浜開港資料館の地であること', 'confirmed'),
-  ('feature-source-cfd7f7a60136777e11e1a3bc98f103b3', 'site', 'perry-landing-monument', 'wikidata', 'location', 'Q17216571（P625）', 'ペリー上陸記念碑の座標', 'confirmed'),
-  ('feature-source-7d62adbe324d6a84e79011813bc679be', 'site', 'perry-landing-monument', 'yokosuka-perry-park', 'content', '本文', '上陸と国書の受け取りの場所であること、明治34年7月の記念碑建立', 'confirmed'),
-  ('feature-source-b7b12475db783a8eb49919219763fd64', 'site', 'shinagawa-daiba-3', 'bunka-shinagawa-daiba', 'content', '指定年月日・解説文', '嘉永6年の米艦渡来を受けて幕府が築造したこと、第三・第六台場が残ること、1926年10月20日の史跡指定', 'confirmed'),
-  ('feature-source-df020845c76285b202e8f75840e56244', 'site', 'shinagawa-daiba-3', 'wikidata', 'location', 'Q49333121（P625）', '第三台場の座標', 'confirmed'),
-  ('feature-source-b3690169964e4c78ddbf7c31bc3b5487', 'site', 'shinagawa-daiba-6', 'bunka-shinagawa-daiba', 'content', '指定年月日・解説文', '嘉永6年の米艦渡来を受けて幕府が築造したこと、第三・第六台場が残ること、1926年10月20日の史跡指定', 'confirmed'),
-  ('feature-source-1d4e1ac251d59517036307876377078e', 'site', 'shinagawa-daiba-6', 'wikidata', 'location', 'Q49173570（P625）', '第六台場の座標', 'confirmed'),
-  ('feature-source-24cd561d88ce2b9e97e894a39b2bd0dc', 'site', 'uraga-bugyosho-site', 'gsi-address-search', 'location', '「神奈川県横須賀市西浦賀五丁目17番」の検索結果', '所在地の番地から求めた座標（番地の代表点で、跡地内の特定の地点ではない）', 'estimated'),
-  ('feature-source-092d3b5f0dfc23ac6a3687b37a65041c', 'site', 'uraga-bugyosho-site', 'yokosuka-uraga-bugyosho', 'content', '本文', '享保5年の開設、船の検査などの役割、ペリー来航時の対応', 'confirmed'),
-  ('feature-source-66b56ef71d2352285a93cef67811387e', 'site', 'uraga-bugyosho-site', 'yokosuka-uraga-bugyosho-excavation', 'location', '「場所」の項（横須賀市西浦賀5丁目17、浦賀奉行所跡地公園）', '浦賀奉行所跡の所在地', 'confirmed'),
-  ('feature-source-b00332e01bfbbef7bfeaf1cb0fe34b39', 'site', 'uraga-tomyodo', 'wikidata', 'location', 'Q11569242（P625）', '燈明堂の座標', 'confirmed'),
-  ('feature-source-5d342c65507fe384b5ff9783b4b7153b', 'site', 'uraga-tomyodo', 'yokosuka-tomyodo', 'content', '本文', '石垣の上に当時の姿が復元されていること', 'confirmed'),
-  ('feature-source-ae371830bcbbcd296628845b012ddf15', 'site', 'uraga-tomyodo', 'yokosuka-tomyodo-ato', 'content', '本文', '浦賀港の入口・燈明崎にあった燈明堂の跡地で、市指定史跡であること', 'confirmed'),
-  ('feature-source-6291ab134d9a75050ec10d36714202dd', 'site', 'yokohama-treaty-site', 'wikidata', 'location', 'Q942479（P625）', '横浜開港資料館の座標（応接所の正確な位置ではない）', 'estimated'),
-  ('feature-source-af530cb46ece1cff3515a9da531c93c9', 'site', 'yokohama-treaty-site', 'yokohama-kaikou-archives', 'content', '施設紹介の本文', '資料館の地が1854年の日米和親条約締結の地であること', 'confirmed')
-) as input(slug, entity_type, entity_slug, source_slug, aspect, locator, assertion, certainty)
+  ('feature-source-d67cac75aab39dc311135bb87cc99862', 'event', 'arrival-1853', 'perry-narrative-vol1', 'date', 'pp. 230–232', '7月7日（木）の翌朝に伊豆沖から江戸湾に入り、午後5時ごろ浦賀沖に投錨した', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-feac9f68df36a8d1b79cb733783c1e08', 'event', 'arrival-1853', 'yokosuka-jokisen-hi', 'date', '本文', '1853年7月8日（嘉永6年6月3日）に4隻の艦隊が浦賀・鴨居沖に現れた', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-9b6a7d3576203710b1417e61051b8fcd', 'event', 'departure-1853', 'perry-narrative-vol1', 'date', 'p. 270', '7月17日（日）の朝に艦隊が停泊地を離れた', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-59cdf37aa53c5bfe3bc9183db3472c0c', 'event', 'kurihama-landing-1853', 'perry-narrative-vol1', 'date', 'p. 252 以降', '7月14日（木）、Gori-hama での応接', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-f6f9c5e7d296ba6c952a8216ed93b900', 'event', 'kurihama-landing-1853', 'yokosuka-perry-park', 'date', '本文', '嘉永6年6月9日（1853年7月14日）に上陸し、浦賀奉行が国書を受け取った', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-1e2b575334aa8201264356e757cfb517', 'event', 'return-1854', 'perry-narrative-vol1', 'date', 'p. 326', '2月13日の午後3時ごろ、American anchorage に到着した', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-b6c93e51dcce637bd75d524f83b3d507', 'event', 'shinagawa-daiba-construction', 'bunka-shinagawa-daiba', 'content', '解説文', '嘉永6年の米艦渡来を受け、海防のため幕府が築造した', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-1f099d6792ea620b456dc320da268fa4', 'event', 'shinagawa-daiba-construction', 'minato-shinagawa-daiba-docs', 'date', '本文', '品川台場は嘉永6年（1853年）から翌年12月にかけて築造された', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-605b5049804fbc374931cb96e5cd793f', 'event', 'treaty-of-kanagawa-1854', 'perry-narrative-vol1', 'date', 'p. 376', '1854年3月31日（金）、treaty house で条約に調印した', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-8a4900a8227446fbd7563410e51dc449', 'event', 'treaty-of-kanagawa-1854', 'yokohama-kaikou-archives', 'content', '施設紹介の本文', '締結の地が現在の横浜開港資料館の地であること', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-cfd7f7a60136777e11e1a3bc98f103b3', 'site', 'perry-landing-monument', 'wikidata', 'location', 'Q17216571（P625）', 'ペリー上陸記念碑の座標', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-7d62adbe324d6a84e79011813bc679be', 'site', 'perry-landing-monument', 'yokosuka-perry-park', 'content', '本文', '上陸と国書の受け取りの場所であること、明治34年7月の記念碑建立', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-b7b12475db783a8eb49919219763fd64', 'site', 'shinagawa-daiba-3', 'bunka-shinagawa-daiba', 'content', '指定年月日・解説文', '嘉永6年の米艦渡来を受けて幕府が築造したこと、第三・第六台場が残ること、1926年10月20日の史跡指定', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-df020845c76285b202e8f75840e56244', 'site', 'shinagawa-daiba-3', 'wikidata', 'location', 'Q49333121（P625）', '第三台場の座標', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-b3690169964e4c78ddbf7c31bc3b5487', 'site', 'shinagawa-daiba-6', 'bunka-shinagawa-daiba', 'content', '指定年月日・解説文', '嘉永6年の米艦渡来を受けて幕府が築造したこと、第三・第六台場が残ること、1926年10月20日の史跡指定', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-1d4e1ac251d59517036307876377078e', 'site', 'shinagawa-daiba-6', 'wikidata', 'location', 'Q49173570（P625）', '第六台場の座標', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-24cd561d88ce2b9e97e894a39b2bd0dc', 'site', 'uraga-bugyosho-site', 'gsi-address-search', 'location', '「神奈川県横須賀市西浦賀五丁目17番」の検索結果', '所在地の番地から求めた座標（番地の代表点で、跡地内の特定の地点ではない）', 'estimated', 'historical_fact', cast(null as text)),
+  ('feature-source-092d3b5f0dfc23ac6a3687b37a65041c', 'site', 'uraga-bugyosho-site', 'yokosuka-uraga-bugyosho', 'content', '本文', '享保5年の開設、船の検査などの役割、ペリー来航時の対応', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-66b56ef71d2352285a93cef67811387e', 'site', 'uraga-bugyosho-site', 'yokosuka-uraga-bugyosho-excavation', 'location', '「場所」の項（横須賀市西浦賀5丁目17、浦賀奉行所跡地公園）', '浦賀奉行所跡の所在地', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-b00332e01bfbbef7bfeaf1cb0fe34b39', 'site', 'uraga-tomyodo', 'wikidata', 'location', 'Q11569242（P625）', '燈明堂の座標', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-5d342c65507fe384b5ff9783b4b7153b', 'site', 'uraga-tomyodo', 'yokosuka-tomyodo', 'content', '本文', '石垣の上に当時の姿が復元されていること', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-ae371830bcbbcd296628845b012ddf15', 'site', 'uraga-tomyodo', 'yokosuka-tomyodo-ato', 'content', '本文', '浦賀港の入口・燈明崎にあった燈明堂の跡地で、市指定史跡であること', 'confirmed', 'historical_fact', cast(null as text)),
+  ('feature-source-6291ab134d9a75050ec10d36714202dd', 'site', 'yokohama-treaty-site', 'wikidata', 'location', 'Q942479（P625）', '横浜開港資料館の座標（応接所の正確な位置ではない）', 'estimated', 'historical_fact', cast(null as text)),
+  ('feature-source-af530cb46ece1cff3515a9da531c93c9', 'site', 'yokohama-treaty-site', 'yokohama-kaikou-archives', 'content', '施設紹介の本文', '資料館の地が1854年の日米和親条約締結の地であること', 'confirmed', 'historical_fact', cast(null as text))
+) as input(slug, entity_type, entity_slug, source_slug, aspect, locator, assertion, certainty, claim_type, profile_slug)
 join public.historical_sources as source on source.slug = input.source_slug
+join public.scenarios as scenario on scenario.slug = 's06-black-ships'
 left join public.historical_sites as site
   on site.slug = input.entity_slug and input.entity_type = 'site'
 left join public.historical_events as event
   on event.slug = input.entity_slug and input.entity_type = 'event'
+left join public.scenario_steps as step_row
+  on step_row.chapter_slug = input.entity_slug and input.entity_type = 'step' and step_row.scenario_id = scenario.id
 on conflict (slug) do update set
   entity_type = excluded.entity_type,
   site_id = excluded.site_id,
   event_id = excluded.event_id,
+  step_id = excluded.step_id,
   source_id = excluded.source_id,
   aspect = excluded.aspect,
   locator = excluded.locator,
   assertion = excluded.assertion,
-  certainty = excluded.certainty;
+  certainty = excluded.certainty,
+  claim_type = excluded.claim_type,
+  profile_slug = excluded.profile_slug;
 
 with expected_claim_slugs(slug) as (
   select *
@@ -280,14 +293,18 @@ with expected_claim_slugs(slug) as (
   ) as v(slug)
 ),
 scenario_entities as (
-  select hs.id as site_id, cast(null as bigint) as event_id
+  select hs.id as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id
   from public.scenario_sites as ss
   join public.historical_sites as hs on hs.id = ss.site_id
   where ss.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
   union all
-  select cast(null as bigint) as site_id, he.id as event_id
+  select cast(null as bigint) as site_id, he.id as event_id, cast(null as bigint) as step_id
   from public.historical_events as he
   where he.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
+  union all
+  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, st.id as step_id
+  from public.scenario_steps as st
+  where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
 )
 delete from public.feature_sources as fs
 where (
@@ -300,6 +317,11 @@ where (
     select 1
     from scenario_entities as se
     where se.event_id = fs.event_id
+  )
+  or exists (
+    select 1
+    from scenario_entities as se
+    where se.step_id = fs.step_id
   )
 )
   and not exists (

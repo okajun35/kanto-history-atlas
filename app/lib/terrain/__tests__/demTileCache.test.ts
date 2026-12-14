@@ -1,10 +1,10 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createCachedGsiTextTileFetcher } from "../demTileCache";
+import { createCachedGsiTextTileFetcher, readCachedGsiTileAccessedAt } from "../demTileCache";
 import { parseCurlStatusAndBody } from "../curlTextFetch";
 import { GRS80 } from "../geodesy";
 import type { TerrainDataset } from "../terrainDatasets";
@@ -52,6 +52,9 @@ describe("createCachedGsiTextTileFetcher", () => {
       expect(second?.values[0]).toBe(12.5);
       expect(fetches).toBe(1);
       await expect(readFile(path.join(dir, "14-10-20.txt"), "utf8")).resolves.toContain("12.5");
+      const meta = JSON.parse(await readFile(path.join(dir, "14-10-20.meta.json"), "utf8")) as { accessed_at: string };
+      expect(meta.accessed_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      await expect(readCachedGsiTileAccessedAt(dir, { z: 14, x: 10, y: 20 })).resolves.toBe(meta.accessed_at.slice(0, 10));
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -73,6 +76,8 @@ describe("createCachedGsiTextTileFetcher", () => {
       await expect(fetcher({ z: 14, x: 10, y: 20 })).resolves.toBeNull();
       expect(fetches).toBe(1);
       await expect(readFile(path.join(dir, "14-10-20.404"), "utf8")).resolves.toBe("missing\n");
+      const meta = JSON.parse(await readFile(path.join(dir, "14-10-20.meta.json"), "utf8")) as { accessed_at: string };
+      await expect(readCachedGsiTileAccessedAt(dir, { z: 14, x: 10, y: 20 })).resolves.toBe(meta.accessed_at.slice(0, 10));
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -95,8 +100,35 @@ describe("createCachedGsiTextTileFetcher", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
-});
 
+  it("meta の無い既存キャッシュはファイル更新日時を取得日に使う", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "dem-cache-test-"));
+    try {
+      const tilePath = path.join(dir, "14-10-20.txt");
+      await writeFile(tilePath, textTile(33.3), "utf8");
+      const mtime = new Date("2020-01-02T03:04:05.000Z");
+      await utimes(tilePath, mtime, mtime);
+      await expect(readCachedGsiTileAccessedAt(dir, { z: 14, x: 10, y: 20 })).resolves.toBe("2020-01-02");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("壊れた meta もファイル更新日時へフォールバックする", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "dem-cache-test-"));
+    try {
+      const tilePath = path.join(dir, "14-10-20.txt");
+      await writeFile(tilePath, textTile(33.3), "utf8");
+      await writeFile(path.join(dir, "14-10-20.meta.json"), "broken", "utf8");
+      const mtime = new Date("2021-02-03T04:05:06.000Z");
+      await utimes(tilePath, mtime, mtime);
+      await expect(readCachedGsiTileAccessedAt(dir, { z: 14, x: 10, y: 20 })).resolves.toBe("2021-02-03");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+})
 
 describe("parseCurlStatusAndBody", () => {
   it("curl stdout の末尾 3 桁を HTTP ステータスとして分ける", () => {

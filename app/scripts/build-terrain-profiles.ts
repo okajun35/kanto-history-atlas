@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { formatRegionErrors, loadRegionRegistryFile } from "../lib/history/loadRegions";
 import { createCurlFallbackTextFetcher } from "../lib/terrain/curlTextFetch";
-import { createCachedGsiTextTileFetcher } from "../lib/terrain/demTileCache";
+import { createCachedGsiTextTileFetcher, readCachedGsiTileAccessedAt } from "../lib/terrain/demTileCache";
 import { writeGeneratedJsonFilesAtomically } from "../lib/terrain/generatedFiles";
 import { buildTerrainProfileOutputs } from "../lib/terrain/profileBuild";
 import { formatTerrainValidationErrors, validateTerrainDatasets } from "../lib/terrain/terrainDatasets";
@@ -47,12 +47,13 @@ async function main(): Promise<void> {
   if (!dataset) throw new Error(`dataset not found: ${datasetId}`);
 
   const fetchTile = createCachedGsiTextTileFetcher({ cacheDir, dataset, fetchText: createCurlFallbackTextFetcher() });
-  const accessedAt = new Date().toISOString();
+  const accessedAt = new Date().toISOString().slice(0, 10);
   const outputs = await buildTerrainProfileOutputs({
     definitions: profiles.data.profiles,
     datasets: datasets.data.datasets,
     fetchTile,
     accessedAt,
+    tileAccessedAt: (coord) => readCachedGsiTileAccessedAt(cacheDir, coord),
     concurrency: 2,
     retries: 1,
   });

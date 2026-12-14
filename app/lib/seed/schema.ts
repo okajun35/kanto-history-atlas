@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LAYER_IDS } from "../map/layerCatalog";
 import { isValidDayString } from "./dates";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -88,24 +89,43 @@ export const eventSchema = z
   })
   .strict();
 
+export const stepNarrativeSchema = z
+  .object({
+    terrain: nonEmptyString.optional(),
+    evidence: nonEmptyString.optional(),
+    interpretation: nonEmptyString.optional(),
+  })
+  .strict();
+
 export const stepSchema = z
   .object({
     seq: z.number().int().positive("seq は 1 以上の整数にしてください"),
-    event_slug: slugSchema,
+    slug: slugSchema.optional(),
+    event_slug: slugSchema.nullable(),
     display_year: z.number().int(),
+    title: nonEmptyString.optional(),
+    question: nonEmptyString.optional(),
+    narrative: stepNarrativeSchema.optional(),
+    layer_ids: z.array(z.enum(LAYER_IDS, "layer_ids には登録されているレイヤー ID を指定してください")).optional(),
+    terrain_mode: z.enum(["2d", "3d"], "terrain_mode は 2d または 3d にしてください").optional(),
+    profile_slugs: z.array(slugSchema).optional(),
     camera: cameraSchema,
   })
   .strict();
 
+export const CLAIM_TYPES = ["historical_fact", "geographic_observation", "interpretation", "tradition"] as const;
+
 export const claimSchema = z
   .object({
-    entity_type: z.enum(["site", "event"]),
+    entity_type: z.enum(["site", "event", "step"], "entity_type は site・event・step のいずれかにしてください"),
     entity_slug: slugSchema,
+    claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
     source_slug: slugSchema,
     locator: nonEmptyString,
     assertion: nonEmptyString,
     certainty: z.enum(["confirmed", "estimated", "disputed"]),
     aspect: z.enum(["location", "date", "content"]).nullish(),
+    profile_slug: slugSchema.optional(),
   })
   .strict();
 
@@ -126,5 +146,6 @@ export type ScenarioSeed = z.output<typeof scenarioSchema>;
 export type SourceSeed = z.output<typeof sourceSchema>;
 export type SiteSeed = z.output<typeof siteSchema>;
 export type EventSeed = z.output<typeof eventSchema>;
+export type StepNarrative = z.output<typeof stepNarrativeSchema>;
 export type StepSeed = z.output<typeof stepSchema>;
 export type ClaimSeed = z.output<typeof claimSchema>;

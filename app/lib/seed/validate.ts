@@ -12,6 +12,16 @@ export type ValidationIssue = {
   message: string;
 };
 
+export type SeedTerrainProfileReference = {
+  slug: string;
+  region_slug: string;
+  generated: boolean;
+};
+
+export type SeedValidationOptions = {
+  terrainProfiles?: readonly SeedTerrainProfileReference[];
+};
+
 export type ValidationResult =
   | { ok: true; data: SeedData; errors: [] }
   | { ok: false; errors: ValidationIssue[] };
@@ -54,7 +64,11 @@ function pushUniqueSlugErrors(records: readonly { slug: string }[], kind: "sourc
   });
 }
 
-export function validateSeedData(input: unknown, regionRegistry: RegionRegistry): ValidationResult {
+export function validateSeedData(
+  input: unknown,
+  regionRegistry: RegionRegistry,
+  options: SeedValidationOptions = {},
+): ValidationResult {
   const parsed = seedDataSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, errors: zodIssues(parsed.error) };
@@ -108,8 +122,11 @@ export function validateSeedData(input: unknown, regionRegistry: RegionRegistry)
   const siteSlugs = new Set(data.sites.map((site) => site.slug));
   const eventSlugs = new Set(data.events.map((event) => event.slug));
   const sourceSlugs = new Set(data.sources.map((source) => source.slug));
+  const stepSlugs = new Set(data.steps.flatMap((step) => (step.slug === undefined ? [] : [step.slug])));
   const siteBySlug = new Map(data.sites.map((site) => [site.slug, site]));
   const eventBySlug = new Map(data.events.map((event) => [event.slug, event]));
+  const sourceBySlug = new Map(data.sources.map((source) => [source.slug, source]));
+  const terrainProfilesBySlug = new Map((options.terrainProfiles ?? []).map((profile) => [profile.slug, profile]));
 
   data.events.forEach((event, index) => {
     const path = `events[${index}]`;
@@ -173,6 +190,7 @@ export function validateSeedData(input: unknown, regionRegistry: RegionRegistry)
   }
 
   const seenSeqs = new Set<number>();
+  const seenStepSlugs = new Map<string, number>();
   data.steps.forEach((step, index) => {
     const path = `steps[${index}]`;
     if (seenSeqs.has(step.seq)) {
@@ -180,11 +198,22 @@ export function validateSeedData(input: unknown, regionRegistry: RegionRegistry)
     }
     seenSeqs.add(step.seq);
 
-    const event = eventBySlug.get(step.event_slug);
-    if (!event) {
-      add(`${path}.event_slug`, `参照先の出来事 "${step.event_slug}" が存在しません`);
-    } else if (event.publish_status !== "published") {
-      add(`${path}.event_slug`, `steps は published の出来事だけを参照できます（"${step.event_slug}" は ${event.publish_status}）`);
+    if (step.slug !== undefined) {
+      const firstSlugIndex = seenStepSlugs.get(step.slug);
+      if (firstSlugIndex === undefined) {
+        seenStepSlugs.set(step.slug, index);
+      } else {
+        add(`${path}.slug`, `章の slug "${step.slug}" は steps[${firstSlugIndex}] と重複しています`);
+      }
+    }
+
+    if (step.event_slug !== null) {
+      const event = eventBySlug.get(step.event_slug);
+      if (!event) {
+        add(`${path}.event_slug`, `参照先の出来事 "${step.event_slug}" が存在しません`);
+      } else if (event.publish_status !== "published") {
+        add(`${path}.event_slug`, `steps は published の出来事だけを参照できます（"${step.event_slug}" は ${event.publish_status}）`);
+      }
     }
 
     if (step.display_year < data.scenario.start_year || step.display_year > data.scenario.end_year) {
@@ -193,16 +222,75 @@ export function validateSeedData(input: unknown, regionRegistry: RegionRegistry)
         `display_year ${step.display_year} は scenario の範囲 ${data.scenario.start_year}〜${data.scenario.end_year} 内にしてください`,
       );
     }
+
+    if (step.layer_ids) {
+      const seenLayerIds = new Set<string>();
+      step.layer_ids.forEach((layerId, layerIndex) => {
+        if (seenLayerIds.has(layerId)) {
+          add(`${path}.layer_ids[${layerIndex}]`, `レイヤー ID "${layerId}" が重複しています`);
+        }
+        seenLayerIds.add(layerId);
+        if (region && !region.layer_ids.includes(layerId)) {
+          add(
+            `${path}.layer_ids[${layerIndex}]`,
+            `レイヤー ID "${layerId}" は地域 "${region.slug}" の layer_ids に含まれていません`,
+          );
+        }
+      });
+    }
+
+    if (step.profile_slugs) {
+      const seenProfileSlugs = new Set<string>();
+      step.profile_slugs.forEach((profileSlug, profileIndex) => {
+        const profilePath = `${path}.profile_slugs[${profileIndex}]`;
+        if (seenProfileSlugs.has(profileSlug)) {
+          add(profilePath, `断面 "${profileSlug}" が重複しています`);
+        }
+        seenProfileSlugs.add(profileSlug);
+        const profile = terrainProfilesBySlug.get(profileSlug);
+        if (!profile) {
+          add(profilePath, `断面 "${profileSlug}" は地形断面定義に登録されていません`);
+        } else if (profile.region_slug !== data.scenario.region_slug) {
+          add(profilePath, `断面 "${profileSlug}" は地域 "${data.scenario.region_slug}" に登録されていません`);
+        } else if (!profile.generated) {
+          add(profilePath, `断面 "${profileSlug}" は生成済みではありません`);
+        }
+      });
+    }
   });
 
   data.claims.forEach((claim, index) => {
     const path = `claims[${index}]`;
-    const entityExists = claim.entity_type === "site" ? siteSlugs.has(claim.entity_slug) : eventSlugs.has(claim.entity_slug);
+    const entityExists =
+      claim.entity_type === "site"
+        ? siteSlugs.has(claim.entity_slug)
+        : claim.entity_type === "event"
+          ? eventSlugs.has(claim.entity_slug)
+          : stepSlugs.has(claim.entity_slug);
     if (!entityExists) {
       add(`${path}.entity_slug`, `参照先の ${claim.entity_type} "${claim.entity_slug}" が存在しません`);
     }
     if (!sourceSlugs.has(claim.source_slug)) {
       add(`${path}.source_slug`, `参照先の出典 "${claim.source_slug}" が存在しません`);
+    }
+
+    if (claim.profile_slug !== undefined) {
+      const profile = terrainProfilesBySlug.get(claim.profile_slug);
+      if (!profile) {
+        add(`${path}.profile_slug`, `断面 "${claim.profile_slug}" は地形断面定義に登録されていません`);
+      } else if (profile.region_slug !== data.scenario.region_slug) {
+        add(`${path}.profile_slug`, `断面 "${claim.profile_slug}" は地域 "${data.scenario.region_slug}" に登録されていません`);
+      }
+    }
+
+    if (claim.claim_type === "geographic_observation") {
+      const source = sourceBySlug.get(claim.source_slug);
+      if (claim.profile_slug === undefined && source?.kind !== "dataset") {
+        add(
+          `${path}.profile_slug`,
+          "claim_type が geographic_observation の場合は profile_slug を指定するか、kind が dataset の出典を参照してください",
+        );
+      }
     }
   });
 

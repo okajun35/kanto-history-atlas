@@ -1,0 +1,75 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import type { Map as MapLibreMap } from "maplibre-gl";
+
+import { chapterDisplaySettings, chapterLayerVisibility } from "@/lib/chapterDisplay";
+import type { Region } from "@/lib/history/regions";
+import { flyMapTo } from "@/lib/map/camera";
+import type { LayerVisibility } from "@/lib/map/layerState";
+import type { TerrainMode } from "@/lib/mapCommands";
+import type { ScenarioPlaybackState } from "@/lib/scenarioPlayer";
+import type { StepSeed } from "@/lib/seed/schema";
+
+interface UseChapterDisplayOptions {
+  playback: ScenarioPlaybackState | null;
+  region: Region | null;
+  layers: LayerVisibility | null;
+  mapRef: RefObject<MapLibreMap | null>;
+  mapReady: boolean;
+  reducedMotion: boolean;
+  onLayersChange(layers: LayerVisibility): void;
+  setTerrainMode(mode: TerrainMode): void;
+  showElevationProfile(profileSlug: string): void;
+}
+
+export function useChapterDisplay({
+  playback,
+  region,
+  layers,
+  mapRef,
+  mapReady,
+  reducedMotion,
+  onLayersChange,
+  setTerrainMode,
+  showElevationProfile,
+}: UseChapterDisplayOptions): (step: StepSeed) => void {
+  const latestRef = useRef({ region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile });
+  const cameraRequestIdRef = useRef(0);
+  const [cameraRequest, setCameraRequest] = useState<{ id: number; camera: StepSeed["camera"] } | null>(null);
+  useEffect(() => {
+    latestRef.current = { region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile };
+  });
+
+  const applyChapterDisplay = useCallback(
+    (step: StepSeed) => {
+      const latest = latestRef.current;
+      if (!latest.region) return;
+      const settings = chapterDisplaySettings(step);
+      cameraRequestIdRef.current += 1;
+      setCameraRequest({ id: cameraRequestIdRef.current, camera: settings.camera });
+      if (latest.layers) {
+        const nextLayers = chapterLayerVisibility(latest.layers, settings.layerIds);
+        if (nextLayers) latest.onLayersChange(nextLayers);
+      }
+      if (settings.terrainMode) latest.setTerrainMode(settings.terrainMode);
+      if (settings.profileSlug) latest.showElevationProfile(settings.profileSlug);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !cameraRequest) return;
+    flyMapTo(map, cameraRequest.camera, latestRef.current.reducedMotion);
+  }, [cameraRequest, mapReady, mapRef]);
+
+  const currentStep = playback?.currentStep;
+  const stepDisplayRevision = playback?.stepDisplayRevision;
+  useEffect(() => {
+    if (!currentStep || !mapReady) return;
+    applyChapterDisplay(currentStep);
+  }, [applyChapterDisplay, currentStep, mapReady, stepDisplayRevision]);
+
+  return applyChapterDisplay;
+}

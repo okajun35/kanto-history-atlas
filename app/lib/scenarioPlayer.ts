@@ -6,8 +6,9 @@ export interface ScenarioPlaybackState {
   scenario: SeedData;
   steps: readonly StepSeed[];
   currentStep: StepSeed;
-  currentEvent: EventSeed;
+  currentEvent: EventSeed | null;
   currentStepIndex: number;
+  stepDisplayRevision: number;
   stepCount: number;
   displayYear: number;
   selectedSiteSlug: string | null;
@@ -30,6 +31,7 @@ export class ScenarioPlayer {
   private readonly intervalMs: number;
   private readonly onChange?: (state: ScenarioPlaybackState) => void;
   private currentIndex = 0;
+  private stepDisplayRevisionValue = 0;
   private selectedSiteSlugValue: string | null;
   private playingValue = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -44,7 +46,7 @@ export class ScenarioPlayer {
     this.eventsBySlug = new Map(scenario.events.map((event) => [event.slug, event]));
     this.sitesBySlug = new Map(scenario.sites.map((site) => [site.slug, site]));
     for (const step of this.steps) {
-      if (!this.eventsBySlug.has(step.event_slug)) {
+      if (step.event_slug !== null && !this.eventsBySlug.has(step.event_slug)) {
         throw new Error(`step ${step.seq} が参照する出来事 "${step.event_slug}" がありません`);
       }
     }
@@ -68,6 +70,7 @@ export class ScenarioPlayer {
       currentStep,
       currentEvent,
       currentStepIndex: this.currentIndex,
+      stepDisplayRevision: this.stepDisplayRevisionValue,
       stepCount: this.steps.length,
       displayYear: currentStep.display_year,
       selectedSiteSlug: this.selectedSiteSlugValue,
@@ -112,9 +115,19 @@ export class ScenarioPlayer {
     this.emitChange();
   }
 
+  selectChapter(chapterSlug: string): boolean {
+    const index = this.steps.findIndex((step) => step.slug === chapterSlug);
+    if (index < 0) return false;
+    this.moveToIndex(index);
+    return true;
+  }
+
   selectSite(siteSlug: string): boolean {
     if (!this.sitesBySlug.has(siteSlug)) return false;
-    if (this.selectedSiteSlugValue === siteSlug) return true;
+    if (this.playingValue) {
+      this.playingValue = false;
+      this.clearTimer();
+    }
     this.selectedSiteSlugValue = siteSlug;
     this.emitChange();
     return true;
@@ -133,6 +146,7 @@ export class ScenarioPlayer {
 
   private moveToIndex(index: number): void {
     this.currentIndex = index;
+    this.stepDisplayRevisionValue += 1;
     this.selectedSiteSlugValue = this.siteSlugForCurrentStep();
 
     if (this.playingValue) {
@@ -151,6 +165,7 @@ export class ScenarioPlayer {
     if (!this.playingValue) return;
 
     this.currentIndex += 1;
+    this.stepDisplayRevisionValue += 1;
     this.selectedSiteSlugValue = this.siteSlugForCurrentStep();
     if (this.currentIndex >= this.steps.length - 1) {
       this.playingValue = false;
@@ -171,14 +186,15 @@ export class ScenarioPlayer {
     this.timer = null;
   }
 
-  private eventForStep(step: StepSeed): EventSeed {
+  private eventForStep(step: StepSeed): EventSeed | null {
+    if (step.event_slug === null) return null;
     const event = this.eventsBySlug.get(step.event_slug);
     if (!event) throw new Error(`step ${step.seq} が参照する出来事 "${step.event_slug}" がありません`);
     return event;
   }
 
   private siteSlugForCurrentStep(): string | null {
-    const siteSlug = this.eventForStep(this.steps[this.currentIndex]).site_slug;
+    const siteSlug = this.eventForStep(this.steps[this.currentIndex])?.site_slug ?? null;
     return siteSlug !== null && this.sitesBySlug.has(siteSlug) ? siteSlug : null;
   }
 

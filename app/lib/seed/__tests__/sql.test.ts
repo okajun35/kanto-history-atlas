@@ -57,6 +57,7 @@ function seedWithQuotes(): SeedData {
     claims: [
       {
         entity_type: "site",
+        claim_type: "historical_fact",
         entity_slug: "test-site",
         source_slug: "test-source",
         aspect: "location",
@@ -130,8 +131,56 @@ describe("buildSeedSql", () => {
     expect(sql).toContain("ss.scenario_id <>");
   });
 
+
+  it("章と章への claim を新しい列を使って生成する", () => {
+    const seed = seedWithQuotes();
+    seed.steps.push({
+      seq: 1,
+      slug: "terrain-chapter",
+      event_slug: null,
+      display_year: 1853,
+      title: "O'Neil の架空の章",
+      question: "なぜ架空の地形なのか？",
+      narrative: {
+        terrain: "架空の地形の説明",
+        evidence: "架空の史料の説明",
+        interpretation: "架空の解釈",
+      },
+      layer_ids: ["hillshade", "sites"],
+      terrain_mode: "3d",
+      profile_slugs: ["tokyo-test-profile"],
+      camera: { center: [139.7, 35.2], zoom: 11, pitch: 50, bearing: -20 },
+    });
+    seed.claims.push({
+      entity_type: "step",
+      entity_slug: "terrain-chapter",
+      claim_type: "geographic_observation",
+      source_slug: "test-source",
+      locator: "断面 0.0km",
+      assertion: "架空の地形観測",
+      certainty: "confirmed",
+      aspect: "content",
+      profile_slug: "tokyo-test-profile",
+    });
+
+    const sql = buildSeedSql(seed);
+    expect(sql).toContain("insert into public.scenarios (slug, region_slug, title");
+    expect(sql).toContain("insert into public.scenario_steps (slug, scenario_id, seq, event_id, display_year, camera, chapter_slug, chapter)");
+    expect(sql).toContain("left join public.historical_events as he on he.slug = input.event_slug");
+    expect(sql).toContain("'terrain-chapter'");
+    expect(sql).toContain("O''Neil の架空の章");
+    expect(sql).toContain('\"question\":\"なぜ架空の地形なのか？\"');
+    expect(sql).toContain('\"terrain_mode\":\"3d\"');
+    expect(sql).toContain("insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, source_id");
+    expect(sql).toContain("step_row.chapter_slug = input.entity_slug");
+    expect(sql).toContain("'geographic_observation'");
+    expect(sql).toContain("'tokyo-test-profile'");
+    expect(sql).toContain("st.id as step_id");
+  });
+
   it("配列の入力順が変わっても同じ SQL を生成する", () => {
     const seed = seedWithQuotes();
+    seed.claims.push({ ...seed.claims[0], claim_type: "interpretation" });
     const reordered = {
       ...seed,
       sources: [...seed.sources].reverse(),

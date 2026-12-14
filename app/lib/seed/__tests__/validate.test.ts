@@ -64,6 +64,7 @@ function validSeedData(): SeedDataInput {
     claims: [
       {
         entity_type: "site",
+        claim_type: "historical_fact",
         entity_slug: "test-site",
         source_slug: "test-source",
         aspect: "location",
@@ -73,6 +74,7 @@ function validSeedData(): SeedDataInput {
       },
       {
         entity_type: "event",
+        claim_type: "historical_fact",
         entity_slug: "test-event",
         source_slug: "test-source",
         aspect: "date",
@@ -328,6 +330,150 @@ describe("validateSeedData", () => {
     seed.sites[0].lat = 35.01;
     const messages = validationPaths(seed);
     expect(messages.some((message) => message.startsWith("sites[0].lon"))).toBe(true);
+  });
+
+
+  it("出来事を持たない章と章の表示設定、章への claim を受理する", () => {
+    const seed = validSeedData();
+    seed.steps[0] = {
+      seq: 1,
+      slug: "terrain-question",
+      event_slug: null,
+      display_year: 1853,
+      title: "架空の地形の章",
+      question: "なぜ架空の丘が選ばれたのか？",
+      narrative: {
+        terrain: "架空の丘と海の関係",
+        evidence: "架空の史料の記述",
+        interpretation: "架空の解釈",
+      },
+      layer_ids: ["hillshade", "sites"],
+      terrain_mode: "3d",
+      profile_slugs: ["tokyo-test-profile"],
+      camera: { center: [139.7, 35.2], zoom: 11, pitch: 55, bearing: -30 },
+    };
+    seed.claims.push({
+      entity_type: "step",
+      entity_slug: "terrain-question",
+      claim_type: "geographic_observation",
+      source_slug: "test-source",
+      locator: "断面 0.0〜1.0km",
+      assertion: "架空の丘が海へ迫るという検証用観測",
+      certainty: "confirmed",
+      aspect: "content",
+      profile_slug: "tokyo-test-profile",
+    });
+
+    const result = validateSeedData(seed, testRegionRegistry(), {
+      terrainProfiles: [{ slug: "tokyo-test-profile", region_slug: "tokyo-bay", generated: true }],
+    });
+    expect(result).toMatchObject({ ok: true, errors: [] });
+  });
+
+  it("章の slug の重複を検出する", () => {
+    const seed = validSeedData();
+    seed.steps[0].slug = "duplicate-chapter";
+    seed.steps.push({ ...seed.steps[0], seq: 2, event_slug: null });
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("steps[1].slug") && message.includes("重複"))).toBe(true);
+  });
+
+  it("event_slug が null の章でも範囲外の display_year を拒否する", () => {
+    const seed = validSeedData();
+    seed.steps[0].event_slug = null;
+    seed.steps[0].display_year = 1855;
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("steps[0].display_year"))).toBe(true);
+    expect(messages.some((message) => message.startsWith("steps[0].event_slug"))).toBe(false);
+  });
+
+  it("章の layer_ids が地域の layer_ids の外にあることを拒否する", () => {
+    const seed = validSeedData();
+    seed.steps[0].layer_ids = ["elevation-tint"];
+    const registry = testRegionRegistry();
+    registry.regions[0].layer_ids = registry.regions[0].layer_ids.filter((layerId) => layerId !== "elevation-tint");
+    const result = validateSeedData(seed, registry);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(
+        result.errors.some((error) => error.path === "steps[0].layer_ids[0]" && error.message.includes("elevation-tint")),
+      ).toBe(true);
+    }
+  });
+
+  it.each([
+    ["missing-profile", "登録されていません"],
+    ["kyoto-test-profile", "地域"],
+    ["ungenerated-tokyo-profile", "生成済みではありません"],
+  ] as const)("章の profile_slugs の不正 %s を拒否する", (profileSlug, expected) => {
+    const seed = validSeedData();
+    seed.steps[0].profile_slugs = [profileSlug];
+    const result = validateSeedData(seed, testRegionRegistry(), {
+      terrainProfiles: [
+        { slug: "tokyo-test-profile", region_slug: "tokyo-bay", generated: true },
+        { slug: "kyoto-test-profile", region_slug: "kyoto", generated: true },
+        { slug: "ungenerated-tokyo-profile", region_slug: "tokyo-bay", generated: false },
+      ],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(
+        result.errors.some((error) => error.path === "steps[0].profile_slugs[0]" && error.message.includes(expected)),
+      ).toBe(true);
+    }
+  });
+
+  it("entity_type step の claim は章の slug を参照しなければならない", () => {
+    const seed = validSeedData();
+    seed.steps[0].slug = "existing-chapter";
+    seed.claims.push({
+      entity_type: "step",
+      entity_slug: "missing-chapter",
+      claim_type: "interpretation",
+      source_slug: "test-source",
+      locator: "p. 3",
+      assertion: "存在しない章への架空の参照",
+      certainty: "disputed",
+    });
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("claims[2].entity_slug") && message.includes("step"))).toBe(true);
+  });
+
+  it("geographic_observation は profile_slug または dataset 出典を必要とする", () => {
+    const seed = validSeedData();
+    seed.claims[0].claim_type = "geographic_observation";
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("claims[0].profile_slug") && message.includes("dataset"))).toBe(true);
+
+    seed.claims[0].profile_slug = "tokyo-test-profile";
+    const withProfile = validateSeedData(seed, testRegionRegistry(), {
+      terrainProfiles: [{ slug: "tokyo-test-profile", region_slug: "tokyo-bay", generated: true }],
+    });
+    expect(withProfile).toMatchObject({ ok: true, errors: [] });
+
+    delete (seed.claims[0] as { profile_slug?: string }).profile_slug;
+    seed.sources[0].kind = "dataset";
+    expect(validateSeedData(seed, testRegionRegistry())).toMatchObject({ ok: true, errors: [] });
+  });
+
+  it("claim の profile_slug は登録済みで同じ地域の断面だけを許可する", () => {
+    const seed = validSeedData();
+    seed.claims[0].claim_type = "geographic_observation";
+    seed.claims[0].profile_slug = "kyoto-test-profile";
+    const result = validateSeedData(seed, testRegionRegistry(), {
+      terrainProfiles: [{ slug: "kyoto-test-profile", region_slug: "kyoto", generated: true }],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((error) => error.path === "claims[0].profile_slug" && error.message.includes("地域"))).toBe(true);
+    }
+  });
+
+  it("claim_type が無い claim を拒否する", () => {
+    const seed = validSeedData();
+    delete (seed.claims[0] as { claim_type?: string }).claim_type;
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("claims[0].claim_type"))).toBe(true);
   });
 
   it("実データ data/seed/s06.json を実データの地域レジストリで受理する", async () => {
