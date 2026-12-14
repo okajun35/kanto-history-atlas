@@ -11,29 +11,36 @@ interface UseAtlasMapOptions {
   containerRef: RefObject<HTMLDivElement | null>;
   region: Region | null;
   reducedMotion: boolean;
+  includeDemAttribution?: boolean;
 }
 
 function replaceAttributionControl(
   map: MapLibreMap,
   controlRef: { current: AttributionControl | null },
   region: Region,
+  includeDemAttribution: boolean,
 ): void {
   if (controlRef.current) map.removeControl(controlRef.current);
   const control = new AttributionControl({
     compact: false,
-    customAttribution: attributionsForLayers(region.layer_ids),
+    customAttribution: attributionsForLayers(region.layer_ids, { includeDem: includeDemAttribution }),
   });
   map.addControl(control);
   controlRef.current = control;
 }
 
-export function useAtlasMap({ containerRef, region, reducedMotion }: UseAtlasMapOptions) {
+export function useAtlasMap({ containerRef, region, reducedMotion, includeDemAttribution = false }: UseAtlasMapOptions) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const attributionControlRef = useRef<AttributionControl | null>(null);
   const activeRegionSlugRef = useRef<string | null>(null);
+  const reducedMotionRef = useRef(reducedMotion);
   const styleGenerationRef = useRef(0);
   const [styleGeneration, setStyleGeneration] = useState(0);
   const [loadedStyleGeneration, setLoadedStyleGeneration] = useState(-1);
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -54,7 +61,7 @@ export function useAtlasMap({ containerRef, region, reducedMotion }: UseAtlasMap
     });
     mapRef.current = map;
     activeRegionSlugRef.current = region.slug;
-    replaceAttributionControl(map, attributionControlRef, region);
+    replaceAttributionControl(map, attributionControlRef, region, false);
     map.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
     const markMapReady = () => setLoadedStyleGeneration(styleGenerationRef.current);
     map.once("style.load", markMapReady);
@@ -80,7 +87,7 @@ export function useAtlasMap({ containerRef, region, reducedMotion }: UseAtlasMap
 
     map.setMinZoom(region.min_zoom);
     map.setMaxBounds(region.max_bounds);
-    replaceAttributionControl(map, attributionControlRef, region);
+    // The attribution effect below replaces the control after this style switch.
 
     const markStyleReady = () => {
       setLoadedStyleGeneration(generation);
@@ -88,12 +95,18 @@ export function useAtlasMap({ containerRef, region, reducedMotion }: UseAtlasMap
     };
     map.on("style.load", markStyleReady);
     map.setStyle(createMapStyle(region.layer_ids));
-    flyMapTo(map, region.default_camera, reducedMotion);
+    flyMapTo(map, region.default_camera, reducedMotionRef.current);
 
     return () => {
       map.off("style.load", markStyleReady);
     };
-  }, [region, reducedMotion]);
+  }, [region]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !region) return;
+    replaceAttributionControl(map, attributionControlRef, region, includeDemAttribution);
+  }, [includeDemAttribution, region]);
 
   return {
     mapRef,

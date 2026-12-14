@@ -31,6 +31,10 @@ function regionInput(overrides: Partial<RegionInput> = {}): RegionInput {
     ],
     layer_ids: ["hillshade", "elevation-tint", "sites"],
     default_layer_ids: ["hillshade", "sites"],
+    elevation_ramp: {
+      stops_m: [0, 15, 30, 50, 75, 110, 150],
+      colors: ["#ffffcc", "#d9f0a3", "#addd8e", "#78c679", "#41ab5d", "#238443", "#005a32"],
+    },
     ...overrides,
   };
 }

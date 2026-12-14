@@ -69,7 +69,27 @@
       "default_layer_ids": [
         "hillshade",
         "sites"
-      ]
+      ],
+      "elevation_ramp": {
+        "stops_m": [
+          0,
+          15,
+          30,
+          50,
+          75,
+          110,
+          150
+        ],
+        "colors": [
+          "#ffffcc",
+          "#d9f0a3",
+          "#addd8e",
+          "#78c679",
+          "#41ab5d",
+          "#238443",
+          "#005a32"
+        ]
+      }
     },
     {
       "slug": "kyoto",
@@ -140,7 +160,27 @@
       "default_layer_ids": [
         "hillshade",
         "sites"
-      ]
+      ],
+      "elevation_ramp": {
+        "stops_m": [
+          0,
+          50,
+          100,
+          200,
+          350,
+          550,
+          900
+        ],
+        "colors": [
+          "#ffffcc",
+          "#d9f0a3",
+          "#addd8e",
+          "#78c679",
+          "#41ab5d",
+          "#238443",
+          "#005a32"
+        ]
+      }
     },
     {
       "slug": "hakone",
@@ -211,7 +251,27 @@
       "default_layer_ids": [
         "hillshade",
         "sites"
-      ]
+      ],
+      "elevation_ramp": {
+        "stops_m": [
+          0,
+          100,
+          250,
+          500,
+          800,
+          1100,
+          1400
+        ],
+        "colors": [
+          "#ffffcc",
+          "#d9f0a3",
+          "#addd8e",
+          "#78c679",
+          "#41ab5d",
+          "#238443",
+          "#005a32"
+        ]
+      }
     },
     {
       "slug": "tokyo-bay",
@@ -313,6 +373,44 @@
       "region_slug": "tokyo-bay",
       "start_year": 1853,
       "end_year": 1854
+    }
+  ],
+  "terrain_profiles": [
+    {
+      "slug": "kamakura-ew",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "鎌倉 東西断面",
+        "en": "Kamakura east-west section"
+      }
+    },
+    {
+      "slug": "kamakura-ns",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "鎌倉 南北断面（由比ヶ浜〜北の山地）",
+        "en": "Kamakura north-south section (Yuigahama to northern hills)"
+      }
+    },
+    {
+      "slug": "kyoto-ew",
+      "region_slug": "kyoto",
+      "mode": "cross_section",
+      "name": {
+        "ja": "京都盆地 東西断面",
+        "en": "Kyoto Basin east-west section"
+      }
+    },
+    {
+      "slug": "hakone-ew",
+      "region_slug": "hakone",
+      "mode": "cross_section",
+      "name": {
+        "ja": "小田原〜芦ノ湖 断面",
+        "en": "Odawara to Lake Ashi section"
+      }
     }
   ]
 }

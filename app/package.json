@@ -14,7 +14,8 @@
     "test:nearby": "bash scripts/test_nearby_preview.sh",
     "build:scenario-data": "tsx scripts/build-scenario-data.ts",
     "build:seed-sql": "tsx scripts/build-seed-sql.ts",
-    "data:build": "tsx scripts/build-scenario-data.ts && tsx scripts/build-seed-sql.ts"
+    "data:build": "tsx scripts/build-scenario-data.ts && tsx scripts/build-seed-sql.ts",
+    "data:terrain": "tsx scripts/build-terrain-profiles.ts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

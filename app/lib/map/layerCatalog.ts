@@ -13,7 +13,7 @@ export const MAP_LAYER_IDS: Record<LayerId, string[]> = {
 
 export const LAYER_LABELS: Record<LayerId, string> = {
   hillshade: "陰影起伏",
-  "elevation-tint": "標高段彩（色別標高図）",
+  "elevation-tint": "標高段彩（地域別 DEM）",
   "edo-coast": "江戸末期の海岸線",
   "edo-roads": "江戸の主要街道",
   sites: "史跡",
@@ -26,8 +26,12 @@ export const EDO_COAST_ATTRIBUTION =
 export const EDO_ROADS_ATTRIBUTION =
   '『江戸主要街道データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）<a href="https://doi.org/10.20676/00000452">doi:10.20676/00000452</a>';
 
-export function attributionsForLayers(layerIds: readonly LayerId[]): string[] {
+export const DEM10B_DERIVED_ATTRIBUTION =
+  "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成";
+
+export function attributionsForLayers(layerIds: readonly LayerId[], options: { includeDem?: boolean } = {}): string[] {
   const attributions = [GSI_TILE_ATTRIBUTION];
+  if (options.includeDem) attributions.push(DEM10B_DERIVED_ATTRIBUTION);
   if (layerIds.includes("edo-coast")) attributions.push(EDO_COAST_ATTRIBUTION);
   if (layerIds.includes("edo-roads")) attributions.push(EDO_ROADS_ATTRIBUTION);
   return attributions;
@@ -53,22 +57,6 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
       source: "gsi-pale",
     },
   ];
-
-  if (includesLayer(layerIds, "elevation-tint")) {
-    sources["gsi-relief"] = {
-      type: "raster",
-      tiles: ["https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      minzoom: 5,
-      maxzoom: 15,
-    };
-    layers.push({
-      id: "elevation-tint",
-      type: "raster",
-      source: "gsi-relief",
-      paint: { "raster-opacity": 0.45 },
-    });
-  }
 
   if (includesLayer(layerIds, "hillshade")) {
     sources["gsi-hillshade"] = {

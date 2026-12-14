@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    {
+      "id": "gsi-dem10b",
+      "provider": "gsi",
+      "name": {
+        "ja": "国土地理院 DEM10B（基盤地図情報 数値標高モデル 10m メッシュ）",
+        "en": "GSI DEM10B (Fundamental Geospatial Data DEM, 10 m mesh)"
+      },
+      "resolution_m": 10,
+      "survey_period": {
+        "ja": "地域により異なります",
+        "en": "Varies by area"
+      },
+      "attribution": "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成",
+      "license_url": "https://maps.gsi.go.jp/development/ichiran.html",
+      "tile_urls": {
+        "png": "https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png",
+        "text": "https://cyberjapandata.gsi.go.jp/xyz/dem/{z}/{x}/{y}.txt"
+      },
+      "png_zoom_range": {
+        "min": 1,
+        "max": 14
+      },
+      "text_zoom": 14,
+      "ellipsoid": {
+        "name": "GRS80",
+        "semi_major_axis_m": 6378137,
+        "inverse_flattening": 298.257222101
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@ const registry: PublicRegistry = {
       end_year: 1854,
     },
   ],
+  terrain_profiles: [],
 };
 
 describe("parseAtlasUrlSelection", () => {

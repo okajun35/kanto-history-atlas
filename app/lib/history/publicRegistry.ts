@@ -17,17 +17,29 @@ export const publicScenarioSummarySchema = z
   })
   .strict();
 
+export const publicTerrainProfileSummarySchema = z
+  .object({
+    slug: slugSchema,
+    region_slug: slugSchema,
+    mode: z.enum(["cross_section", "route"]),
+    name: z.object({ ja: z.string().min(1), en: z.string().min(1) }).strict(),
+  })
+  .strict();
+
 export const publicRegistrySchema = z
   .object({
     regions: z.array(regionSchema).min(1),
     scenarios: z.array(publicScenarioSummarySchema),
+    terrain_profiles: z.array(publicTerrainProfileSummarySchema),
   })
   .strict();
 
 export type PublicScenarioSummary = z.output<typeof publicScenarioSummarySchema>;
+export type PublicTerrainProfileSummary = z.output<typeof publicTerrainProfileSummarySchema>;
 export type PublicRegistry = {
   regions: Region[];
   scenarios: PublicScenarioSummary[];
+  terrain_profiles: PublicTerrainProfileSummary[];
 };
 
 export type PublicRegistryValidationResult =
@@ -81,20 +93,45 @@ export function validatePublicRegistry(input: unknown): PublicRegistryValidation
     }
   });
 
+  const seenTerrainProfileSlugs = new Map<string, number>();
+  parsed.data.terrain_profiles.forEach((profile, index) => {
+    const firstIndex = seenTerrainProfileSlugs.get(profile.slug);
+    if (firstIndex === undefined) {
+      seenTerrainProfileSlugs.set(profile.slug, index);
+    } else {
+      errors.push({
+        path: `terrain_profiles[${index}].slug`,
+        message: `terrain profile slug "${profile.slug}" は terrain_profiles[${firstIndex}] と重複しています`,
+      });
+    }
+    if (!regionSlugs.has(profile.region_slug)) {
+      errors.push({
+        path: `terrain_profiles[${index}].region_slug`,
+        message: `region_slug "${profile.region_slug}" は地域レジストリに登録されていません`,
+      });
+    }
+  });
+
   if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
     data: {
       regions: regionValidation.data.regions,
       scenarios: parsed.data.scenarios,
+      terrain_profiles: parsed.data.terrain_profiles,
     },
     errors: [],
   };
 }
 
-export function buildPublicRegistry(regions: Region[], publicScenarios: readonly SeedData[]): PublicRegistry {
+export function buildPublicRegistry(
+  regions: Region[],
+  publicScenarios: readonly SeedData[],
+  terrainProfiles: readonly PublicTerrainProfileSummary[] = [],
+): PublicRegistry {
   return {
     regions,
+    terrain_profiles: [...terrainProfiles],
     scenarios: publicScenarios.map((seed) => ({
       slug: seed.scenario.slug,
       title: seed.scenario.title,
