@@ -90,6 +90,52 @@ export const eventSchema = z
   })
   .strict();
 
+export const ROAD_TYPES = ["edo_highway", "medieval_road", "ancient_road", "other"] as const;
+
+const integerOrNull = z.number().int().nullish().default(null);
+
+export const roadSegmentOriginSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("dataset_extract"),
+      dataset: nonEmptyString,
+      feature: nonEmptyString,
+      vertex_range: z.tuple([z.number().int(), z.number().int()]),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("points_connected"),
+      note: nonEmptyString,
+    })
+    .strict(),
+]);
+
+export const roadSegmentSchema = z
+  .object({
+    id: nonEmptyString,
+    certainty: z.enum(["confirmed", "estimated", "disputed"]),
+    coordinates: z
+      .array(z.tuple([longitudeSchema, latitudeSchema]))
+      .min(2, "区間の座標列は 2 点以上にしてください"),
+    origin: roadSegmentOriginSchema,
+  })
+  .strict();
+
+export const roadSchema = z
+  .object({
+    slug: slugSchema,
+    name: nonEmptyString,
+    road_type: z.enum(ROAD_TYPES, "road_type は edo_highway・medieval_road・ancient_road・other のいずれかにしてください"),
+    period_label: z.string(),
+    valid_from_year: integerOrNull,
+    valid_to_year: integerOrNull,
+    description: z.string(),
+    publish_status: z.enum(["draft", "published"]),
+    segments: z.array(roadSegmentSchema).min(1, "道には 1 件以上の区間が必要です"),
+  })
+  .strict();
+
 export const stepNarrativeSchema = z
   .object({
     terrain: nonEmptyString.optional(),
@@ -110,6 +156,7 @@ export const stepSchema = z
     layer_ids: z.array(z.enum(LAYER_IDS, "layer_ids には登録されているレイヤー ID を指定してください")).optional(),
     terrain_mode: z.enum(["2d", "3d"], "terrain_mode は 2d または 3d にしてください").optional(),
     profile_slugs: z.array(slugSchema).optional(),
+    road_slugs: z.array(slugSchema).optional(),
     camera: cameraSchema,
   })
   .strict();
@@ -118,7 +165,7 @@ export const CLAIM_TYPES = ["historical_fact", "geographic_observation", "interp
 
 export const claimSchema = z
   .object({
-    entity_type: z.enum(["site", "event", "step"], "entity_type は site・event・step のいずれかにしてください"),
+    entity_type: z.enum(["site", "event", "step", "road"], "entity_type は site・event・step・road のいずれかにしてください"),
     entity_slug: slugSchema,
     claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
     source_slug: slugSchema,
@@ -136,6 +183,7 @@ export const seedDataSchema = z
     sources: z.array(sourceSchema),
     sites: z.array(siteSchema),
     events: z.array(eventSchema),
+    roads: z.array(roadSchema).optional(),
     steps: z.array(stepSchema),
     claims: z.array(claimSchema),
   })
@@ -147,6 +195,9 @@ export type ScenarioSeed = z.output<typeof scenarioSchema>;
 export type SourceSeed = z.output<typeof sourceSchema>;
 export type SiteSeed = z.output<typeof siteSchema>;
 export type EventSeed = z.output<typeof eventSchema>;
+export type RoadSegmentOrigin = z.output<typeof roadSegmentOriginSchema>;
+export type RoadSegmentSeed = z.output<typeof roadSegmentSchema>;
+export type RoadSeed = z.output<typeof roadSchema>;
 export type StepNarrative = z.output<typeof stepNarrativeSchema>;
 export type StepSeed = z.output<typeof stepSchema>;
 export type ClaimSeed = z.output<typeof claimSchema>;

@@ -12,6 +12,7 @@ interface UseAtlasMapOptions {
   region: Region | null;
   reducedMotion: boolean;
   includeDemAttribution?: boolean;
+  includeHistoricalRoadDatasetAttribution?: boolean;
 }
 
 function replaceAttributionControl(
@@ -19,17 +20,27 @@ function replaceAttributionControl(
   controlRef: { current: AttributionControl | null },
   region: Region,
   includeDemAttribution: boolean,
+  includeHistoricalRoadDatasetAttribution: boolean,
 ): void {
   if (controlRef.current) map.removeControl(controlRef.current);
   const control = new AttributionControl({
     compact: false,
-    customAttribution: attributionsForLayers(region.layer_ids, { includeDem: includeDemAttribution }),
+    customAttribution: attributionsForLayers(region.layer_ids, {
+      includeDem: includeDemAttribution,
+      includeHistoricalRoadDataset: includeHistoricalRoadDatasetAttribution,
+    }),
   });
   map.addControl(control);
   controlRef.current = control;
 }
 
-export function useAtlasMap({ containerRef, region, reducedMotion, includeDemAttribution = false }: UseAtlasMapOptions) {
+export function useAtlasMap({
+  containerRef,
+  region,
+  reducedMotion,
+  includeDemAttribution = false,
+  includeHistoricalRoadDatasetAttribution = false,
+}: UseAtlasMapOptions) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const attributionControlRef = useRef<AttributionControl | null>(null);
   const activeRegionSlugRef = useRef<string | null>(null);
@@ -61,7 +72,7 @@ export function useAtlasMap({ containerRef, region, reducedMotion, includeDemAtt
     });
     mapRef.current = map;
     activeRegionSlugRef.current = region.slug;
-    replaceAttributionControl(map, attributionControlRef, region, false);
+    replaceAttributionControl(map, attributionControlRef, region, false, false);
     map.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
     const markMapReady = () => setLoadedStyleGeneration(styleGenerationRef.current);
     map.once("style.load", markMapReady);
@@ -105,8 +116,8 @@ export function useAtlasMap({ containerRef, region, reducedMotion, includeDemAtt
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !region) return;
-    replaceAttributionControl(map, attributionControlRef, region, includeDemAttribution);
-  }, [includeDemAttribution, region]);
+    replaceAttributionControl(map, attributionControlRef, region, includeDemAttribution, includeHistoricalRoadDatasetAttribution);
+  }, [includeDemAttribution, includeHistoricalRoadDatasetAttribution, region]);
 
   return {
     mapRef,

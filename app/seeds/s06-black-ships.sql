@@ -76,6 +76,17 @@ on conflict (slug) do update set
   kind = excluded.kind,
   citation = excluded.citation;
 
+with expected_road_slugs(slug) as (
+  select cast(null as text) as slug where false
+)
+delete from public.historical_roads as hr
+where hr.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
+  and not exists (
+    select 1
+    from expected_road_slugs as expected
+    where expected.slug = hr.road_slug
+  );
+
 insert into public.historical_events (slug, scenario_id, title, start_date, end_date, date_precision, japanese_date, site_id, summary, publish_status)
 select
   input.slug,
@@ -204,13 +215,14 @@ where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug =
     where expected.slug = st.slug
   );
 
-insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, source_id, aspect, locator, assertion, certainty, claim_type, profile_slug)
+insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, road_id, source_id, aspect, locator, assertion, certainty, claim_type, profile_slug)
 select
   input.slug,
   input.entity_type,
   site.id,
   event.id,
   step_row.id,
+  road.id,
   source.id,
   input.aspect,
   input.locator,
@@ -252,11 +264,14 @@ left join public.historical_events as event
   on event.slug = input.entity_slug and input.entity_type = 'event'
 left join public.scenario_steps as step_row
   on step_row.chapter_slug = input.entity_slug and input.entity_type = 'step' and step_row.scenario_id = scenario.id
+left join public.historical_roads as road
+  on road.road_slug = input.entity_slug and input.entity_type = 'road' and road.scenario_id = scenario.id
 on conflict (slug) do update set
   entity_type = excluded.entity_type,
   site_id = excluded.site_id,
   event_id = excluded.event_id,
   step_id = excluded.step_id,
+  road_id = excluded.road_id,
   source_id = excluded.source_id,
   aspect = excluded.aspect,
   locator = excluded.locator,
@@ -295,18 +310,22 @@ with expected_claim_slugs(slug) as (
   ) as v(slug)
 ),
 scenario_entities as (
-  select hs.id as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id
+  select hs.id as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id, cast(null as bigint) as road_id
   from public.scenario_sites as ss
   join public.historical_sites as hs on hs.id = ss.site_id
   where ss.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
   union all
-  select cast(null as bigint) as site_id, he.id as event_id, cast(null as bigint) as step_id
+  select cast(null as bigint) as site_id, he.id as event_id, cast(null as bigint) as step_id, cast(null as bigint) as road_id
   from public.historical_events as he
   where he.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
   union all
-  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, st.id as step_id
+  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, st.id as step_id, cast(null as bigint) as road_id
   from public.scenario_steps as st
   where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
+  union all
+  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id, hr.id as road_id
+  from public.historical_roads as hr
+  where hr.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = 's06-black-ships')
 )
 delete from public.feature_sources as fs
 where (
@@ -324,6 +343,11 @@ where (
     select 1
     from scenario_entities as se
     where se.step_id = fs.step_id
+  )
+  or exists (
+    select 1
+    from scenario_entities as se
+    where se.road_id = fs.road_id
   )
 )
   and not exists (

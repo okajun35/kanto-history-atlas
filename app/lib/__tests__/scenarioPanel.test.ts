@@ -66,6 +66,46 @@ function scenarioWithChapter(): SeedData {
         publish_status: "published",
       },
     ],
+    roads: [
+      {
+        slug: "test-road",
+        name: "テスト用の街道",
+        road_type: "edo_highway",
+        period_label: "テスト時代",
+        valid_from_year: 1601,
+        valid_to_year: 1868,
+        description: "実在の街道を表さない。推定区間があるため注意文を置く。",
+        publish_status: "published",
+        segments: [
+          {
+            id: "main",
+            certainty: "confirmed",
+            coordinates: [
+              [139.7, 35.2],
+              [139.71, 35.21],
+            ],
+            origin: {
+              kind: "dataset_extract",
+              dataset: "rois-edo-road-v4",
+              feature: "R001",
+              vertex_range: [3, 8],
+            },
+          },
+          {
+            id: "uncertain",
+            certainty: "estimated",
+            coordinates: [
+              [139.72, 35.22],
+              [139.73, 35.23],
+            ],
+            origin: {
+              kind: "points_connected",
+              note: "検証用の 2 点を結んだ架空の区間",
+            },
+          },
+        ],
+      },
+    ],
     steps: [
       {
         seq: 1,
@@ -146,6 +186,16 @@ function scenarioWithChapter(): SeedData {
         certainty: "estimated",
         aspect: "content",
       },
+      {
+        entity_type: "road",
+        entity_slug: "test-road",
+        claim_type: "historical_fact",
+        source_slug: "test-dataset",
+        locator: "線形データ説明",
+        assertion: "架空の検証用の道の線形根拠。",
+        certainty: "confirmed",
+        aspect: "location",
+      },
     ],
   };
 }
@@ -200,5 +250,36 @@ describe("ScenarioPanel の章と根拠分類", () => {
     expect(html).toContain("検証用出来事");
     expect(html).not.toContain("地形から分かること");
     expect(html).not.toContain("この章で考えること");
+  });
+
+  it("選択した歴史街道の時代・説明・区間の確実性と出どころ・道の claim を表示する", () => {
+    const scenario = scenarioWithChapter();
+    const html = renderToStaticMarkup(
+      createElement(ScenarioPanel, {
+        scenario,
+        playback: new ScenarioPlayer(scenario).getState(),
+        onClearSiteSelection: () => undefined,
+        onShowProfile: () => undefined,
+        selectedRoadSlug: "test-road",
+        onClearRoadSelection: () => undefined,
+      }),
+    );
+    expect(html).toContain("選択中の歴史街道");
+    expect(html).toContain("テスト用の街道");
+    expect(html).toContain("テスト時代（1601〜1868年）");
+    expect(html).toContain("江戸時代の主要街道");
+    expect(html).toContain("確認済み");
+    expect(html).toContain("推定");
+    expect(html).toContain("rois-edo-road-v4");
+    expect(html).toContain("元の線の頂点 3〜8");
+    expect(html).toContain("検証用の 2 点を結んだ架空の区間");
+    expect(html).toContain("架空の検証用の道の線形根拠。");
+    expect(html).toContain("歴史街道</span>");
+    expect(html).toContain("根拠のない部分は区間どうしを結ばずに表示しています。");
+  });
+
+  it("道を選択していない従来のシナリオでは道の欄を出さない", () => {
+    const html = renderPanel(scenarioWithChapter());
+    expect(html).not.toContain("選択中の歴史街道");
   });
 });

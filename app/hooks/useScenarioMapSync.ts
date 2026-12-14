@@ -8,6 +8,7 @@ import { isUserInitiatedMapMovement, shouldPauseForFreeExploration } from "@/lib
 import type { Region } from "@/lib/history/regions";
 import { MAP_LAYER_IDS } from "@/lib/map/layerCatalog";
 import type { LayerVisibility } from "@/lib/map/layerState";
+import { buildRoadsFeatureCollection, roadsForDisplay } from "@/lib/roadGeojson";
 import { buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
 import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
 import type { SeedData } from "@/lib/seed/schema";
@@ -20,6 +21,8 @@ interface UseScenarioMapSyncOptions {
   scenario: SeedData | null;
   playback: ScenarioPlaybackState | null;
   playerRef: RefObject<ScenarioPlayer | null>;
+  selectedRoadSlug?: string | null;
+  onSelectRoad?(roadSlug: string): void;
 }
 
 export function useScenarioMapSync({
@@ -30,6 +33,8 @@ export function useScenarioMapSync({
   scenario,
   playback,
   playerRef,
+  selectedRoadSlug = null,
+  onSelectRoad,
 }: UseScenarioMapSyncOptions): void {
   useEffect(() => {
     const map = mapRef.current;
@@ -49,6 +54,42 @@ export function useScenarioMapSync({
     const source = map.getSource("sites") as GeoJSONSource | undefined;
     source?.setData(buildSitesFeatureCollection(scenario?.sites ?? []));
   }, [mapReady, mapRef, scenario]);
+
+  const currentStep = playback?.currentStep ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const source = map.getSource("historical-roads") as GeoJSONSource | undefined;
+    source?.setData(buildRoadsFeatureCollection(roadsForDisplay(scenario?.roads ?? [], currentStep)));
+  }, [currentStep, mapReady, mapRef, scenario]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !map.getLayer("historical-roads-hit") || !onSelectRoad) return;
+
+    const handleRoadClick = (event: MapLayerMouseEvent) => {
+      const slug = event.features?.[0]?.properties?.road_slug;
+      if (typeof slug !== "string") return;
+      const player = playerRef.current;
+      if (player?.getState().playing) player.pause();
+      onSelectRoad(slug);
+    };
+    const showPointer = () => {
+      map.getCanvas().style.cursor = "pointer";
+    };
+    const hidePointer = () => {
+      map.getCanvas().style.cursor = "";
+    };
+
+    map.on("click", "historical-roads-hit", handleRoadClick);
+    map.on("mouseenter", "historical-roads-hit", showPointer);
+    map.on("mouseleave", "historical-roads-hit", hidePointer);
+    return () => {
+      map.off("click", "historical-roads-hit", handleRoadClick);
+      map.off("mouseenter", "historical-roads-hit", showPointer);
+      map.off("mouseleave", "historical-roads-hit", hidePointer);
+    };
+  }, [mapReady, mapRef, onSelectRoad, playerRef]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -105,5 +146,12 @@ export function useScenarioMapSync({
     const filter = ["==", ["get", "slug"], selectedSiteSlug ?? ""] as unknown as FilterSpecification;
     map.setFilter("sites-selected", filter);
   }, [mapReady, mapRef, selectedSiteSlug]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !map.getLayer("historical-roads-selected")) return;
+    const filter = ["==", ["get", "road_slug"], selectedRoadSlug ?? ""] as unknown as FilterSpecification;
+    map.setFilter("historical-roads-selected", filter);
+  }, [mapReady, mapRef, selectedRoadSlug]);
 
 }

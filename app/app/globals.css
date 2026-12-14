@@ -1141,3 +1141,86 @@ select {
 .profile-reference-button {
   width: fit-content;
 }
+
+.road-legend {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.road-legend h2 {
+  margin: 0 0 7px;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.road-legend ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.road-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.road-line-sample {
+  display: inline-block;
+  width: 42px;
+  height: 0;
+  flex: 0 0 42px;
+  border-top: 4px solid #8a4b1f;
+}
+
+.road-line-dashed {
+  border-top-style: dashed;
+}
+
+.road-line-dotted {
+  border-top-style: dotted;
+}
+
+.road-meta {
+  margin: 5px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.road-segments-heading {
+  margin: 10px 0 6px;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.road-segment-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.road-segment-list li {
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f8faf6;
+  font-size: 12px;
+}
+
+.road-segment-list code {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.road-segment-list p {
+  margin: 5px 0 0;
+  line-height: 1.5;
+}

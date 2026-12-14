@@ -21,6 +21,7 @@ describe("defaultLayerVisibility", () => {
       "elevation-tint": false,
       "edo-coast": true,
       "edo-roads": true,
+      "historical-roads": false,
       sites: true,
     } satisfies LayerVisibility);
   });
@@ -31,6 +32,18 @@ describe("defaultLayerVisibility", () => {
       "elevation-tint": false,
       "edo-coast": false,
       "edo-roads": false,
+      "historical-roads": false,
+      sites: true,
+    } satisfies LayerVisibility);
+  });
+
+  it("箱根では歴史街道を初期表示にする", () => {
+    expect(defaultLayerVisibility(region("hakone"))).toEqual({
+      hillshade: true,
+      "elevation-tint": false,
+      "edo-coast": false,
+      "edo-roads": false,
+      "historical-roads": true,
       sites: true,
     } satisfies LayerVisibility);
   });
