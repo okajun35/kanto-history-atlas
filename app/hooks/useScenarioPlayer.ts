@@ -26,13 +26,16 @@ export function useScenarioPlayer(registry: PublicRegistry | null, selection: At
   const [playback, setPlayback] = useState<ScenarioPlaybackState | null>(null);
   const [loadRecord, setLoadRecord] = useState<LoadRecord | null>(null);
 
-  const scenarioKey = selection?.scenarioSlug ? `${selection.regionSlug}/${selection.scenarioSlug}` : null;
+  const scenarioKey = selection?.scenarioSlug
+    ? `${selection.draftData ? "drafts" : "public"}/${selection.regionSlug}/${selection.scenarioSlug}`
+    : null;
 
   useEffect(() => {
     if (!registry || !selection?.scenarioSlug || !scenarioKey) return;
     const activeRegistry = registry;
     const regionSlug = selection.regionSlug;
     const scenarioSlug = selection.scenarioSlug;
+    const useDraftData = selection.draftData;
     const key = scenarioKey;
 
     const abortController = new AbortController();
@@ -41,7 +44,7 @@ export function useScenarioPlayer(registry: PublicRegistry | null, selection: At
 
     async function loadScenario() {
       try {
-        const data = await fetchScenarioData(scenarioSlug, activeRegistry, abortController.signal);
+        const data = await fetchScenarioData(scenarioSlug, activeRegistry, abortController.signal, useDraftData);
         if (data.scenario.region_slug !== regionSlug) {
           throw new Error(`scenario region mismatch: ${data.scenario.region_slug} (expected ${regionSlug})`);
         }

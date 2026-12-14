@@ -39,6 +39,7 @@ describe("chapterDisplaySettings", () => {
       layerIds: ["hillshade", "sites"],
       terrainMode: "3d",
       profileSlug: "first-profile",
+      clearProfile: false,
     });
   });
 
@@ -54,6 +55,24 @@ describe("chapterDisplaySettings", () => {
       layerIds: undefined,
       terrainMode: undefined,
       profileSlug: undefined,
+      clearProfile: false,
+    });
+  });
+
+  it("profile_slugs が空配列なら断面を閉じる指定として扱う", () => {
+    const step: StepSeed = {
+      seq: 1,
+      event_slug: null,
+      display_year: 1200,
+      profile_slugs: [],
+      camera: { center: [139.5, 35.3], zoom: 11 },
+    };
+    expect(chapterDisplaySettings(step)).toEqual({
+      camera: { center: [139.5, 35.3], zoom: 11 },
+      layerIds: undefined,
+      terrainMode: undefined,
+      profileSlug: undefined,
+      clearProfile: true,
     });
   });
 

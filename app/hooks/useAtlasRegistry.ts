@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { isDraftDataEnabled } from "@/lib/history/draftData";
 import { firstScenarioForRegion, type PublicRegistry } from "@/lib/history/publicRegistry";
 import { fetchPublicRegistry } from "@/lib/history/registryClient";
 import { parseAtlasUrlSelection, serializeAtlasUrlSelection } from "@/lib/history/urlSelection";
@@ -9,6 +10,7 @@ import { parseAtlasUrlSelection, serializeAtlasUrlSelection } from "@/lib/histor
 export interface AtlasSelection {
   regionSlug: string;
   scenarioSlug: string | null;
+  draftData: boolean;
 }
 
 interface SelectionState extends AtlasSelection {
@@ -22,6 +24,7 @@ export function useAtlasRegistry() {
   const [registryLoadState, setRegistryLoadState] = useState<RegistryLoadState>("loading");
   const [selection, setSelection] = useState<SelectionState | null>(null);
   const [urlMessages, setUrlMessages] = useState<string[]>([]);
+  const [draftData, setDraftData] = useState(false);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -29,13 +32,16 @@ export function useAtlasRegistry() {
 
     async function loadRegistry() {
       try {
-        const data = await fetchPublicRegistry(abortController.signal);
+        const useDraftData = isDraftDataEnabled(window.location.search, process.env.NODE_ENV);
+        const data = await fetchPublicRegistry(abortController.signal, useDraftData);
         if (cancelled) return;
         const initialSelection = parseAtlasUrlSelection(window.location.search, data);
+        setDraftData(useDraftData);
         setRegistry(data);
         setSelection({
           regionSlug: initialSelection.regionSlug,
           scenarioSlug: initialSelection.scenarioSlug,
+          draftData: useDraftData,
           syncToUrl: false,
         });
         setUrlMessages(initialSelection.messages);
@@ -58,7 +64,9 @@ export function useAtlasRegistry() {
 
   useEffect(() => {
     if (!selection?.syncToUrl) return;
-    const query = serializeAtlasUrlSelection(selection.regionSlug, selection.scenarioSlug);
+    const query = serializeAtlasUrlSelection(selection.regionSlug, selection.scenarioSlug, {
+      draftData: selection.draftData,
+    });
     if (window.location.search !== query) {
       window.history.replaceState(null, "", `${window.location.pathname}${query}${window.location.hash}`);
     }
@@ -73,12 +81,13 @@ export function useAtlasRegistry() {
         return {
           regionSlug,
           scenarioSlug: firstScenarioForRegion(registry, regionSlug)?.slug ?? null,
+          draftData: current?.draftData ?? draftData,
           syncToUrl: true,
         };
       });
       return true;
     },
-    [registry],
+    [draftData, registry],
   );
 
   const publicSelection = useMemo(
@@ -88,6 +97,7 @@ export function useAtlasRegistry() {
         : {
             regionSlug: selection.regionSlug,
             scenarioSlug: selection.scenarioSlug,
+            draftData: selection.draftData,
           },
     [selection],
   );

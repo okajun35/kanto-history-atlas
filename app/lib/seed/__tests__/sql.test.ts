@@ -121,6 +121,18 @@ describe("buildSeedSql", () => {
     expect(sql).toContain("'draft'");
   });
 
+  it("scenario.publish_status を SQL に含め、省略時は published にする", () => {
+    const sql = buildSeedSql(seedWithQuotes());
+    expect(sql).toContain("insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, publish_status)");
+    expect(sql).toContain("publish_status = excluded.publish_status");
+    expect(sql).toContain("'published'");
+
+    const draftSeed = seedWithQuotes();
+    draftSeed.scenario.publish_status = "draft";
+    const draftSql = buildSeedSql(draftSeed);
+    expect(draftSql).toContain("'draft'");
+  });
+
   it("seed に無くなったレコードを消す削除文を含む", () => {
     const sql = buildSeedSql(seedWithQuotes());
     expect(sql).toContain("delete from public.scenario_sites");

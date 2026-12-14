@@ -45,6 +45,7 @@ export const scenarioSchema = z
     start_year: z.number().int(),
     end_year: z.number().int(),
     default_camera: cameraSchema,
+    publish_status: z.enum(["draft", "published"]).optional(),
   })
   .strict();
 

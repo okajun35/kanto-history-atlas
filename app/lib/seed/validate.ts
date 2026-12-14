@@ -211,8 +211,8 @@ export function validateSeedData(
       const event = eventBySlug.get(step.event_slug);
       if (!event) {
         add(`${path}.event_slug`, `参照先の出来事 "${step.event_slug}" が存在しません`);
-      } else if (event.publish_status !== "published") {
-        add(`${path}.event_slug`, `steps は published の出来事だけを参照できます（"${step.event_slug}" は ${event.publish_status}）`);
+      } else if ((data.scenario.publish_status ?? "published") === "published" && event.publish_status !== "published") {
+        add(`${path}.event_slug`, `published のシナリオでは、steps は published の出来事だけを参照できます（"${step.event_slug}" は ${event.publish_status}）`);
       }
     }
 

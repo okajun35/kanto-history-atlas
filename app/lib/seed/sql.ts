@@ -95,7 +95,7 @@ export function buildSeedSql(seed: SeedData): string {
       compareText(left.profile_slug ?? "", right.profile_slug ?? ""),
   );
 
-  sections.push(`insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera)
+  sections.push(`insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, publish_status)
 values (
   ${escapeSqlString(seed.scenario.slug)},
   ${escapeSqlString(seed.scenario.region_slug)},
@@ -103,7 +103,8 @@ values (
   ${escapeSqlString(seed.scenario.summary)},
   ${sqlNumber(seed.scenario.start_year)},
   ${sqlNumber(seed.scenario.end_year)},
-  ${sqlJsonb(seed.scenario.default_camera)}
+  ${sqlJsonb(seed.scenario.default_camera)},
+  ${escapeSqlString(seed.scenario.publish_status ?? "published")}
 )
 on conflict (slug) do update set
   region_slug = excluded.region_slug,
@@ -111,7 +112,8 @@ on conflict (slug) do update set
   summary = excluded.summary,
   start_year = excluded.start_year,
   end_year = excluded.end_year,
-  default_camera = excluded.default_camera;`);
+  default_camera = excluded.default_camera,
+  publish_status = excluded.publish_status;`);
 
   if (sortedSites.length > 0) {
     const rows = sortedSites.map((site) => [

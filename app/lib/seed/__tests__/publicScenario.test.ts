@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPublicScenario } from "../publicScenario";
+import { buildDraftScenario, buildPublicScenario, isScenarioPublished, selectPublishedScenarios } from "../publicScenario";
 import { validateSeedData, type SeedData } from "../validate";
 import { testRegionRegistry } from "./regionFixtures";
 
@@ -298,5 +298,53 @@ describe("buildPublicScenario", () => {
       ...empty,
       claims: [],
     });
+  });
+});
+
+describe("scenario publish status", () => {
+  it("scenario.publish_status の省略時は published、明示値を優先する", () => {
+    expect(isScenarioPublished(mixedSeedData())).toBe(true);
+
+    const published = mixedSeedData();
+    published.scenario.publish_status = "published";
+    expect(isScenarioPublished(published)).toBe(true);
+
+    const draft = mixedSeedData();
+    draft.scenario.publish_status = "draft";
+    expect(isScenarioPublished(draft)).toBe(false);
+  });
+
+
+  it("公開データ生成の対象から draft のシナリオを外す", () => {
+    const published = mixedSeedData();
+    const draft = mixedSeedData();
+    draft.scenario = { ...draft.scenario, slug: "draft-scenario", publish_status: "draft" };
+
+    expect(selectPublishedScenarios([published, draft]).map((seed) => seed.scenario.slug)).toEqual(["test-scenario"]);
+  });
+});
+
+describe("buildDraftScenario", () => {
+  it("draft の確認用 JSON には draft の史跡・出来事・claim と参照先の出典を残す", () => {
+    const seed = mixedSeedData();
+    seed.scenario.publish_status = "draft";
+    seed.steps.push({
+      seq: 2,
+      slug: "draft-chapter",
+      event_slug: "draft-event",
+      display_year: 1854,
+      camera: { center: [139.8, 35.3], zoom: 11 },
+    });
+    const validated = validateSeedData(seed, testRegionRegistry());
+    if (!validated.ok) throw new Error(`draft fixture must be valid: ${JSON.stringify(validated.errors)}`);
+
+    const draftScenario = buildDraftScenario(validated.data);
+    expect(draftScenario.sites.map((site) => site.slug)).toEqual(["draft-site", "published-site"]);
+    expect(draftScenario.events.map((event) => event.slug)).toEqual(["published-event", "draft-event"]);
+    expect(draftScenario.steps).toHaveLength(2);
+    expect(draftScenario.claims.some((claim) => claim.entity_slug === "draft-site")).toBe(true);
+    expect(draftScenario.claims.some((claim) => claim.entity_slug === "draft-event")).toBe(true);
+    expect(draftScenario.sources.some((source) => source.slug === "source-draft-only")).toBe(true);
+    expect(validateSeedData(draftScenario, testRegionRegistry()).ok).toBe(true);
   });
 });

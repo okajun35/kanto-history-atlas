@@ -1,16 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { formatRegionErrors, loadRegionRegistryFile } from "../lib/history/loadRegions";
 import { buildPublicRegistry, validatePublicRegistry } from "../lib/history/publicRegistry";
 import { formatLoadSeedErrors, loadSeedDataFiles } from "../lib/seed/load";
-import { buildPublicScenario } from "../lib/seed/publicScenario";
-import { terrainProfileValidationReferences } from "../lib/terrain/generatedProfiles";
-import { terrainProfileOutputSchema } from "../lib/terrain/profileOutputSchema";
-import { formatTerrainValidationErrors, validateTerrainDatasets, zodIssues } from "../lib/terrain/terrainDatasets";
-import { validateTerrainProfiles } from "../lib/terrain/terrainProfiles";
-import type { PublicTerrainProfileSummary } from "../lib/history/publicRegistry";
+import { buildPublicScenario, selectPublishedScenarios } from "../lib/seed/publicScenario";
+import { loadGeneratedTerrainProfileData } from "../lib/terrain/generatedProfileData";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const seedDir = path.join(appRoot, "data", "seed");
@@ -21,72 +17,34 @@ const terrainDatasetsPath = path.join(appRoot, "data", "terrain", "datasets.json
 const terrainProfilesPath = path.join(appRoot, "data", "terrain", "profiles.json");
 const generatedTerrainProfilesDir = path.join(appRoot, "public", "data", "terrain", "profiles");
 
-type TerrainSummaryResult =
-  | { ok: true; summaries: PublicTerrainProfileSummary[]; references: ReturnType<typeof terrainProfileValidationReferences> }
-  | { ok: false; message: string };
-
-function loadGeneratedTerrainProfileSummaries(regions: Parameters<typeof validateTerrainProfiles>[1]["regions"]): TerrainSummaryResult {
-  const datasets = validateTerrainDatasets(JSON.parse(readFileSync(terrainDatasetsPath, "utf8")));
-  if (!datasets.ok) {
-    return { ok: false, message: `地形データセット定義の検証に失敗しました。\n${formatTerrainValidationErrors(datasets.errors)}` };
-  }
-  const profiles = validateTerrainProfiles(JSON.parse(readFileSync(terrainProfilesPath, "utf8")), {
-    regions,
-    datasets: datasets.data.datasets,
-  });
-  if (!profiles.ok) {
-    return { ok: false, message: `地形断面定義の検証に失敗しました。\n${formatTerrainValidationErrors(profiles.errors)}` };
-  }
-
-  const summaries: PublicTerrainProfileSummary[] = [];
-  for (const definition of profiles.data.profiles) {
-    const outputPath = path.join(generatedTerrainProfilesDir, `${definition.slug}.json`);
-    if (!existsSync(outputPath)) continue;
-    const parsed = terrainProfileOutputSchema.safeParse(JSON.parse(readFileSync(outputPath, "utf8")));
-    if (!parsed.success) {
-      return {
-        ok: false,
-        message: `生成済み断面 ${definition.slug} の検証に失敗しました。\n${zodIssues(parsed.error)
-          .map((issue) => `${issue.path}: ${issue.message}`)
-          .join("\n")}`,
-      };
-    }
-    if (parsed.data.slug !== definition.slug || parsed.data.region_slug !== definition.region_slug || parsed.data.mode !== definition.mode) {
-      return { ok: false, message: `生成済み断面 ${definition.slug} の基本項目が定義と一致しません` };
-    }
-    summaries.push({
-      slug: definition.slug,
-      region_slug: definition.region_slug,
-      mode: definition.mode,
-      name: definition.name,
-    });
-  }
-  return { ok: true, summaries, references: terrainProfileValidationReferences(profiles.data.profiles, generatedTerrainProfilesDir) };
-}
-
 const regions = loadRegionRegistryFile(regionsPath);
 if (!regions.ok) {
   console.error(`地域レジストリの検証に失敗しました。\n${formatRegionErrors(regions.errors)}`);
   process.exitCode = 1;
 } else {
-  const terrainSummaries = loadGeneratedTerrainProfileSummaries(regions.data.regions);
-  if (!terrainSummaries.ok) {
-    console.error(terrainSummaries.message);
+  const terrainProfiles = loadGeneratedTerrainProfileData({
+    regions: regions.data.regions,
+    terrainDatasetsPath,
+    terrainProfilesPath,
+    generatedTerrainProfilesDir,
+  });
+  if (!terrainProfiles.ok) {
+    console.error(terrainProfiles.message);
     process.exitCode = 1;
   } else {
-    const result = loadSeedDataFiles(seedDir, regions.data, { terrainProfiles: terrainSummaries.references });
+    const result = loadSeedDataFiles(seedDir, regions.data, { terrainProfiles: terrainProfiles.data.references });
     if (!result.ok) {
       console.error(`シードデータの検証に失敗しました。\n${formatLoadSeedErrors(result.errors)}`);
       process.exitCode = 1;
     } else {
-      const publicScenarios = result.seeds.map((seed) => ({
-        slug: seed.data.scenario.slug,
-        data: buildPublicScenario(seed.data),
+      const publicScenarios = selectPublishedScenarios(result.seeds.map((seed) => seed.data)).map((seed) => ({
+        slug: seed.scenario.slug,
+        data: buildPublicScenario(seed),
       }));
       const registry = buildPublicRegistry(
         regions.data.regions,
         publicScenarios.map((scenario) => scenario.data),
-        terrainSummaries.summaries,
+        terrainProfiles.data.summaries,
       );
       const registryValidation = validatePublicRegistry(registry);
       if (!registryValidation.ok) {
@@ -94,6 +52,16 @@ if (!regions.ok) {
         process.exitCode = 1;
       } else {
         mkdirSync(outputDir, { recursive: true });
+        const publicScenarioSlugs = new Set(publicScenarios.map((scenario) => scenario.slug));
+        for (const seed of result.seeds) {
+          const slug = seed.data.scenario.slug;
+          if (publicScenarioSlugs.has(slug)) continue;
+          const staleOutputPath = path.join(outputDir, `${slug}.json`);
+          if (existsSync(staleOutputPath)) {
+            unlinkSync(staleOutputPath);
+            console.log(`removed stale ${path.relative(appRoot, staleOutputPath)}`);
+          }
+        }
         for (const scenario of publicScenarios) {
           const outputPath = path.join(outputDir, `${scenario.slug}.json`);
           writeFileSync(outputPath, `${JSON.stringify(scenario.data, null, 2)}\n`, "utf8");
