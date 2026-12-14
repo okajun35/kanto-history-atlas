@@ -74,5 +74,8 @@ describe("parseAtlasUrlSelection", () => {
     expect(serializeAtlasUrlSelection("tokyo-bay", "s06-black-ships")).toBe(
       "?region=tokyo-bay&scenario=s06-black-ships",
     );
+    expect(serializeAtlasUrlSelection("kamakura", "kamakura-natural-fortress", { draftData: true })).toBe(
+      "?region=kamakura&scenario=kamakura-natural-fortress&drafts=1",
+    );
   });
 });

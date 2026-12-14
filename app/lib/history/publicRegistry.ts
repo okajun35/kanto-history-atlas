@@ -14,6 +14,7 @@ export const publicScenarioSummarySchema = z
     region_slug: slugSchema,
     start_year: z.number().int(),
     end_year: z.number().int(),
+    publish_status: z.enum(["draft", "published"]).optional(),
   })
   .strict();
 
@@ -139,6 +140,7 @@ export function buildPublicRegistry(
       region_slug: seed.scenario.region_slug,
       start_year: seed.scenario.start_year,
       end_year: seed.scenario.end_year,
+      ...(seed.scenario.publish_status === undefined ? {} : { publish_status: seed.scenario.publish_status }),
     })),
   };
 }

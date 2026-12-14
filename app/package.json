@@ -15,7 +15,9 @@
     "build:scenario-data": "tsx scripts/build-scenario-data.ts",
     "build:seed-sql": "tsx scripts/build-seed-sql.ts",
     "data:build": "tsx scripts/build-scenario-data.ts && tsx scripts/build-seed-sql.ts",
-    "data:terrain": "tsx scripts/build-terrain-profiles.ts"
+    "data:terrain": "tsx scripts/build-terrain-profiles.ts",
+    "data:review": "tsx scripts/build-review-data.ts",
+    "data:drafts": "tsx scripts/build-draft-data.ts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

@@ -476,6 +476,30 @@ describe("validateSeedData", () => {
     expect(messages.some((message) => message.startsWith("claims[0].claim_type"))).toBe(true);
   });
 
+  it("scenario.publish_status は省略時 published として扱い、draft では steps が draft の出来事を参照できる", () => {
+    const seed = validSeedData();
+    seed.scenario.publish_status = "draft";
+    seed.events[0].publish_status = "draft";
+    seed.sites[0].publish_status = "draft";
+
+    expect(validateSeedData(seed, testRegionRegistry())).toMatchObject({ ok: true, errors: [] });
+  });
+
+  it("published の scenario では steps が draft の出来事を参照できない", () => {
+    const seed = validSeedData();
+    seed.scenario.publish_status = "published";
+    seed.events[0].publish_status = "draft";
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("steps[0].event_slug") && message.includes("published"))).toBe(true);
+  });
+
+  it("scenario.publish_status の不正な値を拒否する", () => {
+    const seed = validSeedData();
+    (seed.scenario as { publish_status?: string }).publish_status = "private";
+    const messages = validationPaths(seed);
+    expect(messages.some((message) => message.startsWith("scenario.publish_status"))).toBe(true);
+  });
+
   it("実データ data/seed/s06.json を実データの地域レジストリで受理する", async () => {
     const { readFileSync } = await import("node:fs");
     const path = await import("node:path");

@@ -222,6 +222,11 @@ export default function AtlasApp() {
 
   return (
     <main className="atlas-shell">
+      {selection?.draftData === true && (
+        <div className="draft-banner" role="status">
+          下書きを表示しています（公開前）
+        </div>
+      )}
       <div ref={containerRef} className="map-container" aria-label={`${region?.name.ja ?? "地域"}の歴史地図`} />
       <TerrainModeBadge mode={terrainMode} exaggeration={terrainExaggeration} />
       <section className="control-panel" aria-labelledby="atlas-title">

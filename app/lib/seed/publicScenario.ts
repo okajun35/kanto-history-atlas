@@ -1,36 +1,23 @@
 import type { SeedData } from "./schema";
 
-export function buildPublicScenario(seed: SeedData): SeedData {
-  const publishedSiteSlugs = new Set(
-    seed.sites.filter((site) => site.publish_status === "published").map((site) => site.slug),
-  );
-  const publishedEventSlugs = new Set(
-    seed.events.filter((event) => event.publish_status === "published").map((event) => event.slug),
-  );
+function compareText(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
 
-  const compareText = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
+export function scenarioPublishStatus(seed: Pick<SeedData, "scenario">): "draft" | "published" {
+  return seed.scenario.publish_status ?? "published";
+}
 
-  const sites = seed.sites
-    .filter((site) => publishedSiteSlugs.has(site.slug))
-    .map((site) => ({ ...site }))
-    .sort((left, right) => compareText(left.slug, right.slug));
-  const events = seed.events
-    .filter((event) => publishedEventSlugs.has(event.slug))
-    .map((event) => ({ ...event }))
-    .sort((left, right) => compareText(left.start_date, right.start_date) || compareText(left.slug, right.slug));
-  const steps = seed.steps
-    .filter((step) => step.event_slug === null || publishedEventSlugs.has(step.event_slug))
-    .map((step) => ({ ...step, camera: { ...step.camera, center: [...step.camera.center] as [number, number] } }))
-    .sort((a, b) => a.seq - b.seq);
-  const publishedStepSlugs = new Set(steps.flatMap((step) => (step.slug === undefined ? [] : [step.slug])));
-  const claims = seed.claims
-    .filter((claim) =>
-      claim.entity_type === "site"
-        ? publishedSiteSlugs.has(claim.entity_slug)
-        : claim.entity_type === "event"
-          ? publishedEventSlugs.has(claim.entity_slug)
-          : publishedStepSlugs.has(claim.entity_slug),
-    )
+export function isScenarioPublished(seed: Pick<SeedData, "scenario">): boolean {
+  return scenarioPublishStatus(seed) === "published";
+}
+
+function cloneCamera<T extends { center: [number, number] }>(camera: T): T {
+  return { ...camera, center: [...camera.center] as [number, number] };
+}
+
+function sortClaims(claims: SeedData["claims"]): SeedData["claims"] {
+  return claims
     .map((claim) => ({ ...claim, aspect: claim.aspect ?? null }))
     .sort(
       (left, right) =>
@@ -44,6 +31,56 @@ export function buildPublicScenario(seed: SeedData): SeedData {
         compareText(left.claim_type, right.claim_type) ||
         compareText(left.profile_slug ?? "", right.profile_slug ?? ""),
     );
+}
+
+function sortSites(sites: SeedData["sites"]): SeedData["sites"] {
+  return sites.map((site) => ({ ...site })).sort((left, right) => compareText(left.slug, right.slug));
+}
+
+function sortEvents(events: SeedData["events"]): SeedData["events"] {
+  return events
+    .map((event) => ({ ...event }))
+    .sort((left, right) => compareText(left.start_date, right.start_date) || compareText(left.slug, right.slug));
+}
+
+function sortSteps(steps: SeedData["steps"]): SeedData["steps"] {
+  return steps
+    .map((step) => ({ ...step, camera: cloneCamera(step.camera) }))
+    .sort((left, right) => left.seq - right.seq);
+}
+
+function cloneScenario(scenario: SeedData["scenario"]): SeedData["scenario"] {
+  return {
+    ...scenario,
+    default_camera: cloneCamera(scenario.default_camera),
+  };
+}
+
+export function selectPublishedScenarios(seeds: readonly SeedData[]): SeedData[] {
+  return seeds.filter((seed) => isScenarioPublished(seed));
+}
+
+export function buildPublicScenario(seed: SeedData): SeedData {
+  const publishedSiteSlugs = new Set(
+    seed.sites.filter((site) => site.publish_status === "published").map((site) => site.slug),
+  );
+  const publishedEventSlugs = new Set(
+    seed.events.filter((event) => event.publish_status === "published").map((event) => event.slug),
+  );
+
+  const sites = sortSites(seed.sites.filter((site) => publishedSiteSlugs.has(site.slug)));
+  const events = sortEvents(seed.events.filter((event) => publishedEventSlugs.has(event.slug)));
+  const steps = sortSteps(seed.steps.filter((step) => step.event_slug === null || publishedEventSlugs.has(step.event_slug)));
+  const publishedStepSlugs = new Set(steps.flatMap((step) => (step.slug === undefined ? [] : [step.slug])));
+  const claims = sortClaims(
+    seed.claims.filter((claim) =>
+      claim.entity_type === "site"
+        ? publishedSiteSlugs.has(claim.entity_slug)
+        : claim.entity_type === "event"
+          ? publishedEventSlugs.has(claim.entity_slug)
+          : publishedStepSlugs.has(claim.entity_slug),
+    ),
+  );
 
   const usedSourceSlugs = new Set(claims.map((claim) => claim.source_slug));
   const sources = seed.sources
@@ -52,17 +89,22 @@ export function buildPublicScenario(seed: SeedData): SeedData {
     .sort((left, right) => compareText(left.slug, right.slug));
 
   return {
-    scenario: {
-      ...seed.scenario,
-      default_camera: {
-        ...seed.scenario.default_camera,
-        center: [...seed.scenario.default_camera.center] as [number, number],
-      },
-    },
+    scenario: cloneScenario(seed.scenario),
     sources,
     sites,
     events,
     steps,
     claims,
+  };
+}
+
+export function buildDraftScenario(seed: SeedData): SeedData {
+  return {
+    scenario: cloneScenario(seed.scenario),
+    sources: seed.sources.map((source) => ({ ...source })).sort((left, right) => compareText(left.slug, right.slug)),
+    sites: sortSites(seed.sites),
+    events: sortEvents(seed.events),
+    steps: sortSteps(seed.steps),
+    claims: sortClaims(seed.claims),
   };
 }

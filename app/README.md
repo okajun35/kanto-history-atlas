@@ -25,6 +25,7 @@ History in Terrain は、鎌倉・京都・箱根などの歴史を地形から�
 | `data/seed/` | 歴史シナリオのシードデータ（JSON、シナリオデータの正） |
 | `migrations/` | Amplify Gen 3 backend のデータベースへ適用する SQL マイグレーション |
 | `public/data/` | 加工済みの GeoJSON と公開用シナリオ JSON（生成物だがコミット対象） |
+| `public/data-drafts/` | 開発時確認用の draft を含むシナリオ JSON（生成物、gitignore 済み） |
 | `seeds/` | DB 投入用 SQL（生成物だがコミット対象） |
 | `scripts/` | データ準備、MapLibre Worker のコピー、結合テストなどのスクリプト |
 
@@ -42,7 +43,9 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 歴史シナリオのデータの正（source of truth）は `data/seed/<scenario>.json` です。シナリオごとに 1 ファイルを置き、`scenario`、`sources`、`sites`、`events`、`steps`、`claims` を持ちます。`scenario.region_slug` は `data/regions.json` に登録された地域を参照します。史跡・出来事・出典は slug で参照し、claim は出典のどの箇所が位置・日付・内容の何を裏付けるかを記録します。claim の `aspect` は `location`、`date`、`content` のいずれかです。
 
-`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では先頭の断面を自動で開きます。これらの任意項目が無い章では対応する画面状態を変えません。
+シナリオには任意の `publish_status`（`draft` / `published`）を持たせられます。省略時は `published` です。`draft` のシナリオは公開用の `public/data/scenarios/` と `public/data/registry.json` には出力されませんが、DB 投入用 SQL には含まれます。公開画面に出すのは、レビュー資料と開発画面で内容を確認し、利用者の了承を得てから `published` に変えたシナリオだけです。史跡と出来事にも従来どおり個別の `publish_status` があります。
+
+`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では先頭の断面を自動で開き、空配列なら断面を閉じます。これらの任意項目が無い章では対応する画面状態を変えません。
 
 claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step` を指定でき、`entity_slug` に章の `slug` を入れて章そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
 
@@ -53,7 +56,7 @@ claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geo
 - 座標は地域ごとの範囲で検証します。史跡の経度・緯度はその地域の `validation_bounds` 内、シナリオと steps のカメラ中心は `max_bounds` 内です。`region_slug` が地域レジストリにないシナリオはエラーです。
 - 日付は `date_precision` と一致する形式で、存在する日付です。`end_date` は `start_date` 以降です。
 - 出来事と `display_year` はシナリオの `start_year`〜`end_year` の範囲内です。
-- `steps` は 1 からの連番です。`event_slug` が null でない章は published の出来事だけを参照でき、null の章はこの規則の対象外です。null の章でも `display_year` はシナリオの範囲内です。
+- `steps` は 1 からの連番です。`event_slug` が null でない章は published の出来事だけを参照できますが、`publish_status: "draft"` のシナリオでは draft の出来事も参照できます。null の章はこの規則の対象外です。null の章でも `display_year` はシナリオの範囲内です。
 - 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけです。
 - published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"` の claim を少なくとも 1 件持ちます。
 - published の出来事が参照する史跡も published です。出典 URL は https で、`license` は必須です。
@@ -64,7 +67,7 @@ claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geo
 npm run data:build
 ```
 
-生成物は `public/data/scenarios/<scenario-slug>.json`、`public/data/registry.json`、`seeds/<scenario-slug>.sql` です。いずれもレビューできるようコミット対象にします。公開用シナリオ JSON には published の史跡・出来事・steps と、それらの claim、claim が参照する出典だけが入ります。`registry.json` には地域一覧と公開シナリオの一覧（slug、title、summary、region_slug、開始・終了年）が入り、画面の地域切替と URL 解釈に使います。DB 用 SQL には draft も入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON と registry.json を生成します。
+生成物は `public/data/scenarios/<scenario-slug>.json`、`public/data/registry.json`、`seeds/<scenario-slug>.sql` です。公開用シナリオ JSON には published のシナリオだけが入り、その中でも published の史跡・出来事・steps と、それらの claim、claim が参照する出典だけが入ります。`registry.json` には地域一覧と公開シナリオの一覧（slug、title、summary、region_slug、開始・終了年）が入り、画面の地域切替と URL 解釈に使います。DB 用 SQL には draft のシナリオも入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON と registry.json を生成します。
 
 preview 環境への投入は、マイグレーション適用後に担当者が次のコマンドで行います（このリポジトリでの作業時には実行しません）。
 
@@ -80,9 +83,19 @@ AWS_REGION=ap-northeast-1 aws amplifygen3 deploy --env preview
 
 Amplify は適用済みマイグレーションの checksum を記録するため、適用後にファイルを編集せず、必要な修正は別の追加マイグレーションにします。ローカル backend には PostGIS が無いため、この確認は preview で行います。
 
+
+シナリオ単位の公開状態は `migrations/20261215103000_add_scenario_publish_status.sql` で DB に追加します。`scenarios.publish_status` を `draft` / `published` に制約し、`public.get_scenario` が `published` でないシナリオを返さないようにしています。既存のマイグレーションは変更せず、追加マイグレーションとして適用してください。
+
+新しいシナリオを公開するまでの流れは次のとおりです。
+
+1. `data/seed/<scenario>.json` を `publish_status: "draft"` で作ります。
+2. `npm run data:review` で `../tmp/review/<scenario-slug>.html` を生成し、章・claim・出典・史跡座標を確認します。レビュー HTML は単独で開ける生成物で、git には入れません。
+3. `npm run data:drafts` で `public/data-drafts/` を生成し、開発サーバーで画面を確認します。
+4. 利用者の了承後、シナリオの `publish_status` を `published` にし、SQL と公開 JSON を再生成します。
+
 ## 章の表示と自由探索
 
-章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と先頭の断面へ反映します。指定の無い項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
+章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と先頭の断面へ反映し、`profile_slugs` の空配列は断面を閉じる指定です。指定の無い項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
 
 再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
 
@@ -133,6 +146,9 @@ npm run dev
 
 MapLibre GL JS の Worker は `predev` / `prebuild` で `public/maplibre/` にコピーされます。コピー処理は `scripts/copy-maplibre-worker.mjs` です。バンドラーが `maplibre-gl.mjs` を移動するため、Worker は固定の URL `/maplibre/maplibre-gl-worker.mjs` から読み込んでいます。
 
+
+draft のシナリオを画面で確認するときは、先に `npm run data:drafts` を実行してから `npm run dev` を起動し、`?drafts=1` を付けます。例: `http://localhost:3000/?region=kamakura&drafts=1`。この指定は開発サーバー（`process.env.NODE_ENV === "development"`）だけで有効で、本番ビルドでは `?drafts=1` を付けても公開用の `/data/` だけを読みます。draft 表示中は画面上部に「下書きを表示しています（公開前）」と出ます。`public/data-drafts/` は生成物で gitignore 済みです。
+
 ## ローカル backend の制約
 
 Amplify Gen 3 のローカル backend のイメージには PostGIS が入っていません。そのため、PostGIS を使うマイグレーションはローカル環境に適用できません。DB の確認は preview 環境で行ってください。参考: [Amplify documentation「Local database」の Extensions の節](https://docs.aws.amazon.com/amplify/latest/userguide/backend-local-database.html)。
@@ -145,7 +161,7 @@ npm run lint
 npm run build
 ```
 
-- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、再生の中断・再開判定、公開用 JSON・SQL 生成、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジックの中核を確認します。
+- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジックの中核を確認します。
 - `npm run lint`: ESLint による静的検査です。
 - `npm run build`: 本番ビルドの確認です。
 

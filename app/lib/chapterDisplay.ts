@@ -9,6 +9,7 @@ export interface ChapterDisplaySettings {
   layerIds: readonly LayerId[] | undefined;
   terrainMode: TerrainMode | undefined;
   profileSlug: string | undefined;
+  clearProfile: boolean;
 }
 
 export function chapterDisplaySettings(step: StepSeed): ChapterDisplaySettings {
@@ -17,6 +18,7 @@ export function chapterDisplaySettings(step: StepSeed): ChapterDisplaySettings {
     layerIds: step.layer_ids,
     terrainMode: step.terrain_mode,
     profileSlug: step.profile_slugs?.[0],
+    clearProfile: step.profile_slugs !== undefined && step.profile_slugs.length === 0,
   };
 }
 

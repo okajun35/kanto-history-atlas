@@ -1,5 +1,6 @@
 import terrainProfilesJson from "../../data/terrain/profiles.json";
 import { validateSeedData, type SeedTerrainProfileReference } from "../seed/validate";
+import { scenarioDataUrl } from "./draftData";
 import type { SeedData } from "../seed/schema";
 import type { PublicRegistry } from "./publicRegistry";
 
@@ -28,8 +29,9 @@ export async function fetchScenarioData(
   scenarioSlug: string,
   registry: PublicRegistry,
   signal?: AbortSignal,
+  useDraftData = false,
 ): Promise<SeedData> {
-  const response = await fetch(`/data/scenarios/${scenarioSlug}.json`, { signal });
+  const response = await fetch(scenarioDataUrl(scenarioSlug, useDraftData), { signal });
   if (!response.ok) throw new Error(`scenario HTTP ${response.status}`);
   const json: unknown = await response.json();
   const validation = validateSeedData(

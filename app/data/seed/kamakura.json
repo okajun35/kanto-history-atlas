@@ -1,0 +1,1911 @@
+{
+  "scenario": {
+    "slug": "kamakura-natural-fortress",
+    "region_slug": "kamakura",
+    "title": "鎌倉 ― 天然の要害の興亡",
+    "summary": "なぜ頼朝は鎌倉を政治拠点に選び、なぜその政権は滅亡したのか。源氏ゆかりの地、三方の山と南の海、切通と港、1333年の鎌倉攻めを、地形と史料の根拠を分けてたどる。",
+    "start_year": 1063,
+    "end_year": 1333,
+    "default_camera": {
+      "center": [
+        139.553,
+        35.318
+      ],
+      "zoom": 13.5
+    },
+    "publish_status": "draft"
+  },
+  "sources": [
+    {
+      "slug": "azuma-kokushitaikei-4",
+      "title": "国史大系 第4巻 吾妻鏡",
+      "publisher": "経済雑誌社 編・刊",
+      "url": "https://dl.ndl.go.jp/pid/991111",
+      "published": "1903（明治36）。NDLのタイトル表示は「明治35」を含む",
+      "accessed_at": "2026-12-15",
+      "license": "NDL のアクセス制限表示「PDM」（IIIF マニフェスト、2026-12-15）。保護期間満了のインターネット公開資料は申請不要で自由利用（https://www.ndl.go.jp/use/reproduction 、前回 2026-12-14）",
+      "kind": "primary",
+      "citation": "『吾妻鏡』（経済雑誌社編『国史大系』第4巻、1903年）〇年〇月〇日条、〇頁（国立国会図書館デジタルコレクション、doi:10.11501/991111）"
+    },
+    {
+      "slug": "azuma-kokushitaikei-5",
+      "title": "国史大系 第5巻 吾妻鏡",
+      "publisher": "経済雑誌社 編・刊",
+      "url": "https://dl.ndl.go.jp/pid/991112",
+      "published": "NDL表示「明治36」",
+      "accessed_at": "2026-12-15",
+      "license": "NDL のアクセス制限表示「PDM」（IIIF マニフェスト、2026-12-15）。保護期間満了のインターネット公開資料は申請不要で自由利用（https://www.ndl.go.jp/use/reproduction 、前回 2026-12-14）",
+      "kind": "primary",
+      "citation": "『吾妻鏡』（『国史大系』第5巻）〇年〇月〇日条（doi:10.11501/991112）"
+    },
+    {
+      "slug": "gyokuyo-kokusho-2",
+      "title": "玉葉 第二",
+      "publisher": "藤原兼実 著、国書刊行会",
+      "url": "https://dl.ndl.go.jp/pid/1920201",
+      "published": "1906（明治39）",
+      "accessed_at": "2026-12-15",
+      "license": "PDM（IIIF マニフェスト、2026-12-15）",
+      "kind": "primary",
+      "citation": "九条兼実『玉葉』（国書刊行会、1906年）第二、治承4年9月3日条、432頁（doi:10.11501/1920201）"
+    },
+    {
+      "slug": "taiheiki-10-wikisource",
+      "title": "太平記 巻第十",
+      "publisher": "Wikisource（国民文庫本、日本文学電子図書館からのインポート）",
+      "url": "https://ja.wikisource.org/wiki/%E5%A4%AA%E5%B9%B3%E8%A8%98/%E5%B7%BB%E7%AC%AC%E5%8D%81",
+      "published": "14世紀後半成立と推定される軍記物語（国立公文書館の解説）",
+      "accessed_at": "2026-12-15",
+      "license": "親ページ「太平記」に PD-old（前回 2026-12-14）。巻第十のページの header に底本の注記は無い（2026-12-15）",
+      "kind": "primary",
+      "citation": "『太平記』巻第十「稲村崎成干潟事」（国民文庫本、Wikisource）"
+    },
+    {
+      "slug": "baishoron-gunsho-13",
+      "title": "群書類従 第拾參輯（巻第三百七十一 合戦部三『梅松論』）",
+      "publisher": "塙保己一 編、経済雑誌社",
+      "url": "https://dl.ndl.go.jp/pid/1879780",
+      "published": "1894（明治27）刊",
+      "accessed_at": "2026-12-15",
+      "license": "PDM（IIIF マニフェスト、2026-12-15）",
+      "kind": "primary",
+      "citation": "『梅松論』（塙保己一編『群書類従』第13輯、経済雑誌社、1894年）152頁（doi:10.11501/1879780）"
+    },
+    {
+      "slug": "kamakura-city-before-yoritomo",
+      "title": "企画展「頼朝以前―源頼朝はなぜ鎌倉を選んだか―」開催のご案内",
+      "publisher": "鎌倉市（鎌倉歴史文化交流館）",
+      "url": "https://www.city.kamakura.kanagawa.jp/rekibun/before_yoritomo.html",
+      "published": "2021年会期、ページ更新 2025-03-27（ページ番号 31417）",
+      "accessed_at": "2026-12-15",
+      "license": "鎌倉市「著作権・免責事項」（https://www.city.kamakura.kanagawa.jp/kouhou/copyright.html ）: 私的使用・引用など著作権法で認められる行為を除き無断転載不可、引用時は出所を明示、無断改変不可（2026-12-15）→ リンクと要約",
+      "kind": "secondary",
+      "citation": "鎌倉市「企画展『頼朝以前―源頼朝はなぜ鎌倉を選んだか―』開催のご案内」（ページ番号31417）"
+    },
+    {
+      "slug": "kamakura-city-metsubou-2024",
+      "title": "鎌倉歴史文化交流館 企画展「北条氏150年 栄華の果てー鎌倉幕府滅亡ー」開催のご案内",
+      "publisher": "鎌倉市",
+      "url": "https://www.city.kamakura.kanagawa.jp/rekibun/2024_9_metubou.html",
+      "published": "2024年会期、更新 2025-03-27（ページ番号 37659）",
+      "accessed_at": "2026-12-15",
+      "license": "鎌倉市「著作権・免責事項」（https://www.city.kamakura.kanagawa.jp/kouhou/copyright.html ）: 私的使用・引用など著作権法で認められる行為を除き無断転載不可、引用時は出所を明示、無断改変不可（2026-12-15）→ リンクと要約",
+      "kind": "secondary",
+      "citation": "鎌倉市「企画展『北条氏150年 栄華の果て―鎌倉幕府滅亡―』開催のご案内」（ページ番号37659）"
+    },
+    {
+      "slug": "kamakura-city-toshojiato",
+      "title": "史跡東勝寺跡",
+      "publisher": "鎌倉市（教育文化財部文化財課）",
+      "url": "https://www.city.kamakura.kanagawa.jp/treasury/toshojiato.html",
+      "published": "更新 2025-09-25（ページ番号 33311）",
+      "accessed_at": "2026-12-15",
+      "license": "鎌倉市「著作権・免責事項」（https://www.city.kamakura.kanagawa.jp/kouhou/copyright.html ）: 私的使用・引用など著作権法で認められる行為を除き無断転載不可、引用時は出所を明示、無断改変不可（2026-12-15）→ リンクと要約",
+      "kind": "secondary",
+      "citation": "鎌倉市「史跡東勝寺跡」"
+    },
+    {
+      "slug": "kamakura-city-asaina",
+      "title": "史跡朝夷奈切通",
+      "publisher": "鎌倉市",
+      "url": "https://www.city.kamakura.kanagawa.jp/treasury/asainakiritooshi.html",
+      "published": "更新 2025-03-25（ページ番号 33349）",
+      "accessed_at": "2026-12-15",
+      "license": "鎌倉市「著作権・免責事項」（https://www.city.kamakura.kanagawa.jp/kouhou/copyright.html ）: 私的使用・引用など著作権法で認められる行為を除き無断転載不可、引用時は出所を明示、無断改変不可（2026-12-15）→ リンクと要約",
+      "kind": "secondary",
+      "citation": "鎌倉市「史跡朝夷奈切通」"
+    },
+    {
+      "slug": "kamakura-city-shiseki-list",
+      "title": "鎌倉市内の国・県・市指定史跡一覧（PDF）",
+      "publisher": "鎌倉市",
+      "url": "https://www.city.kamakura.kanagawa.jp/treasury/documents/shiseki20240215.pdf",
+      "published": "PDF作成 2024-02-15",
+      "accessed_at": "2026-12-15",
+      "license": "鎌倉市「著作権・免責事項」（https://www.city.kamakura.kanagawa.jp/kouhou/copyright.html ）: 私的使用・引用など著作権法で認められる行為を除き無断転載不可、引用時は出所を明示、無断改変不可（2026-12-15）→ リンクと要約",
+      "kind": "secondary",
+      "citation": "鎌倉市「史跡」一覧（shiseki20240215.pdf）43〜45頁"
+    },
+    {
+      "slug": "kanagawa-buke-no-koto",
+      "title": "「武家の古都・鎌倉」を構成した文化財",
+      "publisher": "神奈川県",
+      "url": "https://www.pref.kanagawa.jp/docs/ar3/cnt/f417245/p442593.html",
+      "published": "更新 2026-06-15",
+      "accessed_at": "2026-12-15",
+      "license": "神奈川県サイトポリシー（https://www.pref.kanagawa.jp/master/sitepolicy.html ）: 引用など著作権法で認められる範囲で自由に利用可、出典を記載、書籍への転載等の二次的利用は所管に事前問い合わせ（2026-12-15）",
+      "kind": "secondary",
+      "citation": "神奈川県「『武家の古都・鎌倉』を構成した文化財」"
+    },
+    {
+      "slug": "bunka-rekishinomichi-29",
+      "title": "歴史の道百選 29. 鎌倉街道―七口切通",
+      "publisher": "文化庁",
+      "url": "https://www.bunka.go.jp/seisaku/bunkazai/shokai/kinenbutsu/rekishinomichi/pdf/92088301_g029.pdf",
+      "published": "PDF更新 2020-03-12",
+      "accessed_at": "2026-12-15",
+      "license": "文化庁ホームページについて（https://www.bunka.go.jp/bunkacho_homepage/ ）: コンテンツ利用は「文部科学省ウェブサイト利用規約」に従う（2026-12-15）。規約本文は未確認（www.mext.go.jp が名前解決できなかった）",
+      "kind": "secondary",
+      "citation": "文化庁「歴史の道百選 29. 鎌倉街道―七口切通」"
+    },
+    {
+      "slug": "bunka-online-inamuragasaki",
+      "title": "稲村ヶ崎（新田義貞徒渉伝説地）",
+      "publisher": "文化庁 文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/162461",
+      "published": "指定 1934-03-13",
+      "accessed_at": "2026-12-14",
+      "license": "無断の転用・引用・改変を禁止、リンクは自由（https://online.bunka.go.jp/about 、前回 2026-12-14）→ リンクのみ",
+      "kind": "secondary",
+      "citation": "文化遺産オンライン「稲村ヶ崎（新田義貞徒渉伝説地）」"
+    },
+    {
+      "slug": "bunka-online-wakamiyaoji",
+      "title": "若宮大路",
+      "publisher": "文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/138074",
+      "published": "指定 1935-06-07",
+      "accessed_at": "2026-12-14",
+      "license": "無断の転用・引用・改変を禁止、リンクは自由（https://online.bunka.go.jp/about 、前回 2026-12-14）→ リンクのみ",
+      "kind": "secondary",
+      "citation": "文化遺産オンライン「若宮大路」"
+    },
+    {
+      "slug": "bunka-online-toshojiato",
+      "title": "東勝寺跡",
+      "publisher": "文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/207063",
+      "published": "指定 1998-07-31",
+      "accessed_at": "2026-12-14",
+      "license": "無断の転用・引用・改変を禁止、リンクは自由（https://online.bunka.go.jp/about 、前回 2026-12-14）→ リンクのみ",
+      "kind": "secondary",
+      "citation": "文化遺産オンライン「東勝寺跡」"
+    },
+    {
+      "slug": "naa-azuma-kaisetsu",
+      "title": "8. 吾妻鏡（デジタル展示「歴史と物語」）",
+      "publisher": "国立公文書館",
+      "url": "https://www.archives.go.jp/exhibition/digital/rekishitomonogatari/contents/08.html",
+      "published": "不明",
+      "accessed_at": "2026-12-15",
+      "license": "展示ページ本文の利用条件は未確認 → リンクと要約",
+      "kind": "secondary",
+      "citation": "国立公文書館デジタル展示「歴史と物語」8. 吾妻鏡"
+    },
+    {
+      "slug": "naa-taiheiki-kaisetsu",
+      "title": "22. 太平記（同）",
+      "publisher": "国立公文書館",
+      "url": "https://www.archives.go.jp/exhibition/digital/rekishitomonogatari/contents/22.html",
+      "published": "不明",
+      "accessed_at": "2026-12-15",
+      "license": "展示ページ本文の利用条件は未確認 → リンクと要約",
+      "kind": "secondary",
+      "citation": "国立公文書館デジタル展示「歴史と物語」22. 太平記"
+    },
+    {
+      "slug": "teikokushoin-faq-941",
+      "title": "鎌倉幕府の成立は1192年ではないという説が有力になっていますが…（よくある質問）",
+      "publisher": "株式会社帝国書院",
+      "url": "https://www.teikokushoin.co.jp/junior/faq/detail/941/",
+      "published": "不明（参考文献に『国史大辞典3』1983）",
+      "accessed_at": "2026-12-15",
+      "license": "利用条件未確認 → リンクと要約",
+      "kind": "secondary",
+      "citation": "帝国書院「よくある質問 941」"
+    },
+    {
+      "slug": "tondabayashi-shishi-2-ht000052",
+      "title": "富田林市史 第二巻（梅松論の性格に触れる節）",
+      "publisher": "富田林市",
+      "url": "https://adeac.jp/tondabayashi-city/texthtml/d000020/cp000002/ht000052",
+      "published": "1998",
+      "accessed_at": "2026-12-14",
+      "license": "権利は富田林市、印刷・ダウンロード制限（前回 2026-12-14）→ リンクのみ",
+      "kind": "secondary",
+      "citation": "『富田林市史』第二巻（1998年）"
+    },
+    {
+      "slug": "kcn-sisekihi",
+      "title": "鎌倉史跡碑事典（大蔵幕府旧蹟・若宮大路幕府旧蹟・段葛・稲村崎・東勝寺旧蹟・元八幡）",
+      "publisher": "片岡・服部／鎌倉シチズンネット",
+      "url": "https://www.kcn-net.org/sisekihi/",
+      "published": "2001",
+      "accessed_at": "2026-12-15",
+      "license": "各ページ「All rights reserved」（2026-12-15） → リンクのみ。碑の建立年と「位置」欄の事実だけを自分の言葉で使う",
+      "kind": "secondary",
+      "citation": "鎌倉史跡碑事典「大蔵幕府旧蹟」ほか"
+    },
+    {
+      "slug": "gsi-dem10b",
+      "title": "地理院タイル 標高タイル（基盤地図情報数値標高モデル）DEM10B",
+      "publisher": "国土地理院",
+      "url": "https://maps.gsi.go.jp/development/ichiran.html",
+      "published": "提供開始 平成25年10月30日（タイル一覧）",
+      "accessed_at": "2026-12-15",
+      "license": "国土地理院コンテンツ利用規約（令和7年11月20日改正、https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html 、2026-12-15）: 公共データ利用規約第1.0版（PDL1.0）を適用。出典を記載し、加工した場合はその旨を記載（記載例に「地理院タイル（標高タイル（基盤地図情報数値標高モデル））を加工して作成」）。タイル一覧では標高タイルは「基本測量成果以外で出典の記載のみで利用可能なもの」に分類（前回保存の一覧 HTML で確認）",
+      "kind": "dataset",
+      "citation": "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成（https://maps.gsi.go.jp/development/ichiran.html ）"
+    },
+    {
+      "slug": "gsi-dem10b-spec",
+      "title": "experimental_dem README（数値標高モデルの仕様の説明）",
+      "publisher": "国土地理院（gsi-cyberjapan）",
+      "url": "https://github.com/gsi-cyberjapan/experimental_dem/blob/gh-pages/README.md",
+      "published": "提供実験 2014-08-01〜",
+      "accessed_at": "2026-12-15",
+      "license": "国土地理院コンテンツ利用規約に従う、と README に記載",
+      "kind": "dataset",
+      "citation": "国土地理院 experimental_dem README（DEM10B の作成元と高さ精度の記載）"
+    },
+    {
+      "slug": "naoj-koyomi-caldb",
+      "title": "日本の暦日データベース",
+      "publisher": "国立天文台 暦計算室",
+      "url": "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/caldb.cgi",
+      "published": "ver.1.0a。参考文献に内田正男『日本暦日原典』（1975）ほか",
+      "accessed_at": "2026-12-15",
+      "license": "サイト利用規定（https://eco.mtk.nao.ac.jp/koyomi/site/ 、最終更新 2026-12-09）: 各ページの内容は自由に利用可、届出不要。「(C) 国立天文台」等の表記やリンクを推奨（2026-12-15）",
+      "kind": "dataset",
+      "citation": "国立天文台暦計算室「日本の暦日データベース」（和暦から西暦へ変換、西暦はユリウス暦）"
+    },
+    {
+      "slug": "kamakura-navimap-shrine",
+      "title": "鎌倉なびマップ「神社」（GeoJSON）",
+      "publisher": "NPO法人鎌倉シチズンネット（鎌倉市等のオープンデータに独自調査を加味）",
+      "url": "https://navimap.kcn-net.org/data/GeoJSON/_93_Shrine.geojson",
+      "published": "公開日不明。2026-12-15 再取得、2026-12-14 取得分とバイト一致",
+      "accessed_at": "2026-12-15",
+      "license": "「鎌倉市オープンデータ利用規約」に準じ CC BY 4.0（データ一覧・データ利用ページ、2026-12-15）。改変時の表示書式は規約PDFに例あり（前回確認）。正確性は保証しない旨の免責あり",
+      "kind": "dataset",
+      "citation": "「この〔アプリ〕は以下の著作物を改変して利用しています。鎌倉なびマップ『神社』、NPO法人鎌倉シチズンネット・鎌倉市、クリエイティブ・コモンズ・ライセンス 表示 4.0 国際（https://creativecommons.org/licenses/by/4.0/deed.ja ）」"
+    },
+    {
+      "slug": "kamakura-navimap-monument",
+      "title": "鎌倉なびマップ「史跡碑」（GeoJSON）",
+      "publisher": "NPO法人鎌倉シチズンネット（鎌倉市等のオープンデータに独自調査を加味）",
+      "url": "https://navimap.kcn-net.org/data/GeoJSON/_95_monument.geojson",
+      "published": "公開日不明。2026-12-15 再取得、2026-12-14 取得分とバイト一致",
+      "accessed_at": "2026-12-15",
+      "license": "「鎌倉市オープンデータ利用規約」に準じ CC BY 4.0（データ一覧・データ利用ページ、2026-12-15）。改変時の表示書式は規約PDFに例あり（前回確認）。正確性は保証しない旨の免責あり",
+      "kind": "dataset",
+      "citation": "「この〔アプリ〕は以下の著作物を改変して利用しています。鎌倉なびマップ『史跡碑』、NPO法人鎌倉シチズンネット・鎌倉市、クリエイティブ・コモンズ・ライセンス 表示 4.0 国際（https://creativecommons.org/licenses/by/4.0/deed.ja ）」"
+    },
+    {
+      "slug": "kamakura-navimap-nameplace",
+      "title": "鎌倉なびマップ「名数（名所旧跡）」（GeoJSON）",
+      "publisher": "NPO法人鎌倉シチズンネット（鎌倉市等のオープンデータに独自調査を加味）",
+      "url": "https://navimap.kcn-net.org/data/GeoJSON/_91_NamePlace.geojson",
+      "published": "公開日不明。2026-12-15 再取得、2026-12-14 取得分とバイト一致",
+      "accessed_at": "2026-12-15",
+      "license": "「鎌倉市オープンデータ利用規約」に準じ CC BY 4.0（データ一覧・データ利用ページ、2026-12-15）。改変時の表示書式は規約PDFに例あり（前回確認）。正確性は保証しない旨の免責あり",
+      "kind": "dataset",
+      "citation": "「この〔アプリ〕は以下の著作物を改変して利用しています。鎌倉なびマップ『名数（名所旧跡）』、NPO法人鎌倉シチズンネット・鎌倉市、クリエイティブ・コモンズ・ライセンス 表示 4.0 国際（https://creativecommons.org/licenses/by/4.0/deed.ja ）」"
+    },
+    {
+      "slug": "kamakura-navimap-landscape",
+      "title": "鎌倉なびマップ「かまくら景観百選」（GeoJSON）",
+      "publisher": "NPO法人鎌倉シチズンネット（鎌倉市等のオープンデータに独自調査を加味）",
+      "url": "https://navimap.kcn-net.org/data/GeoJSON/_100_Landscape.geojson",
+      "published": "公開日不明。2026-12-15 再取得、2026-12-14 取得分とバイト一致",
+      "accessed_at": "2026-12-15",
+      "license": "「鎌倉市オープンデータ利用規約」に準じ CC BY 4.0（データ一覧・データ利用ページ、2026-12-15）。改変時の表示書式は規約PDFに例あり（前回確認）。正確性は保証しない旨の免責あり",
+      "kind": "dataset",
+      "citation": "「この〔アプリ〕は以下の著作物を改変して利用しています。鎌倉なびマップ『かまくら景観百選』、NPO法人鎌倉シチズンネット・鎌倉市、クリエイティブ・コモンズ・ライセンス 表示 4.0 国際（https://creativecommons.org/licenses/by/4.0/deed.ja ）」"
+    },
+    {
+      "slug": "kamakura-navimap-remains",
+      "title": "鎌倉なびマップ「遺跡」（GeoJSON）",
+      "publisher": "NPO法人鎌倉シチズンネット（鎌倉市等のオープンデータに独自調査を加味）",
+      "url": "https://navimap.kcn-net.org/data/GeoJSON/_94_Remains.geojson",
+      "published": "公開日不明。2026-12-15 再取得、2026-12-14 取得分とバイト一致",
+      "accessed_at": "2026-12-15",
+      "license": "「鎌倉市オープンデータ利用規約」に準じ CC BY 4.0（データ一覧・データ利用ページ、2026-12-15）。改変時の表示書式は規約PDFに例あり（前回確認）。正確性は保証しない旨の免責あり",
+      "kind": "dataset",
+      "citation": "「この〔アプリ〕は以下の著作物を改変して利用しています。鎌倉なびマップ『遺跡』、NPO法人鎌倉シチズンネット・鎌倉市、クリエイティブ・コモンズ・ライセンス 表示 4.0 国際（https://creativecommons.org/licenses/by/4.0/deed.ja ）」"
+    }
+  ],
+  "sites": [
+    {
+      "slug": "tsurugaoka-hachimangu",
+      "name": "鶴岡八幡宮",
+      "site_type": "shrine",
+      "lon": 139.555045,
+      "lat": 35.323846,
+      "location_basis": "original_site",
+      "description": "治承4年（1180）、頼朝が由比郷にあった八幡宮を小林郷の北山に移したと『吾妻鏡』が記す社。県の解説は、1180年に現在地に造営され、参道の若宮大路とともに鎌倉の中心軸になったとする。点は現在の境内の代表点。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "okura-bakufu-monument",
+      "name": "大倉幕府跡（大蔵幕府旧蹟碑）",
+      "site_type": "monument",
+      "lon": 139.5611807,
+      "lat": 35.32447924,
+      "location_basis": "monument",
+      "description": "頼朝が治承4年12月に移り住んだ大倉郷の御所（大倉御所）を記念する碑。碑は大正期に建てられたもので、御所の範囲や建物の位置を示すものではない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "wakamiya-oji-dankazura-monument",
+      "name": "若宮大路（段葛碑）",
+      "site_type": "monument",
+      "lon": 139.5525142,
+      "lat": 35.31975441,
+      "location_basis": "monument",
+      "description": "鶴岡八幡宮から由比ヶ浜へ向かう若宮大路の段葛に建つ碑。若宮大路は国史跡、段葛は県指定史跡。道は線だが、このデータには線が無いため碑の点で示す。点は碑の位置で、道の遺構や範囲ではない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yuigahama",
+      "name": "由比ヶ浜",
+      "site_type": "coast",
+      "lon": 139.5389166,
+      "lat": 35.31002589,
+      "location_basis": "estimated",
+      "description": "鎌倉の南に開く現在の海岸。『吾妻鏡』には「由比浦」として出る。点は景観百選の代表点で、中世の海岸線の位置は確かめていない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "inamuragasaki-monument",
+      "name": "稲村ヶ崎（稲村崎碑）",
+      "site_type": "monument",
+      "lon": 139.5250559,
+      "lat": 35.30271866,
+      "location_basis": "monument",
+      "description": "鎌倉の西の海に突き出た岬。1934年に「稲村ヶ崎（新田義貞徒渉伝説地）」として国史跡に指定。新田義貞が干潟を渡った話は伝承として扱う。点は大正期に建てられた碑の位置で、遺構や範囲ではない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-kobukurozaka",
+      "name": "巨福呂坂",
+      "site_type": "kiridoshi",
+      "lon": 139.5545528,
+      "lat": 35.32752241,
+      "location_basis": "estimated",
+      "description": "鶴岡八幡宮の北から山内方面へ抜ける坂。『梅松論』の「袋坂」、『太平記』の「巨福呂坂」は1333年の攻め口として出る。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-asaina",
+      "name": "朝夷奈切通",
+      "site_type": "kiridoshi",
+      "lon": 139.5888138,
+      "lat": 35.32664139,
+      "location_basis": "estimated",
+      "description": "鎌倉と六浦を結ぶ切通。市の解説は『吾妻鏡』の六浦路にあたる道筋と考え、仁治2年（1241）から北条泰時の監督で工事が行われたとする。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-nagoe",
+      "name": "名越切通",
+      "site_type": "kiridoshi",
+      "lon": 139.5639525,
+      "lat": 35.3083677,
+      "location_basis": "estimated",
+      "description": "鎌倉の南東、三浦半島方面へ抜ける切通。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-kamegayatsu",
+      "name": "亀ヶ谷坂",
+      "site_type": "kiridoshi",
+      "lon": 139.5500062,
+      "lat": 35.33009674,
+      "location_basis": "estimated",
+      "description": "扇ガ谷から山ノ内へ抜ける坂。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-kewaizaka",
+      "name": "仮粧坂",
+      "site_type": "kiridoshi",
+      "lon": 139.5450347,
+      "lat": 35.32607895,
+      "location_basis": "estimated",
+      "description": "鎌倉の北西の出入口。『太平記』は新田義貞の本隊がここから攻めたと記す（軍記）。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-daibutsu",
+      "name": "大仏切通",
+      "site_type": "kiridoshi",
+      "lon": 139.531601,
+      "lat": 35.31859818,
+      "location_basis": "estimated",
+      "description": "長谷・常盤から西へ抜ける切通。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kiridoshi-gokurakuji",
+      "name": "極楽寺切通",
+      "site_type": "kiridoshi",
+      "lon": 139.532282,
+      "lat": 35.3092422,
+      "location_basis": "estimated",
+      "description": "鎌倉の西の出入口。1333年の攻防で『太平記』『梅松論』の両方に出る。国史跡ではなく、歴史の道百選の選定箇所にも含まれない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yui-wakamiya",
+      "name": "由比若宮（元八幡）",
+      "site_type": "shrine",
+      "lon": 139.552411,
+      "lat": 35.312576,
+      "location_basis": "estimated",
+      "description": "『吾妻鏡』は、鶴岡の社がもと康平6年（1063）に源頼義によって由比郷に勧請されたと伝える。この地をその場所とするのは昭和2年の碑の比定で、確かめた発掘資料は無い。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "jufukuji",
+      "name": "寿福寺（源義朝の館跡とされる地）",
+      "site_type": "temple",
+      "lon": 139.549941,
+      "lat": 35.324337,
+      "location_basis": "estimated",
+      "description": "県の解説は、頼朝の父義朝の館跡とされる地に1200年に建てられた寺とする。『吾妻鏡』治承4年10月7日条の「亀谷御旧跡」と同じ場所かは、確かめた資料に明記が無い。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "wakaejima-monument",
+      "name": "和賀江嶋（碑）",
+      "site_type": "monument",
+      "lon": 139.5525624,
+      "lat": 35.30080954,
+      "location_basis": "monument",
+      "description": "貞永元年（1232）に船の着岸の便のため築かれた港の跡。国史跡。点は碑の位置で、築港遺構の範囲ではない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "toshoji-ato",
+      "name": "東勝寺跡",
+      "site_type": "ruins",
+      "lon": 139.559152,
+      "lat": 35.320463,
+      "location_basis": "ruins",
+      "description": "北条得宗家の氏寺の跡。1333年5月22日に北条高時らが自害した場所とされ、国史跡。発掘で元弘3年に存在したと推定される遺構が確認されている。",
+      "publish_status": "draft"
+    }
+  ],
+  "events": [
+    {
+      "slug": "yoriyoshi-yui-gou-1063",
+      "title": "源頼義が由比郷に八幡宮を勧請したと伝わる",
+      "start_date": "1063",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "康平6年8月",
+      "site_slug": "yui-wakamiya",
+      "summary": "『吾妻鏡』は、前九年合戦の際に源頼義が石清水八幡を由比郷に勧請し、永保元年（1081）に義家が修復したと、1180年の記事の中で伝える。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yoritomo-enters-kamakura-1180",
+      "title": "源頼朝が鎌倉に入る",
+      "start_date": "1180",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "治承4年10月6日",
+      "site_slug": null,
+      "summary": "『吾妻鏡』は10月6日に頼朝が相模国に着き民家を宿所としたと記し、翌7日には鶴岡を遥拝し、父義朝の亀谷の旧跡を訪れたと記す。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "tsurugaoka-relocated-1180",
+      "title": "鶴岡八幡宮を小林郷の北山に移す",
+      "start_date": "1180",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "治承4年10月12日",
+      "site_slug": "tsurugaoka-hachimangu",
+      "summary": "頼朝は祖先をまつるため、由比郷の八幡宮を小林郷の北山に移した。まず茅葺きの仮の社殿とした。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "okura-gosho-1180",
+      "title": "大倉郷の新しい御所に移る",
+      "start_date": "1180",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "治承4年12月12日",
+      "site_slug": "okura-bakufu-monument",
+      "summary": "10月に工事を始めた大倉郷の新しい御所に頼朝が移り、311人が出仕した。御家人も宿所を構え、東国の人々が頼朝を「鎌倉主」として推したと『吾妻鏡』は記す。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "wakamiya-oji-road-1182",
+      "title": "鶴岡から由比浦への道をつくる（若宮大路・段葛）",
+      "start_date": "1182",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "養和2年（寿永元年）3月15日",
+      "site_slug": "wakamiya-oji-dankazura-monument",
+      "summary": "政子の懐妊の祈りとして、鶴岡の社頭から由比浦まで道をつくった。頼朝が自ら指図し、北条時政らが土石を運んだと『吾妻鏡』は記す。この道を若宮大路・段葛とするのは後の解説・碑による。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "wakaejima-1232",
+      "title": "和賀江嶋を築く",
+      "start_date": "1232",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "貞永元年7月12日〜8月9日",
+      "site_slug": "wakaejima-monument",
+      "summary": "勧進聖の往阿弥陀仏の申請で、船の着岸の不便をなくすため和賀江島を築くことになり、北条泰時が協力した。7月15日に着工し、8月9日に完成したと『吾妻鏡』は記す。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "rokuura-road-1241",
+      "title": "鎌倉と六浦津を結ぶ道（六浦道）の工事",
+      "start_date": "1241",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "仁治元年11月30日（議定）、仁治2年4月5日（着工）",
+      "site_slug": "kiridoshi-asaina",
+      "summary": "鎌倉と六浦津の間に道を通すことを決め、御家人に工区を割り当てた。翌年4月に着工し、北条泰時が現場に臨んだ。工事が遅れたとき泰時は自分の馬で土石を運ばせたと『吾妻鏡』は記す。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "nitta-attack-1333",
+      "title": "新田義貞らの軍勢が鎌倉を攻める",
+      "start_date": "1333",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "元弘3年5月18日",
+      "site_slug": null,
+      "summary": "『太平記』『梅松論』とも、5月18日に新田義貞らの軍勢が鎌倉へ攻め寄せ、22日まで切通などの出入口で戦いが続いたと記す（どちらも軍記・史論）。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "inamuragasaki-tide-1333",
+      "title": "稲村ヶ崎の干潟（伝承）",
+      "start_date": "1333",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "『太平記』元弘3年5月21日夜／『梅松論』5月18日",
+      "site_slug": "inamuragasaki-monument",
+      "summary": "稲村崎の海岸が急に干潟になり、新田勢が渡って鎌倉に入ったという話。『太平記』は義貞が太刀を海に投じて祈ったと書き、『梅松論』は太刀の話を書かず「仏神の加護」と人が言ったとする。伝承として扱う。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kamakura-bakufu-falls-1333",
+      "title": "北条高時らが自害し、鎌倉幕府が滅亡する",
+      "start_date": "1333",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "元弘3年5月22日",
+      "site_slug": "toshoji-ato",
+      "summary": "北条高時と一門は東勝寺（葛西ヶ谷）で自害し、幕府は滅亡した。鎌倉市の解説は、後醍醐天皇の挙兵、楠木正成らの挙兵、足利尊氏の離反、関東での新田義貞らの挙兵を経て滅亡に至ったとする。",
+      "publish_status": "draft"
+    }
+  ],
+  "steps": [
+    {
+      "seq": 1,
+      "slug": "kamakura-before-yoritomo",
+      "event_slug": "yoriyoshi-yui-gou-1063",
+      "display_year": 1063,
+      "title": "頼朝以前の鎌倉",
+      "question": "頼朝が来る前、鎌倉はどんな場所だったのか。",
+      "narrative": {
+        "terrain": "南北断面で見ると、海側の起点から内陸へ約2.3 kmのあいだは標高15 m以下の低地が続き、その北で丘陵が約130 mまで上がる（起点から最初の120 mは海上で標高データが無い）。国土地理院の現代の標高データ（DEM10B、高さ精度5 m）による計測で、中世の地形や海岸線ではない。",
+        "evidence": "『吾妻鏡』治承4年12月12日条は、頼朝が来る前の鎌倉を、辺鄙で漁民や農民のほかに住む者が少ない土地だったと書く。同じ書の10月12日条は、鶴岡の社がもと康平6年（1063）に源頼義によって由比郷に勧請され、義家が修復したと伝え、10月7日条は頼朝が父義朝の亀谷の旧跡を訪れたと記す。鎌倉市の解説によれば、伊勢神宮の文書を集めた『天養記』にも義朝が館を構えたことが記されている。",
+        "interpretation": "鎌倉市は、市内の発掘で奈良時代の郡衙（郡の役所）の遺構や「天平五年」銘の木簡が見つかったことから、鎌倉には『吾妻鏡』の描写とは違う、地域の要衝としての一面があったと解説する。『吾妻鏡』は約120年後に幕府側で編まれた書で、頼朝以前を「辺鄙」とする記述は、そのまま当時の姿とは受け取れない。源氏とのつながり（頼義の勧請、義朝の館）が、次の章で頼朝の選択を考える手がかりになる。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "2d",
+      "profile_slugs": [
+        "kamakura-ns"
+      ],
+      "camera": {
+        "center": [
+          139.552,
+          35.318
+        ],
+        "zoom": 14.0,
+        "pitch": 0.0,
+        "bearing": 0.0
+      }
+    },
+    {
+      "seq": 2,
+      "slug": "kamakura-1180",
+      "event_slug": "okura-gosho-1180",
+      "display_year": 1180,
+      "title": "1180年 頼朝、鎌倉に入る",
+      "question": "なぜ頼朝は鎌倉を政治拠点に選んだのか。",
+      "narrative": {
+        "terrain": "東西断面は、鶴岡八幡宮の南約200 mを東西に横切る。標高15 m以下の低地は幅約0.8 kmで、西は約20〜64 m、東は約50 mの高まりを越えて約89 mまでの起伏が続く。大蔵幕府旧蹟碑の点はこの線の北約280 mにある。いずれも現代の DEM（DEM10B、高さ精度5 m）による計測で、1180年当時の地形ではない。",
+        "evidence": "『吾妻鏡』治承4年9月9日条で、千葉常胤は頼朝に、いまの居所は要害の地でも源氏ゆかりの地でもないとして、相模国鎌倉へ移るよう勧めている。10月6日条は頼朝が相模国に着いたと記し、翌7日には鶴岡を遥拝し、亀谷の父の旧跡を訪れている。12日に八幡宮を小林郷の北山へ移し、12月12日には大倉郷の新しい御所に移って、御家人も鎌倉に宿所を構えた。京都の九条兼実の日記『玉葉』は、9月3日条で伊豆の義朝の子の挙兵を伝聞として記すが、鎌倉の名は出てこない。",
+        "interpretation": "『吾妻鏡』が挙げる理由は、守りやすさ（要害）と源氏ゆかりの地（御曩跡）の二つで、地形だけではない。鎌倉市の解説も、源氏ゆかりの地であることや地域の要衝だったことを示す資料を紹介している。ここで成立したのは武家政権の政治拠点である。鎌倉幕府の成立年には、1180年の拠点形成から1192年の征夷大将軍任官まで段階を踏んだとする見方が有力で（帝国書院の解説）、1180年を「幕府成立の年」と言い切らない。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "sites"
+      ],
+      "terrain_mode": "2d",
+      "profile_slugs": [
+        "kamakura-ew"
+      ],
+      "camera": {
+        "center": [
+          139.557,
+          35.322
+        ],
+        "zoom": 14.5,
+        "pitch": 0.0,
+        "bearing": 0.0
+      }
+    },
+    {
+      "seq": 3,
+      "slug": "natural-fortress",
+      "event_slug": null,
+      "display_year": 1180,
+      "title": "天然の要害 ― 三方の山と南の海",
+      "question": "鎌倉を囲む山と海は、どのような地形なのか。",
+      "narrative": {
+        "terrain": "二本の断面を並べると、海から北へ約2.3 kmは標高15 m以下の低地で、北の丘陵は約130 mまで上がる。東西方向の低地の幅は約0.8 kmで、両側に数十 mの丘陵が続く。100 m区間で見た最も急な坂は、東西断面で約37%、南北断面で約42%。国土地理院の現代の DEM（DEM10B、高さ精度5 m）による計測で、海岸線の変化や中世以降の造成は反映されていない。",
+        "evidence": "『吾妻鏡』元仁元年12月26日条（ユリウス暦では1225年2月5日）は、疫病払いの四角四境鬼気祭の「四境」として、東の六浦、南の小壺、西の稲村、北の山内を挙げる。文化庁「歴史の道百選」の解説は、鎌倉を三方を丘陵に囲まれ一方に遠浅の海が開ける地とし、陸の出入口には丘陵を越える切通が造られ、のちに七つが「鎌倉七口」と呼ばれたとする。",
+        "interpretation": "同じ解説は、切通が外との往来口であり、守りのうえでも要所だったとする。四境は祭祀のための境で、防御線を示す記事ではない。山と海は鎌倉を外から区切ったが、町が使える低地は狭く、外へ出るには丘陵を越える必要があった。この地形が守りと交通の両方にどう働いたかを、次の章で見る。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [
+        "kamakura-ew",
+        "kamakura-ns"
+      ],
+      "camera": {
+        "center": [
+          139.553,
+          35.312
+        ],
+        "zoom": 13.2,
+        "pitch": 60.0,
+        "bearing": 0.0
+      }
+    },
+    {
+      "seq": 4,
+      "slug": "city-development",
+      "event_slug": "rokuura-road-1241",
+      "display_year": 1241,
+      "title": "切通と港 ― 都市の発展",
+      "question": "山と海に囲まれた鎌倉は、外の世界とどうつながったのか。",
+      "narrative": {
+        "terrain": "南北断面は段葛碑の点の約50 m、鶴岡八幡宮の点の約50 mを通り、海側から約2.3 kmは標高15 m以下の低地にある。北端の丘陵は約130 mで、低地から外へ出る道は丘陵を越えなければならない。現代の DEM（DEM10B）による計測。切通に沿った断面は今回作っていない（P1の任意断面か、根拠のある線ができてから）。",
+        "evidence": "『吾妻鏡』は、寿永元年（養和2年）3月に鶴岡の社頭から由比浦まで道を造ったこと、貞永元年（1232）7〜8月に和賀江島を築いたこと、仁治元年10月に険しい山内道を造ったこと、同年11月に鎌倉と六浦津を結ぶ道を決めて翌年4月に着工し、北条泰時が現場に臨んだことを記す。建長2年（1250）6月には、山内や六浦の道が再び土石で埋まっているので元のように直せと命じている。",
+        "interpretation": "神奈川県の解説は、切通を外との円滑な連絡と防御の拠点を兼ねた道とし、和賀江嶋を船の着岸の安全のための築港とする。鎌倉市は朝夷奈切通を、東京湾側の外港だった六浦と鎌倉を結ぶ道とし、塩などが運ばれたと説明する。山と海は守りに役立つ一方、人と物を通すために道や港を造り、直し続ける必要があった。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [
+        "kamakura-ns"
+      ],
+      "camera": {
+        "center": [
+          139.565,
+          35.315
+        ],
+        "zoom": 12.8,
+        "pitch": 50.0,
+        "bearing": -20.0
+      }
+    },
+    {
+      "seq": 5,
+      "slug": "fall-1333",
+      "event_slug": "nitta-attack-1333",
+      "display_year": 1333,
+      "title": "1333年 鎌倉攻め",
+      "question": "1333年、鎌倉はどのように攻められたのか。史料と伝承はどう違うのか。",
+      "narrative": {
+        "terrain": "稲村崎碑の点は極楽寺切通の点の南西約1 km、鶴岡八幡宮の点の西南西約3.6 kmにある。この章では断面を使わず、3D 表示で、切通の点と海に突き出た岬の位置関係を見る。点はどれも碑や代表点で、1333年の陣や進路を示すものではない。地形は現代のものである。",
+        "evidence": "『太平記』巻10は、5月18日に軍勢が極楽寺切通・巨福呂坂・粧坂の三方から攻め寄せ、21日夜に新田義貞が稲村崎で太刀を海に投じて祈ると潮が引き、干潟を渡って鎌倉に入ったと書く。『梅松論』は、18日に義貞の軍勢が稲村崎を経て前浜の家々を焼き、22日まで山内・袋坂・極楽寺切通などの口で戦いが続いたと書く。稲村崎の波打ち際が急に干潟になった話は「仏神の加護」と人々が言ったこととして出るが、太刀の話は無い。両書とも、5月22日に北条高時らが自害したと記す（場所は『太平記』が東勝寺、『梅松論』が葛西谷）。",
+        "interpretation": "『太平記』は14世紀後半成立とされる軍記物語、『梅松論』は足利方の立場から書かれた歴史書で、場面や日付は確定した事実として扱わない。稲村ヶ崎の徒渉は、史跡の名称（新田義貞徒渉伝説地）と指定時の解説でも伝承として扱われている。東勝寺跡では、発掘で元弘3年に存在したと推定される遺構と火災の痕跡が確認されている（文化遺産オンライン、鎌倉市）。詳しい進軍経路は描かない（仕様書02章）。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [],
+      "camera": {
+        "center": [
+          139.54,
+          35.314
+        ],
+        "zoom": 13.4,
+        "pitch": 50.0,
+        "bearing": 20.0
+      }
+    },
+    {
+      "seq": 6,
+      "slug": "limits-of-terrain",
+      "event_slug": "kamakura-bakufu-falls-1333",
+      "display_year": 1333,
+      "title": "地形の限界",
+      "question": "「天然の要害」は、なぜ幕府を守れなかったのか。",
+      "narrative": {
+        "terrain": "二本の断面で見た鎌倉を囲む丘陵は、高いところでも約130 m（南北断面）、約89 m（東西断面）で、町の低地との差は数十 mから百数十 mほどである。丘陵は越えられない山ではなく、だからこそ切通が造られた。いずれも現代の DEM（DEM10B、高さ精度5 m）による計測で、当時の地形ではない。",
+        "evidence": "『梅松論』は、鎌倉は南が海で三方が山だが、寄せ手の大軍が峰続きに陣を取って麓に下り、家々に火を放つと風がみな鎌倉に吹き込み、残らず焼けたと記す。同じ書は、上野の武士が残らず義貞に従い、武蔵の軍勢も加わり、千葉介貞胤も義貞に同心したと書く。『吾妻鏡』建長2年（1250）6月3日条は、山内や六浦の道が土石で埋まり、直す必要があったと記す。",
+        "interpretation": "鎌倉市の解説は、幕府の滅亡を、後醍醐天皇の挙兵、楠木正成ら倒幕派の挙兵、幕府軍だった足利尊氏の離反、関東での新田義貞らの挙兵の結果として説明する。攻め手が多くの武士を集め、峰や切通の外側を押さえたとき、鎌倉の地形は町を守りきれなかった。地形の有利さだけでは政権の存続は説明できず、武士たちがどちらに付いたかという政治の動きと合わせて考える必要がある。防衛力の点数化や勝敗の予測は行わない（仕様書04章）。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [
+        "kamakura-ew",
+        "kamakura-ns"
+      ],
+      "camera": {
+        "center": [
+          139.553,
+          35.318
+        ],
+        "zoom": 12.6,
+        "pitch": 55.0,
+        "bearing": 180.0
+      }
+    }
+  ],
+  "claims": [
+    {
+      "entity_type": "site",
+      "entity_slug": "tsurugaoka-hachimangu",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-shrine",
+      "locator": "_93_Shrine.geojson features[0] name=鶴岡八幡宮（serialnumber 101）",
+      "assertion": "現在の鶴岡八幡宮の代表点の座標は 139.555045, 35.323846",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "tsurugaoka-hachimangu",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年10月12日条、38頁（コマ22）",
+      "assertion": "頼朝は祖宗を崇めるため小林郷の北山に宮廟を構え、鶴岡宮をそこへ移した",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "tsurugaoka-hachimangu",
+      "claim_type": "interpretation",
+      "source_slug": "kanagawa-buke-no-koto",
+      "locator": "「(1)鶴岡八幡宮・若宮大路」",
+      "assertion": "頼朝が1180年に現在地に造営し、若宮大路とともに鎌倉の中心・基軸とされた",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "okura-bakufu-monument",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-monument",
+      "locator": "_95_monument.geojson features[17] name=大蔵幕府旧蹟",
+      "assertion": "史跡碑「大蔵幕府旧蹟」の座標は 139.5611807, 35.32447924",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "okura-bakufu-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "kcn-sisekihi",
+      "locator": "大蔵幕府旧蹟（ohkura.htm）の建之・位置欄",
+      "assertion": "碑は大正6年（1917）3月に鎌倉町青年会が建て、清泉小学校の南西端にある",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "okura-bakufu-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年12月12日条、50頁（コマ28）",
+      "assertion": "頼朝の新造御亭は大倉郷に営まれた（郷名のみで、地点・範囲は記さない）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "okura-bakufu-monument",
+      "claim_type": "interpretation",
+      "source_slug": "kcn-sisekihi",
+      "locator": "ohkura.htm 碑文",
+      "assertion": "碑文は、治承4年に頼朝がこの地に邸を営んだとする（大正期の比定で、御所の範囲は示さない）",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "wakamiya-oji-dankazura-monument",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-monument",
+      "locator": "_95_monument.geojson features[44] name=段葛",
+      "assertion": "史跡碑「段葛」の座標は 139.5525142, 35.31975441",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "wakamiya-oji-dankazura-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "kcn-sisekihi",
+      "locator": "段葛（dankazura.htm）の建之・位置欄",
+      "assertion": "碑は大正7年（1918）3月建立で、若宮大路の二の鳥居の北の西側にある",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "wakamiya-oji-dankazura-monument",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-online-wakamiyaoji",
+      "locator": "指定年月日・解説",
+      "assertion": "若宮大路は1935年6月7日指定の国史跡で、解説は鶴岡八幡宮から由比ヶ浜に至る参道を若宮大路とし、寿永元年3月の頼朝の開削とする",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "wakamiya-oji-dankazura-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "45頁「神奈川県指定」",
+      "assertion": "段葛は昭和30年8月30日の県指定史跡",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yuigahama",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-landscape",
+      "locator": "_100_Landscape.geojson features[66] name=由比ヶ浜海岸（百選8）",
+      "assertion": "景観百選「由比ヶ浜海岸」の代表点の座標は 139.5389166, 35.31002589（海岸の範囲・汀線ではない）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yuigahama",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "寿永元年3月15日条、76頁（コマ41）",
+      "assertion": "鶴岡の社頭から由比浦まで道が造られた（由比浦が道の南端として出る）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "inamuragasaki-monument",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-monument",
+      "locator": "_95_monument.geojson features[8] name=稲村崎",
+      "assertion": "史跡碑「稲村崎」の座標は 139.5250559, 35.30271866",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "inamuragasaki-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "kcn-sisekihi",
+      "locator": "稲村崎（inamura.htm）の建之・位置欄",
+      "assertion": "碑は大正6年（1917）3月建立で、鎌倉海浜公園稲村ガ崎地区の石碑群の一つ",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "inamuragasaki-monument",
+      "claim_type": "tradition",
+      "source_slug": "bunka-online-inamuragasaki",
+      "locator": "名称・指定年月日・解説",
+      "assertion": "1934年3月13日指定の史跡「稲村ヶ崎（新田義貞徒渉伝説地）」。解説は、義貞が渡るとき干潟になり進軍できたことを伝承の形（「伝フ」）で記す",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "inamuragasaki-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "元仁元年12月26日条、854頁（コマ431）",
+      "assertion": "四角四境鬼気祭の四境は東が六浦、南が小壺、西が稲村、北が山内",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kobukurozaka",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "_91_NamePlace.geojson features[5] name=巨福呂坂",
+      "assertion": "代表点の座標は 139.5545528, 35.32752241（点の決め方は記載なし）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-asaina",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "features[6] name=朝夷奈切通",
+      "assertion": "代表点 139.5888138, 35.32664139（史跡碑の点と307 m、景観百選の点と150 m ずれる）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-nagoe",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "features[7] name=名越切通",
+      "assertion": "代表点 139.5639525, 35.3083677",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kamegayatsu",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "features[8] name=亀ケ谷坂",
+      "assertion": "代表点 139.5500062, 35.33009674",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kewaizaka",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "features[9] name=仮粧坂",
+      "assertion": "代表点 139.5450347, 35.32607895",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-daibutsu",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "features[10] name=大仏切通",
+      "assertion": "代表点 139.531601, 35.31859818（景観百選の点と314 m ずれる）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-gokurakuji",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "features[11] name=極楽寺切通",
+      "assertion": "代表点 139.532282, 35.3092422",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kobukurozaka",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-asaina",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-nagoe",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kamegayatsu",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kewaizaka",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-daibutsu",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-gokurakuji",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-shiseki-list",
+      "locator": "43〜44頁「国指定」",
+      "assertion": "名越切通 昭41.4.11、朝夷奈切通・亀ヶ谷坂 昭44.6.5、巨福呂坂・仮粧坂 昭44.11.29、大仏切通 昭52.8.10 に国史跡指定。極楽寺切通は一覧に無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-29",
+      "locator": "概要",
+      "assertion": "三方を丘陵、一方を遠浅の海に囲まれ、出入口の丘陵に切通が造られ、のちに7つが「鎌倉七口」と称された。切通は往来口で、防御上も要衝だった",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-asaina",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-asaina",
+      "locator": "「朝夷奈切通の概要」",
+      "assertion": "鎌倉と六浦を結ぶ交通路として造られ、『吾妻鏡』により仁治2〜3年に北条泰時の監督で工事が行われたとされる",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "yoriyoshi-yui-gou-1063",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年10月12日条、38頁（コマ22）",
+      "assertion": "本社は康平6年秋8月に源頼義が石清水を勧請して由比郷に建て、永保元年2月に義家が修復した（1180年の記事の中で伝える由緒）",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yui-wakamiya",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-shrine",
+      "locator": "_93_Shrine.geojson features[12] name=由比若宮（元八幡）",
+      "assertion": "代表点の座標は 139.552411, 35.312576",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yui-wakamiya",
+      "claim_type": "interpretation",
+      "source_slug": "kcn-sisekihi",
+      "locator": "元八幡（motohachi.htm）碑文・建之",
+      "assertion": "昭和2年（1927）建立の碑は、『吾妻鏡』の由比郷の社をこの地とする",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "jufukuji",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-nameplace",
+      "locator": "_91_NamePlace.geojson features[35] name=寿福寺",
+      "assertion": "代表点の座標は 139.549941, 35.324337",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "jufukuji",
+      "claim_type": "interpretation",
+      "source_slug": "kanagawa-buke-no-koto",
+      "locator": "「(3)寿福寺」",
+      "assertion": "寿福寺は義朝の館跡とされる地に1200年に建立された",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年10月7日条、38頁（コマ22）",
+      "assertion": "頼朝は鶴岡を遥拝し、故義朝の亀谷の旧跡を訪れた。そこに御亭を建てる案は、地形が広くないことと岡崎義実の梵宇があることから取りやめた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-before-yoritomo",
+      "locator": "本文第2段落",
+      "assertion": "伊勢神宮の文書を集めた『天養記』に、頼朝の父義朝が鎌倉に館を構えていたことが記される",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-before-yoritomo",
+      "locator": "本文第2段落",
+      "assertion": "市内の発掘で奈良時代の郡衙の遺構や「天平五年」銘の木簡が見つかり、『吾妻鏡』の記述と異なる地域の要衝としての一面が明らかになっている",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "interpretation",
+      "source_slug": "naa-azuma-kaisetsu",
+      "locator": "解説本文",
+      "assertion": "『吾妻鏡』は編者・成立年未詳で、成立は1300年前後と推定される",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-before-yoritomo",
+      "locator": "出品目録（before_yoritomo_list.pdf）",
+      "assertion": "出品目録に『吾妻鏡』治承4年9月9日・10月7日・10月12日・12月12日条（写真パネルなど）が含まれる",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年12月12日条、50頁（コマ28）",
+      "assertion": "鎌倉はもとは辺鄙で、漁民・農民のほかに住む者は少なかった（後世の幕府編纂の記述。市の解説は発掘成果と異なると指摘）",
+      "certainty": "disputed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年9月9日条、32頁（コマ19）",
+      "assertion": "千葉常胤は、いまの居所は要害の地でも源氏の旧跡（御曩跡）でもないとして、相模国鎌倉へ移るよう勧めた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "yoritomo-enters-kamakura-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年10月6日条、37〜38頁（コマ21〜22）",
+      "assertion": "10月6日、頼朝は相模国に着き、民家を宿館とした（この条に「鎌倉」の語は無い）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "yoritomo-enters-kamakura-1180",
+      "claim_type": "interpretation",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年10月7日条、38頁（コマ22）",
+      "assertion": "翌7日に鶴岡を遥拝し亀谷を訪れているので、6日には鎌倉に入っていたと読める",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "yoritomo-enters-kamakura-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "和暦→西暦 治承4年10月6日（デフォルト）",
+      "assertion": "ユリウス暦1180年10月26日、日の干支は乙酉（『吾妻鏡』の干支と一致）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "tsurugaoka-relocated-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年10月12日条、38頁（コマ22）",
+      "assertion": "10月12日寅刻に遷宮した",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "tsurugaoka-relocated-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "治承4年10月12日",
+      "assertion": "ユリウス暦1180年11月1日、辛卯（一致）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "okura-gosho-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "治承4年12月12日条、50頁（コマ28）",
+      "assertion": "12月12日亥刻に頼朝は新造御亭へ移り、出仕者は311人、御家人も宿館を構え、東国の人々が頼朝を「鎌倉主」として推した",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "okura-gosho-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "治承4年12月12日",
+      "assertion": "ユリウス暦1180年12月30日、庚寅（一致）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "gyokuyo-kokusho-2",
+      "locator": "治承4年9月3日条、432頁（コマ224）",
+      "assertion": "九条兼実は、伊豆の配所にいた義朝の子が謀叛を起こし、伊豆・駿河を押領したという伝聞を記す（鎌倉への言及は無い）。画像の判読による",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "gyokuyo-kokusho-2",
+      "locator": "治承4年9月5日の宣旨（433頁、コマ224）",
+      "assertion": "伊豆国の流人源頼朝が凶徒を語らって当国・隣国を虜掠しようとしているとする宣旨の文面を載せる",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "interpretation",
+      "source_slug": "teikokushoin-faq-941",
+      "locator": "回答本文",
+      "assertion": "幕府は1180年から1192年にかけて段階を踏んで整えられたとする見方が優勢で、1180年（侍所設置など）、1183年、1184年、1185年、1190年、1192年の画期を挙げる",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-before-yoritomo",
+      "locator": "本文第1段落",
+      "assertion": "頼朝は鎌倉に入り、八幡宮を現在の場所に移し、大倉の地を御所と定めて幕府の基礎を築いた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "interpretation",
+      "source_slug": "naa-azuma-kaisetsu",
+      "locator": "解説本文",
+      "assertion": "北条氏一門の金沢氏が編纂に深く関与し、幕府の奉行人らが編纂したとする説が有力",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ew.json statistics",
+      "assertion": "全長約4.5 km、最低約10 m（2,050 m 地点）、最高約89 m（4,260 m 地点）、高低差約79 m、最大傾斜約37%（100 m 窓）、欠損なし。現代の DEM10B による",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ew"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ew.json samples",
+      "assertion": "標高15 m以下の区間は 1,830〜2,630 m（幅約0.8 km）。西側 0〜1,800 m は約20〜64 m、東側は約50 m の高まりと約89 m の高所がある",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ew"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ns.json statistics",
+      "assertion": "全長約4.0 km、0〜120 m は海上で欠損、最低約0 m（130 m 地点）、最高約130 m（3,500 m 地点）、高低差約130 m、最大傾斜約42%（100 m 窓）",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ns"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ns.json samples",
+      "assertion": "標高15 m以下の区間は 130〜2,380 m。段葛碑・鶴岡八幡宮の点の約50 m を通り、3,000 m 付近で約84 m に上がる",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ns"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b-spec",
+      "locator": "README「10mメッシュ（地形図の等高線）（DEM10B、高さ精度5m）」",
+      "assertion": "DEM10B は地形図の等高線から作られ、高さ精度は5 m",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-29",
+      "locator": "概要",
+      "assertion": "陸上交通は低いが険しい丘陵を越える必要があり、鎌倉の出入口の丘陵に切通が造られた。海上交通の拠点として由比浦・和賀江嶋・御霊前浜が発達した",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "wakamiya-oji-road-1182",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "寿永元年3月15日条、76頁（コマ41）",
+      "assertion": "政子の懐妊の祈りのため、鶴岡の社頭から由比浦まで道を造った。頼朝が自ら沙汰し、北条時政以下が土石を運んだ（条文に「若宮大路」「段葛」の語は無い）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "wakamiya-oji-road-1182",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "養和2年3月15日",
+      "assertion": "ユリウス暦1182年4月19日、乙酉（一致）。同データベースは寿永元年を6月1日から表示する",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "wakamiya-oji-road-1182",
+      "claim_type": "interpretation",
+      "source_slug": "kcn-sisekihi",
+      "locator": "段葛（dankazura.htm）碑文",
+      "assertion": "大正7年の碑文は、段葛を寿永元年3月に政子の安産祈願のため築いたとする",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "wakaejima-1232",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "貞永元年7月12日・15日条、見開き42〜43頁（コマ26）",
+      "assertion": "勧進聖人往阿弥陀仏の申請で、舟船の着岸の煩いをなくすため和賀江島を築くこととし、泰時が合力した。15日に築き始めた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "wakaejima-1232",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "貞永元年8月9日条、見開き44〜45頁（コマ27）",
+      "assertion": "8月9日に和賀江島の工事を終えた",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "wakaejima-1232",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "貞永元年7月12日、8月9日",
+      "assertion": "ユリウス暦1232年7月31日（辛卯）、1232年8月26日（丁巳）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "wakaejima-monument",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-monument",
+      "locator": "_95_monument.geojson features[81] name=和賀江嶋",
+      "assertion": "史跡碑「和賀江嶋」の座標は 139.5525624, 35.30080954",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "wakaejima-monument",
+      "claim_type": "interpretation",
+      "source_slug": "kanagawa-buke-no-koto",
+      "locator": "「(17)和賀江嶋」",
+      "assertion": "1232年に船の着岸の安全のため海面を埋め立てて造った、現存する国内最古の築港遺跡",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "rokuura-road-1241",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "仁治元年11月30日条、見開き188〜189頁（コマ99）",
+      "assertion": "鎌倉と六浦津の間に道路を通すことを議定し、縄を引いて丈尺を打ち御家人に配分、翌春3月以後に造ることとした",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "rokuura-road-1241",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "仁治2年4月5日条、199頁付近（コマ104）",
+      "assertion": "六浦道を造り始め、前武州（泰時）が臨み、人々が土石を運んだ",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "rokuura-road-1241",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "仁治2年4月14日条、見開き200〜201頁（コマ105）",
+      "assertion": "工事が緩んでいたので泰時が臨み、自分の乗馬で土石を運ばせた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "rokuura-road-1241",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "仁治元年11月30日、仁治2年4月5日",
+      "assertion": "ユリウス暦1241年1月13日（己未、一致）、1241年5月17日（癸亥、一致）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "rokuura-road-1241",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-asaina",
+      "locator": "「名称の由来」",
+      "assertion": "朝夷奈切通を含む鎌倉と六浦を結ぶ道筋は、『吾妻鏡』で「六浦路」と呼ばれていたと考えられる",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "仁治元年10月19日条、見開き188〜189頁（コマ99）",
+      "assertion": "泰時の沙汰で山内道を造った。険しく往来に煩いがあったため（巨福呂坂を指すかは未確認）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "建長2年6月3日条、見開き364〜365頁（コマ187）",
+      "assertion": "山内・六浦などの道路は先年険阻を直したが、いままた土石が埋めているので元のように直すよう命じた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "interpretation",
+      "source_slug": "kanagawa-buke-no-koto",
+      "locator": "「(18)切通」",
+      "assertion": "幕府は13世紀前半頃から、外部との円滑な連絡と防御拠点のため、山稜を掘り下げた切通を造成した。周辺にはやぐら・処刑場・市が置かれた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "建長2年6月3日",
+      "assertion": "ユリウス暦1250年7月3日（丁酉、一致）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "nitta-attack-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "5月18日卯刻、軍勢は極楽寺の切通・巨福呂坂・粧坂の三方から攻め寄せた（軍記物語の記述）",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "nitta-attack-1333",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』152頁（コマ81）",
+      "assertion": "5月18日未刻ごろ義貞の勢が稲村崎を経て前浜の在家を焼き、18日から22日まで山内・袋坂・極楽寺の切通など鎌倉の口々で合戦が続いた",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "nitta-attack-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "元弘3年5月18日",
+      "assertion": "ユリウス暦1333年6月30日（史料に干支が無いため照合はしていない）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "inamuragasaki-tide-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "21日夜半、義貞は極楽寺坂に向かい、太刀を海に投じて竜神に祈ると、稲村崎が二十余町にわたり干上がり、軍勢が干潟を駆け抜けて鎌倉に入った",
+      "certainty": "disputed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "inamuragasaki-tide-1333",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』152頁（コマ81）",
+      "assertion": "稲村崎の波打際は石が高く道が細かったが、にわかに潮が干て合戦の間干潟になった。仏神の加護と人は言った（太刀の話は無く、通過は18日とする）",
+      "certainty": "disputed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "inamuragasaki-tide-1333",
+      "claim_type": "tradition",
+      "source_slug": "bunka-online-inamuragasaki",
+      "locator": "解説",
+      "assertion": "指定時の解説は、18日に極楽寺口から攻撃し、21日に義貞がこの海岸を徒渉したと伝える",
+      "certainty": "disputed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kamakura-bakufu-falls-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「82 高時並一門以下於東勝寺自害事」",
+      "assertion": "元弘3年5月22日、高時以下が東勝寺で自害し、この所の死者は870余人",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kamakura-bakufu-falls-1333",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』152頁（コマ81）",
+      "assertion": "元弘3年5月22日、高時は葛西谷で自害し、一類数百人も自害した",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kamakura-bakufu-falls-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kamakura-city-metsubou-2024",
+      "locator": "本文第1段落",
+      "assertion": "元弘3年5月22日、北条高時ら北条一門は東勝寺で自害し、幕府は滅亡した",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kamakura-bakufu-falls-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "元弘3年5月22日",
+      "assertion": "ユリウス暦1333年7月4日",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "toshoji-ato",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-remains",
+      "locator": "_94_Remains.geojson features[0] name=東勝寺跡、address「小町3-10付近」",
+      "assertion": "遺跡の概略点の座標は 139.559152, 35.320463（住所は「付近」）",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "toshoji-ato",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-online-toshojiato",
+      "locator": "指定年月日・解説",
+      "assertion": "1998年7月31日指定。葛西ケ谷の谷戸に立地し、発掘で元弘3年に存在したと推定される石垣・道・建物跡などの遺構が確認された",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "toshoji-ato",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-toshojiato",
+      "locator": "「発掘調査結果」「腹切りやぐらについて」",
+      "assertion": "1975年と1996〜97年の発掘で遺構と火災の痕跡が見つかった。「腹切りやぐら」の名は高時らがここで自害したという伝承による",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "naa-taiheiki-kaisetsu",
+      "locator": "解説本文",
+      "assertion": "『太平記』は軍記物語で、作者は特定されず、成立は14世紀後半と推定される",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "tondabayashi-shishi-2-ht000052",
+      "locator": "第二巻（ht000052）",
+      "assertion": "『梅松論』は足利方の立場から書かれた歴史書",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "kanagawa-buke-no-koto",
+      "locator": "「(15)仏法寺跡」",
+      "assertion": "仏法寺跡は鎌倉の西の出入口を固める交通の要衝で、1333年の鎌倉攻防戦で重要な拠点となった",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "極楽寺坂の陣は、北は切通まで山が高く道が険しく、南は稲村崎の浜の道が狭く、沖に船を並べて横矢を射る構えだった（軍記の描写）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』152頁（コマ81）",
+      "assertion": "鎌倉は南が海で三方が山だが、寄せ手の大勢が峰続きに陣を取り、麓に下りて在家に火を放ち、風がみな鎌倉に吹き込んで焼き払われた",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-metsubou-2024",
+      "locator": "本文第1段落",
+      "assertion": "1331年の倒幕計画の挫折後、楠木正成ら倒幕派が挙兵し、後醍醐天皇が倒幕を全国に呼びかけ、足利尊氏が反旗を翻し、関東で新田義貞らが挙兵して幕府は滅亡した",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』151頁付近（コマ80）",
+      "assertion": "上野の武士は残らず義貞に属し、武蔵でも軍勢が従った。千葉介貞胤も義貞に同心して攻め上った",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ns.json statistics",
+      "assertion": "全長約4.0 km、0〜120 m は海上で欠損、最低約0 m（130 m 地点）、最高約130 m（3,500 m 地点）、高低差約130 m、最大傾斜約42%（100 m 窓）",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ns"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-before-yoritomo",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b-spec",
+      "locator": "README「10mメッシュ（地形図の等高線）（DEM10B、高さ精度5m）」",
+      "assertion": "DEM10B は地形図の等高線から作られ、高さ精度は5 m",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "kamakura-1180",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ew.json statistics",
+      "assertion": "全長約4.5 km、最低約10 m（2,050 m 地点）、最高約89 m（4,260 m 地点）、高低差約79 m、最大傾斜約37%（100 m 窓）、欠損なし。現代の DEM10B による",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ew"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ew.json samples",
+      "assertion": "標高15 m以下の区間は 1,830〜2,630 m（幅約0.8 km）。西側 0〜1,800 m は約20〜64 m、東側は約50 m の高まりと約89 m の高所がある",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ew"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "natural-fortress",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ns.json samples",
+      "assertion": "標高15 m以下の区間は 130〜2,380 m。段葛碑・鶴岡八幡宮の点の約50 m を通り、3,000 m 付近で約84 m に上がる",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ns"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-29",
+      "locator": "概要",
+      "assertion": "三方を丘陵、一方を遠浅の海に囲まれ、出入口の丘陵に切通が造られ、のちに7つが「鎌倉七口」と称された。切通は往来口で、防御上も要衝だった",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-29",
+      "locator": "概要",
+      "assertion": "三方を丘陵、一方を遠浅の海に囲まれ、出入口の丘陵に切通が造られ、のちに7つが「鎌倉七口」と称された。切通は往来口で、防御上も要衝だった",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ew.json statistics",
+      "assertion": "全長約4.5 km、最低約10 m（2,050 m 地点）、最高約89 m（4,260 m 地点）、高低差約79 m、最大傾斜約37%（100 m 窓）、欠損なし。現代の DEM10B による",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ew"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ew.json samples",
+      "assertion": "標高15 m以下の区間は 1,830〜2,630 m（幅約0.8 km）。西側 0〜1,800 m は約20〜64 m、東側は約50 m の高まりと約89 m の高所がある",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ew"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "kamakura-ns.json statistics",
+      "assertion": "全長約4.0 km、0〜120 m は海上で欠損、最低約0 m（130 m 地点）、最高約130 m（3,500 m 地点）、高低差約130 m、最大傾斜約42%（100 m 窓）",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ns"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "limits-of-terrain",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "建長2年6月3日条、見開き364〜365頁（コマ187）",
+      "assertion": "山内・六浦などの道路は先年険阻を直したが、いままた土石が埋めているので元のように直すよう命じた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    }
+  ]
+}

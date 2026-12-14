@@ -1,6 +1,6 @@
 begin;
 
-insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera)
+insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, publish_status)
 values (
   's06-black-ships',
   'tokyo-bay',
@@ -8,7 +8,8 @@ values (
   '1853年と1854年、ペリーが率いるアメリカ艦隊が江戸湾に来航し、1854年に横浜で日米和親条約が結ばれた。浦賀・久里浜・横浜と、来航を受けて築かれた品川台場を、江戸末期の海岸線とあわせて見る。',
   1853,
   1854,
-  '{"center":[139.75,35.4],"zoom":9}'::jsonb
+  '{"center":[139.75,35.4],"zoom":9}'::jsonb,
+  'published'
 )
 on conflict (slug) do update set
   region_slug = excluded.region_slug,
@@ -16,7 +17,8 @@ on conflict (slug) do update set
   summary = excluded.summary,
   start_year = excluded.start_year,
   end_year = excluded.end_year,
-  default_camera = excluded.default_camera;
+  default_camera = excluded.default_camera,
+  publish_status = excluded.publish_status;
 
 insert into public.historical_sites (slug, name, site_type, geom, description, location_basis, publish_status)
 values

@@ -20,7 +20,7 @@ interface UseChapterDisplayOptions {
   reducedMotion: boolean;
   onLayersChange(layers: LayerVisibility): void;
   setTerrainMode(mode: TerrainMode): void;
-  showElevationProfile(profileSlug: string): void;
+  showElevationProfile(profileSlug: string | null): void;
 }
 
 export function useChapterDisplay({
@@ -54,6 +54,7 @@ export function useChapterDisplay({
       }
       if (settings.terrainMode) latest.setTerrainMode(settings.terrainMode);
       if (settings.profileSlug) latest.showElevationProfile(settings.profileSlug);
+      else if (settings.clearProfile) latest.showElevationProfile(null);
     },
     [],
   );
