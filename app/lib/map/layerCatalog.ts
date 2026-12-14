@@ -1,6 +1,6 @@
 import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 
-export const LAYER_IDS = ["hillshade", "elevation-tint", "edo-coast", "edo-roads", "sites"] as const;
+export const LAYER_IDS = ["hillshade", "elevation-tint", "edo-coast", "edo-roads", "historical-roads", "sites"] as const;
 export type LayerId = (typeof LAYER_IDS)[number];
 
 export const MAP_LAYER_IDS: Record<LayerId, string[]> = {
@@ -8,6 +8,14 @@ export const MAP_LAYER_IDS: Record<LayerId, string[]> = {
   "elevation-tint": ["elevation-tint"],
   "edo-coast": ["edo-coast-line"],
   "edo-roads": ["edo-roads-line", "edo-roads-label"],
+  "historical-roads": [
+    "historical-roads-hit",
+    "historical-roads-line-confirmed",
+    "historical-roads-line-estimated",
+    "historical-roads-line-disputed",
+    "historical-roads-selected",
+    "historical-roads-label",
+  ],
   sites: ["sites-hit", "sites-selected", "sites-shape", "sites-label"],
 };
 
@@ -16,6 +24,7 @@ export const LAYER_LABELS: Record<LayerId, string> = {
   "elevation-tint": "標高段彩（地域別 DEM）",
   "edo-coast": "江戸末期の海岸線",
   "edo-roads": "江戸の主要街道",
+  "historical-roads": "歴史街道",
   sites: "史跡",
 };
 
@@ -29,11 +38,16 @@ export const EDO_ROADS_ATTRIBUTION =
 export const DEM10B_DERIVED_ATTRIBUTION =
   "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成";
 
-export function attributionsForLayers(layerIds: readonly LayerId[], options: { includeDem?: boolean } = {}): string[] {
+export function attributionsForLayers(
+  layerIds: readonly LayerId[],
+  options: { includeDem?: boolean; includeHistoricalRoadDataset?: boolean } = {},
+): string[] {
   const attributions = [GSI_TILE_ATTRIBUTION];
   if (options.includeDem) attributions.push(DEM10B_DERIVED_ATTRIBUTION);
   if (layerIds.includes("edo-coast")) attributions.push(EDO_COAST_ATTRIBUTION);
-  if (layerIds.includes("edo-roads")) attributions.push(EDO_ROADS_ATTRIBUTION);
+  if (layerIds.includes("edo-roads") || (layerIds.includes("historical-roads") && options.includeHistoricalRoadDataset)) {
+    if (!attributions.includes(EDO_ROADS_ATTRIBUTION)) attributions.push(EDO_ROADS_ATTRIBUTION);
+  }
   return attributions;
 }
 
@@ -122,6 +136,107 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
           "text-color": "#173f36",
           "text-halo-color": "#fffefa",
           "text-halo-width": 1.4,
+        },
+      },
+    );
+  }
+
+  if (includesLayer(layerIds, "historical-roads")) {
+    const roadColor = [
+      "match",
+      ["get", "road_type"],
+      "edo_highway",
+      "#8a4b1f",
+      "medieval_road",
+      "#6b4fa1",
+      "ancient_road",
+      "#246a73",
+      "#67615a",
+    ];
+    const roadWidth = ["interpolate", ["linear"], ["zoom"], 8, 2.1, 12, 4.2, 15, 6];
+    sources["historical-roads"] = {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    };
+    layers.push(
+      {
+        id: "historical-roads-hit",
+        type: "line",
+        source: "historical-roads",
+        paint: {
+          "line-color": "#000000",
+          "line-width": 18,
+          "line-opacity": 0.01,
+        },
+      },
+      {
+        id: "historical-roads-line-confirmed",
+        type: "line",
+        source: "historical-roads",
+        filter: ["==", ["get", "certainty"], "confirmed"],
+        paint: {
+          "line-color": roadColor,
+          "line-width": roadWidth,
+          "line-opacity": 0.92,
+        },
+      },
+      {
+        id: "historical-roads-line-estimated",
+        type: "line",
+        source: "historical-roads",
+        filter: ["==", ["get", "certainty"], "estimated"],
+        paint: {
+          "line-color": roadColor,
+          "line-width": roadWidth,
+          "line-opacity": 0.9,
+          "line-dasharray": [2.4, 1.5],
+        },
+      },
+      {
+        id: "historical-roads-line-disputed",
+        type: "line",
+        source: "historical-roads",
+        filter: ["==", ["get", "certainty"], "disputed"],
+        layout: {
+          "line-cap": "round",
+        },
+        paint: {
+          "line-color": roadColor,
+          "line-width": roadWidth,
+          "line-opacity": 0.9,
+          "line-dasharray": [0.65, 1.35],
+        },
+      },
+      {
+        id: "historical-roads-selected",
+        type: "line",
+        source: "historical-roads",
+        filter: ["==", ["get", "road_slug"], ""],
+        paint: {
+          "line-color": "#c47f22",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.2, 12, 7, 15, 9],
+          "line-opacity": 0.42,
+        },
+      },
+      {
+        id: "historical-roads-label",
+        type: "symbol",
+        source: "historical-roads",
+        minzoom: 10,
+        layout: {
+          "symbol-placement": "line",
+          "text-field": ["get", "road_name"],
+          "text-font": ["NotoSansCJKjp-Regular"],
+          "text-size": 12,
+          "text-max-angle": 35,
+        },
+        paint: {
+          "text-color": "#4c3a2a",
+          "text-halo-color": "#fffefa",
+          "text-halo-width": 1.5,
         },
       },
     );

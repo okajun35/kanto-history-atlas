@@ -5,7 +5,7 @@ import {
   LOCATION_BASIS_LABELS,
   LOCATION_BASIS_SYMBOLS,
 } from "@/lib/scenarioFormat";
-import { CLAIM_TYPES, type ClaimSeed, type SeedData } from "@/lib/seed/schema";
+import { CLAIM_TYPES, type ClaimSeed, type RoadSeed, type SeedData } from "@/lib/seed/schema";
 
 const CLAIM_ASPECT_LABELS: Record<NonNullable<ClaimSeed["aspect"]>, string> = {
   location: "位置",
@@ -20,22 +20,60 @@ const CLAIM_TYPE_LABELS: Record<ClaimSeed["claim_type"], string> = {
   tradition: "伝承・不確実性",
 };
 
+const ROAD_TYPE_LABELS: Record<RoadSeed["road_type"], string> = {
+  edo_highway: "江戸時代の主要街道",
+  medieval_road: "中世の道",
+  ancient_road: "古代の道",
+  other: "その他の道",
+};
+
+function formatRoadPeriod(road: RoadSeed): string {
+  const yearRange =
+    road.valid_from_year !== null && road.valid_to_year !== null
+      ? `${road.valid_from_year}〜${road.valid_to_year}年`
+      : road.valid_from_year !== null
+        ? `${road.valid_from_year}年以降`
+        : road.valid_to_year !== null
+          ? `${road.valid_to_year}年まで`
+          : null;
+  if (road.period_label.trim().length > 0 && yearRange) return `${road.period_label}（${yearRange}）`;
+  return road.period_label.trim().length > 0 ? road.period_label : (yearRange ?? "時代はデータ上未指定");
+}
+
+function describeSegmentOrigin(segment: RoadSeed["segments"][number]): string {
+  if (segment.origin.kind === "dataset_extract") {
+    return `データセット ${segment.origin.dataset} の feature ${segment.origin.feature}、元の線の頂点 ${segment.origin.vertex_range[0]}〜${segment.origin.vertex_range[1]} を切り出した区間`;
+  }
+  return `点を結んだ区間: ${segment.origin.note}`;
+}
+
 interface ScenarioPanelProps {
   scenario: SeedData;
   playback: ScenarioPlaybackState;
   onClearSiteSelection(): void;
   onShowProfile(profileSlug: string): void;
+  selectedRoadSlug?: string | null;
+  onClearRoadSelection?(): void;
 }
 
-export default function ScenarioPanel({ scenario, playback, onClearSiteSelection, onShowProfile }: ScenarioPanelProps) {
+export default function ScenarioPanel({
+  scenario,
+  playback,
+  onClearSiteSelection,
+  onShowProfile,
+  selectedRoadSlug = null,
+  onClearRoadSelection,
+}: ScenarioPanelProps) {
   const step = playback.currentStep;
   const event = playback.currentEvent;
   const site = playback.selectedSite;
+  const road = selectedRoadSlug === null ? null : ((scenario.roads ?? []).find((candidate) => candidate.slug === selectedRoadSlug) ?? null);
   const sourcesBySlug = new Map(scenario.sources.map((source) => [source.slug, source]));
   const entities: Array<{ entityType: ClaimSeed["entity_type"]; entitySlug: string; label: string }> = [
     ...(step.slug ? [{ entityType: "step" as const, entitySlug: step.slug, label: "章" }] : []),
     ...(event ? [{ entityType: "event" as const, entitySlug: event.slug, label: "出来事" }] : []),
     ...(site ? [{ entityType: "site" as const, entitySlug: site.slug, label: "史跡" }] : []),
+    ...(road ? [{ entityType: "road" as const, entitySlug: road.slug, label: "歴史街道" }] : []),
   ];
   const claimEntries = entities.flatMap((entity) =>
     scenario.claims
@@ -109,6 +147,35 @@ export default function ScenarioPanel({ scenario, playback, onClearSiteSelection
           <p className="muted-text">地図上の史跡を選ぶと、ここに説明を表示します。</p>
         )}
       </section>
+
+      {road && (
+        <section className="panel-section" aria-label="選択中の歴史街道">
+          <div className="panel-heading-row">
+            <h2>選択中の歴史街道</h2>
+            {onClearRoadSelection && (
+              <button type="button" className="small-button" onClick={onClearRoadSelection}>
+                選択を解除
+              </button>
+            )}
+          </div>
+          <h3>{road.name}</h3>
+          <p className="road-meta">
+            {ROAD_TYPE_LABELS[road.road_type]} / {formatRoadPeriod(road)}
+          </p>
+          {road.description && <p className="site-description">{road.description}</p>}
+          <h4 className="road-segments-heading">区間の確実性と出どころ</h4>
+          <ul className="road-segment-list">
+            {road.segments.map((segment) => (
+              <li key={segment.id}>
+                <span className={`certainty-badge certainty-${segment.certainty}`}>{CERTAINTY_LABELS[segment.certainty]}</span>
+                <code>{segment.id}</code>
+                <p>{describeSegmentOrigin(segment)}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="muted-text">根拠のない部分は区間どうしを結ばずに表示しています。</p>
+        </section>
+      )}
 
       <section className="panel-section" aria-label="出典">
         <h2>出典</h2>

@@ -9,9 +9,10 @@ import {
 
 describe("layerCatalog", () => {
   it("レイヤー ID のカタログを持ち、各地図レイヤーへ対応づける", () => {
-    expect(LAYER_IDS).toEqual(["hillshade", "elevation-tint", "edo-coast", "edo-roads", "sites"]);
+    expect(LAYER_IDS).toEqual(["hillshade", "elevation-tint", "edo-coast", "edo-roads", "historical-roads", "sites"]);
     expect(MAP_LAYER_IDS["edo-roads"]).toContain("edo-roads-line");
     expect(MAP_LAYER_IDS.sites).toContain("sites-hit");
+    expect(MAP_LAYER_IDS["historical-roads"]).toContain("historical-roads-line-estimated");
   });
 
   it("江戸のレイヤーがない地域では江戸の GeoJSON source をスタイルに含めず、DEM 段彩も初期スタイルへ含めない", () => {
@@ -35,6 +36,24 @@ describe("layerCatalog", () => {
     expect(style.layers.some((layer) => layer.id === "edo-roads-line")).toBe(true);
   });
 
+  it("歴史街道レイヤーは 1 つの GeoJSON source と確実性ごとの線種レイヤーを持つ", () => {
+    const style = createMapStyle(["hillshade", "historical-roads", "sites"]);
+    expect(style.sources["historical-roads"]).toMatchObject({ type: "geojson" });
+    const confirmed = style.layers.find((layer) => layer.id === "historical-roads-line-confirmed");
+    const estimated = style.layers.find((layer) => layer.id === "historical-roads-line-estimated");
+    const disputed = style.layers.find((layer) => layer.id === "historical-roads-line-disputed");
+    expect(confirmed).toBeDefined();
+    expect(estimated).toBeDefined();
+    expect(disputed).toBeDefined();
+    if (confirmed?.type !== "line" || estimated?.type !== "line" || disputed?.type !== "line") {
+      throw new Error("historical road layers must be line layers");
+    }
+    expect(confirmed.paint?.["line-dasharray" as never]).toBeUndefined();
+    expect(estimated.paint?.["line-dasharray" as never]).toBeDefined();
+    expect(disputed.paint?.["line-dasharray" as never]).toBeDefined();
+    expect(style.layers.some((layer) => layer.id === "historical-roads-label")).toBe(true);
+  });
+
   it("地域で使うレイヤーの出典だけを返し、地理院タイルは常に含める", () => {
     const local = attributionsForLayers(["hillshade", "elevation-tint", "sites"]).join(" ");
     expect(local).toContain("地理院タイル");
@@ -49,5 +68,12 @@ describe("layerCatalog", () => {
     expect(edo).toContain("地理院タイル");
     expect(edo).toContain("江戸末期海岸線");
     expect(edo).toContain("江戸主要街道");
+
+    const historicalWithoutDataset = attributionsForLayers(["hillshade", "historical-roads", "sites"]).join(" ");
+    expect(historicalWithoutDataset).not.toContain("江戸主要街道");
+    const historicalWithDataset = attributionsForLayers(["hillshade", "historical-roads", "sites"], {
+      includeHistoricalRoadDataset: true,
+    }).join(" ");
+    expect(historicalWithDataset).toContain("江戸主要街道");
   });
 });

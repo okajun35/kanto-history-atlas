@@ -6,6 +6,7 @@ import CommandForm from "@/components/atlas/CommandForm";
 import ElevationTintLegend from "@/components/atlas/ElevationTintLegend";
 import LayerControls from "@/components/atlas/LayerControls";
 import RegionSwitcher from "@/components/atlas/RegionSwitcher";
+import RoadLegend from "@/components/atlas/RoadLegend";
 import ScenarioHeading from "@/components/atlas/ScenarioHeading";
 import SiteLegend from "@/components/atlas/SiteLegend";
 import TerrainControls from "@/components/atlas/TerrainControls";
@@ -26,6 +27,7 @@ import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
 import { shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
 import { defaultLayerVisibility, type LayerVisibility } from "@/lib/map/layerState";
+import { roadsForDisplay, usesRoisEdoRoadDataset } from "@/lib/roadGeojson";
 import type { TerrainMode } from "@/lib/mapCommands";
 
 export default function AtlasApp() {
@@ -45,6 +47,22 @@ export default function AtlasApp() {
         : defaultLayerVisibility(region);
 
   const { scenario, playback, playerRef, scenarioLoadState } = useScenarioPlayer(registry, selection);
+  const [roadSelection, setRoadSelection] = useState<{ scenarioSlug: string; roadSlug: string } | null>(null);
+  const visibleRoads = useMemo(
+    () => roadsForDisplay(scenario?.roads ?? [], playback?.currentStep ?? null),
+    [scenario, playback?.currentStep],
+  );
+  const selectedRoadSlug =
+    scenario && roadSelection?.scenarioSlug === scenario.scenario.slug && visibleRoads.some((road) => road.slug === roadSelection.roadSlug)
+      ? roadSelection.roadSlug
+      : null;
+  const selectRoad = useCallback(
+    (roadSlug: string) => {
+      if (scenario) setRoadSelection({ scenarioSlug: scenario.scenario.slug, roadSlug });
+    },
+    [scenario],
+  );
+  const clearRoadSelection = useCallback(() => setRoadSelection(null), []);
 
   const pauseForFreeExploration = useCallback(() => {
     const player = playerRef.current;
@@ -107,8 +125,15 @@ export default function AtlasApp() {
   );
 
   const includeDemAttribution = terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null;
+  const includeHistoricalRoadDatasetAttribution = layers?.["historical-roads"] === true && usesRoisEdoRoadDataset(visibleRoads);
 
-  const { mapRef, mapReady } = useAtlasMap({ containerRef, region, reducedMotion, includeDemAttribution });
+  const { mapRef, mapReady } = useAtlasMap({
+    containerRef,
+    region,
+    reducedMotion,
+    includeDemAttribution,
+    includeHistoricalRoadDatasetAttribution,
+  });
 
   useScenarioMapSync({
     mapRef,
@@ -118,6 +143,8 @@ export default function AtlasApp() {
     scenario,
     playback,
     playerRef,
+    selectedRoadSlug,
+    onSelectRoad: selectRoad,
   });
 
   const handleDemFailure = useCallback(() => {
@@ -277,6 +304,7 @@ export default function AtlasApp() {
           />
         )}
         {region?.layer_ids.includes("sites") && <SiteLegend />}
+        {region?.layer_ids.includes("historical-roads") && <RoadLegend />}
 
         <CommandForm
           commandText={commandText}
@@ -310,6 +338,8 @@ export default function AtlasApp() {
           playback={playback}
           onClearSiteSelection={playbackControls.clearSiteSelection}
           onShowProfile={selectElevationProfile}
+          selectedRoadSlug={selectedRoadSlug}
+          onClearRoadSelection={clearRoadSelection}
         />
       )}
       {playback && (

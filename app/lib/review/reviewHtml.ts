@@ -24,6 +24,7 @@ const ENTITY_TYPE_LABELS: Record<ClaimSeed["entity_type"], string> = {
   site: "史跡",
   event: "出来事",
   step: "章",
+  road: "歴史街道",
 };
 
 function escapeHtml(value: unknown): string {

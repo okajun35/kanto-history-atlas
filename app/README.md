@@ -41,13 +41,26 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 ## 歴史データ
 
-歴史シナリオのデータの正（source of truth）は `data/seed/<scenario>.json` です。シナリオごとに 1 ファイルを置き、`scenario`、`sources`、`sites`、`events`、`steps`、`claims` を持ちます。`scenario.region_slug` は `data/regions.json` に登録された地域を参照します。史跡・出来事・出典は slug で参照し、claim は出典のどの箇所が位置・日付・内容の何を裏付けるかを記録します。claim の `aspect` は `location`、`date`、`content` のいずれかです。
+歴史シナリオのデータの正（source of truth）は `data/seed/<scenario>.json` です。シナリオごとに 1 ファイルを置き、`scenario`、`sources`、`sites`、`events`、`steps`、`claims` を持ち、任意で `roads`（歴史街道）を持てます。`scenario.region_slug` は `data/regions.json` に登録された地域を参照します。史跡・出来事・出典は slug で参照し、claim は出典のどの箇所が位置・日付・内容の何を裏付けるかを記録します。claim の `aspect` は `location`、`date`、`content` のいずれかです。
 
 シナリオには任意の `publish_status`（`draft` / `published`）を持たせられます。省略時は `published` です。`draft` のシナリオは公開用の `public/data/scenarios/` と `public/data/registry.json` には出力されませんが、DB 投入用 SQL には含まれます。公開画面に出すのは、レビュー資料と開発画面で内容を確認し、利用者の了承を得てから `published` に変えたシナリオだけです。史跡と出来事にも従来どおり個別の `publish_status` があります。
 
-`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では先頭の断面を自動で開き、空配列なら断面を閉じます。これらの任意項目が無い章では対応する画面状態を変えません。
+`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs`、`road_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では先頭の断面を自動で開き、空配列なら断面を閉じます。`road_slugs` を指定した章では、その章に表示する歴史街道をシナリオ内の slug で選びます。空配列は「この章では道を表示しない」指定です。これらの任意項目のうち `road_slugs` 以外が無い章では対応する画面状態を変えません。`road_slugs` が無い章では、シナリオの published の道すべてを表示します。
 
-claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step` を指定でき、`entity_slug` に章の `slug` を入れて章そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
+claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step`、`road` を指定でき、`entity_slug` に章または歴史街道の slug を入れて、その対象そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
+
+### 歴史街道（roads）
+
+`roads` は任意項目で、省略時は空配列として扱います。1 件の道は `slug`、`name`、`road_type`（`edo_highway` / `medieval_road` / `ancient_road` / `other`）、`period_label`、任意・null 可の整数 `valid_from_year` / `valid_to_year`、`description`、`publish_status`、1 件以上の `segments` を持ちます。`road_type` は時代・種別の分類で、異なる時代の道を同じ道として扱わないためのものです。別時代に整備・利用された道は、同じ場所を通っていても別の road として分けます。
+
+各区間（segment）は道の中で一意な `id`、`certainty`（`confirmed` / `estimated` / `disputed`）、道の進行順に並べた 2 点以上の `[lon, lat]` 座標列、必須の `origin` を持ちます。`origin.kind` は次の 2 種類です。
+
+- `dataset_extract`: `dataset`、`feature`（ROIS-DS では `numbering`）、両端を含む元の線の頂点範囲 `vertex_range: [i, j]`（0 以上の整数、`i < j`）を持ちます。座標列はこの範囲から再抽出した値と一致させます。
+- `points_connected`: どの点を結んだ区間かを短く説明する `note` を持ちます。点そのものは `coordinates` に入れます。
+
+根拠不足の部分を推定で結ばないことが重要です。区間どうしの端点が離れていてもエラーにはせず、地図でも線をつなげません。座標列を補間して連続線にしないでください。`estimated` または `disputed` の区間を含む道では、利用者向けの注意を `description` に書きます。地図では `confirmed` を実線、`estimated` を破線、`disputed` を点線で描き、色だけに頼らず確実性を区別します。
+
+published の道には 1 件以上の `entity_type: "road"` claim が必要で、そのうち 1 件は `aspect: "location"` です。`valid_from_year` と `valid_to_year` の両方が null の場合は、時代を示す空でない `period_label` が必要です。両方の年がある場合は `valid_from_year` を `valid_to_year` 以前にします。
 
 検証の要点は次のとおりです。
 
@@ -57,8 +70,10 @@ claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geo
 - 日付は `date_precision` と一致する形式で、存在する日付です。`end_date` は `start_date` 以降です。
 - 出来事と `display_year` はシナリオの `start_year`〜`end_year` の範囲内です。
 - `steps` は 1 からの連番です。`event_slug` が null でない章は published の出来事だけを参照できますが、`publish_status: "draft"` のシナリオでは draft の出来事も参照できます。null の章はこの規則の対象外です。null の章でも `display_year` はシナリオの範囲内です。
-- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけです。
-- published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"` の claim を少なくとも 1 件持ちます。
+- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけ、`road_slugs` はシナリオ内の道だけです。published のシナリオの章は published の道だけを参照しますが、draft のシナリオでは draft の道も参照できます。
+- 道の slug はシナリオ内で一意、区間 id は道内で一意です。区間座標は地域の `validation_bounds` 内で 2 点以上、隣接する同一座標を含めません。
+- `dataset_extract` の `vertex_range` は 0 以上の整数で `i < j`、`points_connected` の `note` は空文字不可です。
+- published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"`、published の道は `aspect: "location"` の claim を少なくとも 1 件持ちます。
 - published の出来事が参照する史跡も published です。出典 URL は https で、`license` は必須です。
 
 生成と検証は次のコマンドで実行します。検証に失敗した場合は生成物を書きません。
@@ -67,7 +82,7 @@ claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geo
 npm run data:build
 ```
 
-生成物は `public/data/scenarios/<scenario-slug>.json`、`public/data/registry.json`、`seeds/<scenario-slug>.sql` です。公開用シナリオ JSON には published のシナリオだけが入り、その中でも published の史跡・出来事・steps と、それらの claim、claim が参照する出典だけが入ります。`registry.json` には地域一覧と公開シナリオの一覧（slug、title、summary、region_slug、開始・終了年）が入り、画面の地域切替と URL 解釈に使います。DB 用 SQL には draft のシナリオも入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON と registry.json を生成します。
+生成物は `public/data/scenarios/<scenario-slug>.json`、`public/data/registry.json`、`seeds/<scenario-slug>.sql` です。公開用シナリオ JSON には published のシナリオだけが入り、その中でも published の史跡・出来事・steps・歴史街道と、それらの claim、claim が参照する出典だけが入ります。draft の道は公開 JSON に出しません。`registry.json` には地域一覧と公開シナリオの一覧（slug、title、summary、region_slug、開始・終了年）が入り、画面の地域切替と URL 解釈に使います。道の件数や一覧は registry.json には入れません。DB 用 SQL には draft のシナリオも入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON と registry.json を生成します。
 
 preview 環境への投入は、マイグレーション適用後に担当者が次のコマンドで行います（このリポジトリでの作業時には実行しません）。
 
@@ -86,6 +101,8 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 
 シナリオ単位の公開状態は `migrations/20261215103000_add_scenario_publish_status.sql` で DB に追加します。`scenarios.publish_status` を `draft` / `published` に制約し、`public.get_scenario` が `published` でないシナリオを返さないようにしています。既存のマイグレーションは変更せず、追加マイグレーションとして適用してください。
 
+歴史街道は `migrations/20261215120000_add_historical_roads.sql` で DB に追加します。`historical_roads`（scenario ごとの `road_slug`、時代区分、年代、説明、segments jsonb、公開状態）、`feature_sources.road_id`、entity_type `road` を許す制約、および published の道を `roads` 配列として返す `public.get_scenario` を追加・更新します（道を一度も持たないシナリオでは、公開用静的 JSON と同様に `roads` キーを省略します）。segments の詳細な検証は seed 側で行い、DB では jsonb の配列であることだけを確認します。このマイグレーションは既存のマイグレーションの後に適用し、適用後に再生成した seed SQL を投入してください。preview への適用は担当者が行い、適用前に既存データの退避・確認をします。`feature_sources` の entity 制約は同名で作り直すため、適用中に古い seed SQL を投入しないでください。
+
 新しいシナリオを公開するまでの流れは次のとおりです。
 
 1. `data/seed/<scenario>.json` を `publish_status: "draft"` で作ります。
@@ -95,17 +112,17 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 
 ## 章の表示と自由探索
 
-章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と先頭の断面へ反映し、`profile_slugs` の空配列は断面を閉じる指定です。指定の無い項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
+章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と先頭の断面へ反映し、`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
 
-再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
+再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡・歴史街道をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
 
-型付きコマンドには従来の `select_step`（`seq`）に加えて `select_chapter`（`chapter_slug`）があります。表示中のシナリオに存在する章の slug だけを受理します。章の題から自然文を解釈する機能はまだ追加していません。
+型付きコマンドには従来の `select_step`（`seq`）に加えて `select_chapter`（`chapter_slug`）があります。表示中のシナリオに存在する章の slug だけを受理します。章の題から自然文を解釈する機能はまだ追加していません。テキストの「街道」「歴史街道」は、`historical-roads` を持つ地域ではそのレイヤー、江戸湾では従来の `edo-roads` を切り替えると解釈します。
 
 ## 地域レジストリと地図レイヤー
 
 `data/regions.json` は地域のデータの正です。地域ごとに表示名、説明、地図上部の注意書き、座標検証範囲（`validation_bounds`）、地図の移動範囲（`max_bounds`）、最小ズーム、初期カメラ、カメラプリセット、利用できるレイヤー、初期表示レイヤーを持ちます。スキーマと相互検証は `lib/history/regions.ts`、公開用 registry の検証は `lib/history/publicRegistry.ts` にあります。URL 指定がない場合の既定地域は `lib/history/defaults.ts` の `DEFAULT_REGION_SLUG` で変更できます。
 
-地図レイヤーの定義は `lib/map/layerCatalog.ts` にまとまっています。レイヤー ID は `hillshade`（陰影起伏）、`elevation-tint`（地域別の標高段彩）、`edo-coast`（江戸末期の海岸線）、`edo-roads`（江戸の主要街道）、`sites`（史跡）です。淡色地図は切替対象ではなく常時表示します。選択中の地域の `layer_ids` に含まれるレイヤーだけをスタイルと切替 UI に出すため、江戸湾以外の地域では江戸の海岸線・街道 GeoJSON を取得しません。出典表示も地域で使うレイヤーに対応するものだけに切り替わります。
+地図レイヤーの定義は `lib/map/layerCatalog.ts` にまとまっています。レイヤー ID は `hillshade`（陰影起伏）、`elevation-tint`（地域別の標高段彩）、`edo-coast`（江戸末期の海岸線）、`edo-roads`（江戸湾地域の静的な江戸の主要街道）、`historical-roads`（シナリオの歴史街道）、`sites`（史跡）です。`historical-roads` は `edo-roads` とは別レイヤーで、シナリオの road ごとの区間を 1 つの GeoJSON source に入れ、確実性ごとの line layer で線種を分けます。地図上の道をクリックすると、解説パネルに道の時代・説明・区間の確実性と出どころ、その道の claim を出します。淡色地図は切替対象ではなく常時表示します。選択中の地域の `layer_ids` に含まれるレイヤーだけをスタイルと切替 UI に出すため、江戸湾以外の地域では江戸の海岸線・静的街道 GeoJSON を取得しません。出典表示も地域で使うレイヤーに対応するものだけに切り替わり、ROIS-DS の江戸主要街道データセットから切り出した区間が `historical-roads` に表示されているときだけ、その出典を追加します。
 
 画面では `?region=<slug>&scenario=<slug>` で地域とシナリオを共有できます。不正な値は既定の地域・シナリオにフォールバックし、フィードバック欄に説明を表示します。
 
@@ -137,6 +154,26 @@ npm run data:terrain
 
 `npm run build:scenario-data`（`npm run data:build` と `prebuild` を含む）は断面定義と生成済み JSON を検証し、生成済みのものだけを `public/data/registry.json` の `terrain_profiles` に載せます。生成 JSON が未作成の断面は一覧に含めず、生成 JSON が壊れている場合はビルドを失敗させます。
 
+## ROIS-DS の街道線からの切り出しと検証
+
+ROIS-DS『江戸主要街道データセット』v4 の GeoPackage は `data-src/geopackage/edo-road-v4.gpkg` に置きます（gitignore 済みで、リポジトリには含めません）。テーブル `road_codh_260731` の `numbering`（`R001` など）と `geom` を、追加 npm 依存なしで Node.js 組み込みの `node:sqlite` で読みます。GeoPackage geometry header と LineString / MultiLineString の WKB を読む小さいパーサは `lib/roads/gpkg.ts` にあります。MultiLineString は、切り出し用の頂点番号を付けるときだけ、構成する LineString を順に連結した 1 つの頂点列として扱います。
+
+区間の切り出しは次のように実行します。
+
+```bash
+npm run roads:extract -- --numbering R001 --start 139.01061,35.17690 --end 139.04852,35.20231
+```
+
+出力は JSON で、`vertex_range`、座標列、頂点数、切り出し長（GRS80 の Vincenty 逆解法、メートル）、始点・終点それぞれの最近頂点までの距離を含みます。最近頂点までの距離が 200m を超えるとエラーです。`--max-snap-m` で上限を変えられ、`--gpkg` で別のファイルを指定できます。始点側の最近頂点が終点側より後ろにある場合でも、seed で必要な `i < j` を保つため頂点番号の小さい順に切り出し、`endpoints_swapped: true` で入れ替わったことを報告します。出力座標列は常に元の線の頂点順です。`roads:verify` はこの向きとだけ完全一致を確認するため、`dataset_extract` の seed には出力どおりの座標列を写し、逆向きに並べ替えないでください。
+
+seed に書いた `dataset_extract` 区間の検証は次のコマンドです。
+
+```bash
+npm run roads:verify
+```
+
+`data/seed/*.json` のすべての `origin.kind: "dataset_extract"` について、GeoPackage から `vertex_range` を再抽出し、小数第 7 位に丸めた座標が完全一致することを確認します。不一致があれば終了コード 1 です。GeoPackage がない環境では警告を出してスキップし、終了コード 0 です。大きなローカルデータに依存するため、`npm run data:build` からは呼びません。
+
 ## ローカルでの開発
 
 ```bash
@@ -161,7 +198,7 @@ npm run lint
 npm run build
 ```
 
-- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジックの中核を確認します。
+- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、歴史街道の検証・公開 JSON・SQL・GeoJSON と章選択、GeoPackage geometry の合成バイト列、頂点範囲の切り出しと再抽出検証、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジックの中核を確認します。
 - `npm run lint`: ESLint による静的検査です。
 - `npm run build`: 本番ビルドの確認です。
 
@@ -188,7 +225,7 @@ production 環境へのデプロイは、利用者の確認を得てから行っ
 - 地理院タイル（淡色地図、陰影起伏図）: 国土地理院コンテンツ利用規約に従い、出典表示と[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)へのリンクを付けて利用しています。
 - 地理院タイル（標高タイル（基盤地図情報数値標高モデル））: 3D 地形、地域別標高段彩、事前計算の地形断面に利用しています。加工した結果には「国土地理院『地理院タイル（標高タイル（基盤地図情報数値標高モデル））』を加工して作成」に相当する出典を表示し、利用規約へのリンクとして[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)を示しています。
 - 『江戸末期海岸線／水域データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000453、CC BY 4.0。関東周辺で切り抜き、簡略化して境界線に変換しています。
-- 『江戸主要街道データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000452、CC BY 4.0。関東周辺で切り抜いています。
+- 『江戸主要街道データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000452、CC BY 4.0。江戸湾の静的な背景レイヤーでは関東周辺で切り抜いています。歴史街道の `dataset_extract` で使う場合は、`origin.dataset` / `origin.feature` / `origin.vertex_range` に基づいて必要な区間だけを切り出し、表示中は同じ出典を示します。
 
 ## ライセンス
 

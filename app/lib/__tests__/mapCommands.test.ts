@@ -58,6 +58,34 @@ describe("parseTextToCommands", () => {
     ]);
   });
 
+
+  it("地域に応じて「街道」を江戸湾の edo-roads と歴史街道レイヤーに使い分ける", () => {
+    expect(parseTextToCommands("街道を表示して", parserOptions(undefined, tokyoBayRegion)).commands).toEqual([
+      {
+        name: "set_layers",
+        args: { layer_ids: ["edo-roads"], enabled: true },
+      },
+    ]);
+    expect(parseTextToCommands("歴史街道を表示して", parserOptions(undefined, tokyoBayRegion)).commands).toEqual([
+      {
+        name: "set_layers",
+        args: { layer_ids: ["edo-roads"], enabled: true },
+      },
+    ]);
+    expect(parseTextToCommands("街道を表示して", parserOptions(undefined, kamakuraRegion)).commands).toEqual([
+      {
+        name: "set_layers",
+        args: { layer_ids: ["historical-roads"], enabled: true },
+      },
+    ]);
+    expect(parseTextToCommands("歴史街道を消して", parserOptions(undefined, kamakuraRegion)).commands).toEqual([
+      {
+        name: "set_layers",
+        args: { layer_ids: ["historical-roads"], enabled: false },
+      },
+    ]);
+  });
+
   it("陰影と地形の語を hillshade レイヤーに対応づける", () => {
     expect(parseTextToCommands("陰影を出して", parserOptions()).commands[0]).toEqual({
       name: "set_layers",
@@ -137,6 +165,21 @@ describe("validateMapCommand", () => {
         name: "set_layers",
         args: { layer_ids: ["edo-coast", "edo-coast"], enabled: true },
       }).ok,
+    ).toBe(false);
+  });
+
+  it("historical-roads は地域で許可されているときだけ受理する", () => {
+    expect(
+      validateMapCommand(
+        { name: "set_layers", args: { layer_ids: ["historical-roads"], enabled: true } },
+        commandContext(kamakuraRegion),
+      ).ok,
+    ).toBe(true);
+    expect(
+      validateMapCommand(
+        { name: "set_layers", args: { layer_ids: ["historical-roads"], enabled: true } },
+        commandContext(tokyoBayRegion),
+      ).ok,
     ).toBe(false);
   });
 

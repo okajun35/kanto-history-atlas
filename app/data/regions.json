@@ -64,6 +64,7 @@
       "layer_ids": [
         "hillshade",
         "elevation-tint",
+        "historical-roads",
         "sites"
       ],
       "default_layer_ids": [
@@ -155,6 +156,7 @@
       "layer_ids": [
         "hillshade",
         "elevation-tint",
+        "historical-roads",
         "sites"
       ],
       "default_layer_ids": [
@@ -246,10 +248,12 @@
       "layer_ids": [
         "hillshade",
         "elevation-tint",
+        "historical-roads",
         "sites"
       ],
       "default_layer_ids": [
         "hillshade",
+        "historical-roads",
         "sites"
       ],
       "elevation_ramp": {

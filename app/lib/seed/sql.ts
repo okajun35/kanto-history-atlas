@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import type { ClaimSeed, SeedData, StepSeed } from "./schema";
+import type { ClaimSeed, RoadSeed, SeedData, StepSeed } from "./schema";
 
 export function escapeSqlString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
@@ -8,6 +8,10 @@ export function escapeSqlString(value: string): string {
 
 function sqlNullableText(value: string | null): string {
   return value === null ? "cast(null as text)" : escapeSqlString(value);
+}
+
+function sqlNullableInteger(value: number | null): string {
+  return value === null ? "cast(null as integer)" : String(value);
 }
 
 function sqlJsonb(value: unknown): string {
@@ -31,6 +35,10 @@ function scenarioStepSlug(scenarioSlug: string, step: StepSeed): string {
   return stableGeneratedSlug("scenario-step", [scenarioSlug, step.seq]);
 }
 
+function scenarioRoadSlug(scenarioSlug: string, road: Pick<RoadSeed, "slug">): string {
+  return stableGeneratedSlug("scenario-road", [scenarioSlug, road.slug]);
+}
+
 function stepChapterJson(step: StepSeed): Record<string, unknown> {
   const chapter: Record<string, unknown> = {};
   if (step.title !== undefined) chapter.title = step.title;
@@ -39,6 +47,7 @@ function stepChapterJson(step: StepSeed): Record<string, unknown> {
   if (step.layer_ids !== undefined) chapter.layer_ids = step.layer_ids;
   if (step.terrain_mode !== undefined) chapter.terrain_mode = step.terrain_mode;
   if (step.profile_slugs !== undefined) chapter.profile_slugs = step.profile_slugs;
+  if (step.road_slugs !== undefined) chapter.road_slugs = step.road_slugs;
   return chapter;
 }
 
@@ -82,6 +91,7 @@ export function buildSeedSql(seed: SeedData): string {
   const sortedEvents = [...seed.events].sort(
     (left, right) => compareText(left.start_date, right.start_date) || compareText(left.slug, right.slug),
   );
+  const sortedRoads = [...(seed.roads ?? [])].sort((left, right) => compareText(left.slug, right.slug));
   const sortedClaims = [...seed.claims].sort(
     (left, right) =>
       compareText(left.entity_type, right.entity_type) ||
@@ -179,6 +189,60 @@ on conflict (slug) do update set
   kind = excluded.kind,
   citation = excluded.citation;`);
   }
+
+  if (sortedRoads.length > 0) {
+    const rows = sortedRoads.map((road) => [
+      escapeSqlString(scenarioRoadSlug(seed.scenario.slug, road)),
+      escapeSqlString(road.slug),
+      escapeSqlString(road.name),
+      escapeSqlString(road.road_type),
+      escapeSqlString(road.period_label),
+      sqlNullableInteger(road.valid_from_year),
+      sqlNullableInteger(road.valid_to_year),
+      escapeSqlString(road.description),
+      sqlJsonb(road.segments),
+      escapeSqlString(road.publish_status),
+    ]);
+    sections.push(`insert into public.historical_roads (slug, scenario_id, road_slug, name, road_type, period_label, valid_from_year, valid_to_year, description, segments, publish_status)
+select
+  input.slug,
+  sc.id,
+  input.road_slug,
+  input.name,
+  input.road_type,
+  input.period_label,
+  input.valid_from_year,
+  input.valid_to_year,
+  input.description,
+  input.segments,
+  input.publish_status
+from (values
+${valuesRows(rows)}
+) as input(slug, road_slug, name, road_type, period_label, valid_from_year, valid_to_year, description, segments, publish_status)
+join public.scenarios as sc on sc.slug = ${scenarioSlug}
+on conflict (slug) do update set
+  scenario_id = excluded.scenario_id,
+  road_slug = excluded.road_slug,
+  name = excluded.name,
+  road_type = excluded.road_type,
+  period_label = excluded.period_label,
+  valid_from_year = excluded.valid_from_year,
+  valid_to_year = excluded.valid_to_year,
+  description = excluded.description,
+  segments = excluded.segments,
+  publish_status = excluded.publish_status;`);
+  }
+
+  sections.push(`with expected_road_slugs(slug) as (
+  ${singleColumnTextValues(sortedRoads.map((road) => road.slug))}
+)
+delete from public.historical_roads as hr
+where hr.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
+  and not exists (
+    select 1
+    from expected_road_slugs as expected
+    where expected.slug = hr.road_slug
+  );`);
 
   if (sortedEvents.length > 0) {
     const rows = sortedEvents.map((event) => [
@@ -312,13 +376,14 @@ where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug =
       escapeSqlString(claim.claim_type),
       sqlNullableText(claim.profile_slug ?? null),
     ]);
-    sections.push(`insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, source_id, aspect, locator, assertion, certainty, claim_type, profile_slug)
+    sections.push(`insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, road_id, source_id, aspect, locator, assertion, certainty, claim_type, profile_slug)
 select
   input.slug,
   input.entity_type,
   site.id,
   event.id,
   step_row.id,
+  road.id,
   source.id,
   input.aspect,
   input.locator,
@@ -337,11 +402,14 @@ left join public.historical_events as event
   on event.slug = input.entity_slug and input.entity_type = 'event'
 left join public.scenario_steps as step_row
   on step_row.chapter_slug = input.entity_slug and input.entity_type = 'step' and step_row.scenario_id = scenario.id
+left join public.historical_roads as road
+  on road.road_slug = input.entity_slug and input.entity_type = 'road' and road.scenario_id = scenario.id
 on conflict (slug) do update set
   entity_type = excluded.entity_type,
   site_id = excluded.site_id,
   event_id = excluded.event_id,
   step_id = excluded.step_id,
+  road_id = excluded.road_id,
   source_id = excluded.source_id,
   aspect = excluded.aspect,
   locator = excluded.locator,
@@ -355,18 +423,22 @@ on conflict (slug) do update set
   ${singleColumnTextValues(sortedClaims.map((claim, index) => featureSourceSlug(claim, index)))}
 ),
 scenario_entities as (
-  select hs.id as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id
+  select hs.id as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id, cast(null as bigint) as road_id
   from public.scenario_sites as ss
   join public.historical_sites as hs on hs.id = ss.site_id
   where ss.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
   union all
-  select cast(null as bigint) as site_id, he.id as event_id, cast(null as bigint) as step_id
+  select cast(null as bigint) as site_id, he.id as event_id, cast(null as bigint) as step_id, cast(null as bigint) as road_id
   from public.historical_events as he
   where he.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
   union all
-  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, st.id as step_id
+  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, st.id as step_id, cast(null as bigint) as road_id
   from public.scenario_steps as st
   where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
+  union all
+  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id, hr.id as road_id
+  from public.historical_roads as hr
+  where hr.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
 )
 delete from public.feature_sources as fs
 where (
@@ -384,6 +456,11 @@ where (
     select 1
     from scenario_entities as se
     where se.step_id = fs.step_id
+  )
+  or exists (
+    select 1
+    from scenario_entities as se
+    where se.road_id = fs.road_id
   )
 )
   and not exists (

@@ -28,7 +28,8 @@ const LAYER_KEYWORDS: ReadonlyArray<{ layerId: LayerId; keywords: string[] }> = 
   { layerId: "hillshade", keywords: ["陰影", "地形"] },
   { layerId: "elevation-tint", keywords: ["標高", "段彩"] },
   { layerId: "edo-coast", keywords: ["海岸線"] },
-  { layerId: "edo-roads", keywords: ["街道"] },
+  { layerId: "edo-roads", keywords: [] },
+  { layerId: "historical-roads", keywords: [] },
   { layerId: "sites", keywords: ["史跡"] },
 ];
 
@@ -67,16 +68,36 @@ interface SiteMatch {
   siteOrder: number;
 }
 
+function keywordStopRequested(text: string, keyword: string): boolean {
+  let searchFrom = 0;
+  while (searchFrom < text.length) {
+    const keywordIndex = text.indexOf(keyword, searchFrom);
+    if (keywordIndex < 0) return false;
+    const afterKeyword = text.slice(keywordIndex + keyword.length);
+    if (/^[^。、，,]{0,8}止めて/.test(afterKeyword)) return true;
+    searchFrom = keywordIndex + keyword.length;
+  }
+  return false;
+}
+
 function layerStopRequested(text: string, layerIds: readonly LayerId[]): boolean {
   return layerIds.some((layerId) => {
     const entry = LAYER_KEYWORDS.find((candidate) => candidate.layerId === layerId);
-    return entry?.keywords.some((keyword) => {
-      const keywordIndex = text.indexOf(keyword);
-      if (keywordIndex < 0) return false;
-      const afterKeyword = text.slice(keywordIndex + keyword.length);
-      return /^[^。、，,]{0,8}止めて/.test(afterKeyword);
-    });
+    return entry?.keywords.some((keyword) => keywordStopRequested(text, keyword));
   });
+}
+
+function roadLayerCommandTargets(text: string, region: Region | undefined): LayerId[] {
+  const mentionsHistoricalRoads = text.includes("歴史街道");
+  const mentionsRoads = mentionsHistoricalRoads || text.includes("街道");
+  if (!mentionsRoads) return [];
+  const hasHistoricalRoads = region?.layer_ids.includes("historical-roads") === true;
+  if (hasHistoricalRoads) return ["historical-roads"];
+  return ["edo-roads"];
+}
+
+function roadLayerStopRequested(text: string, layerIds: readonly LayerId[]): boolean {
+  return layerIds.some((layerId) => layerId === "edo-roads" || layerId === "historical-roads") && keywordStopRequested(text, "街道");
 }
 
 function playbackCommands(text: string, skipWeakPause: boolean): MapCommand[] {
@@ -379,7 +400,10 @@ export function parseTextToCommands(text: string, options: TextCommandParseOptio
       return true;
     });
   });
-  const layerStopped = layerStopRequested(normalized, layerIds);
+  for (const roadLayerId of roadLayerCommandTargets(normalized, options.region)) {
+    if (!layerIds.includes(roadLayerId)) layerIds.push(roadLayerId);
+  }
+  const layerStopped = layerStopRequested(normalized, layerIds) || roadLayerStopRequested(normalized, layerIds);
   const enabled = !NEGATIVE_PATTERN.test(normalized) && !layerStopped;
 
   if (layerIds.length > 0) {

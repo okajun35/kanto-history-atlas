@@ -49,7 +49,7 @@ function yearOf(date: string): number {
   return Number(date.slice(0, 4));
 }
 
-function pushUniqueSlugErrors(records: readonly { slug: string }[], kind: "sources" | "sites" | "events", errors: ValidationIssue[]): void {
+function pushUniqueSlugErrors(records: readonly { slug: string }[], kind: "sources" | "sites" | "events" | "roads", errors: ValidationIssue[]): void {
   const firstIndexBySlug = new Map<string, number>();
   records.forEach((record, index) => {
     const firstIndex = firstIndexBySlug.get(record.slug);
@@ -109,6 +109,19 @@ export function validateSeedData(
         );
       }
     });
+
+    (data.roads ?? []).forEach((road, roadIndex) => {
+      road.segments.forEach((segment, segmentIndex) => {
+        segment.coordinates.forEach((coordinate, coordinateIndex) => {
+          if (!pointInBounds(coordinate, region.validation_bounds)) {
+            add(
+              `roads[${roadIndex}].segments[${segmentIndex}].coordinates[${coordinateIndex}]`,
+              `道 "${road.slug}" の区間 "${segment.id}" の座標 [${coordinate.join(", ")}] は地域 "${region.slug}" の検証範囲（${validationBoundsText}）の外です`,
+            );
+          }
+        });
+      });
+    });
   }
 
   if (data.scenario.start_year > data.scenario.end_year) {
@@ -118,11 +131,76 @@ export function validateSeedData(
   pushUniqueSlugErrors(data.sources, "sources", errors);
   pushUniqueSlugErrors(data.sites, "sites", errors);
   pushUniqueSlugErrors(data.events, "events", errors);
+  pushUniqueSlugErrors(data.roads ?? [], "roads", errors);
+
+  (data.roads ?? []).forEach((road, roadIndex) => {
+    const roadPath = `roads[${roadIndex}]`;
+    const seenSegmentIds = new Map<string, number>();
+    road.segments.forEach((segment, segmentIndex) => {
+      const segmentPath = `${roadPath}.segments[${segmentIndex}]`;
+      const firstSegmentIndex = seenSegmentIds.get(segment.id);
+      if (firstSegmentIndex === undefined) {
+        seenSegmentIds.set(segment.id, segmentIndex);
+      } else {
+        add(`${segmentPath}.id`, `区間 id "${segment.id}" は roads[${roadIndex}].segments[${firstSegmentIndex}] と重複しています`);
+      }
+
+      for (let coordinateIndex = 1; coordinateIndex < segment.coordinates.length; coordinateIndex += 1) {
+        const previous = segment.coordinates[coordinateIndex - 1];
+        const current = segment.coordinates[coordinateIndex];
+        if (previous[0] === current[0] && previous[1] === current[1]) {
+          add(
+            `${segmentPath}.coordinates[${coordinateIndex}]`,
+            `区間 "${segment.id}" の隣接する座標が同一です。座標列は重複する隣接点を含めないでください`,
+          );
+        }
+      }
+
+      if (segment.origin.kind === "dataset_extract") {
+        const [startVertex, endVertex] = segment.origin.vertex_range;
+        if (startVertex < 0) {
+          add(
+            `${segmentPath}.origin.vertex_range`,
+            `vertex_range の頂点番号は 0 以上の整数にしてください（現在: [${startVertex}, ${endVertex}]）`,
+          );
+        }
+        if (startVertex >= endVertex) {
+          add(
+            `${segmentPath}.origin.vertex_range`,
+            `vertex_range は小さい頂点番号を先にした整数の組（i < j）にしてください（現在: [${startVertex}, ${endVertex}]）`,
+          );
+        }
+      }
+    });
+
+    if (road.segments.some((segment) => segment.certainty === "estimated" || segment.certainty === "disputed") && road.description.trim().length === 0) {
+      add(
+        `${roadPath}.description`,
+        `推定または諸説ありの区間を含む道 "${road.slug}" には、利用者向けの注意を description に書いてください`,
+      );
+    }
+
+    if (road.valid_from_year !== null && road.valid_to_year !== null && road.valid_from_year > road.valid_to_year) {
+      add(
+        `${roadPath}.valid_to_year`,
+        `道 "${road.slug}" の valid_to_year は valid_from_year 以降の年にしてください（現在: ${road.valid_from_year}〜${road.valid_to_year}）`,
+      );
+    }
+
+    if (road.publish_status === "published" && road.valid_from_year === null && road.valid_to_year === null && road.period_label.trim().length === 0) {
+      add(
+        `${roadPath}.period_label`,
+        `published の道 "${road.slug}" は valid_from_year / valid_to_year の両方が null の場合、時代を示す period_label が必要です`,
+      );
+    }
+  });
 
   const siteSlugs = new Set(data.sites.map((site) => site.slug));
   const eventSlugs = new Set(data.events.map((event) => event.slug));
   const sourceSlugs = new Set(data.sources.map((source) => source.slug));
   const stepSlugs = new Set(data.steps.flatMap((step) => (step.slug === undefined ? [] : [step.slug])));
+  const roadSlugs = new Set((data.roads ?? []).map((road) => road.slug));
+  const roadBySlug = new Map((data.roads ?? []).map((road) => [road.slug, road]));
   const siteBySlug = new Map(data.sites.map((site) => [site.slug, site]));
   const eventBySlug = new Map(data.events.map((event) => [event.slug, event]));
   const sourceBySlug = new Map(data.sources.map((source) => [source.slug, source]));
@@ -257,6 +335,23 @@ export function validateSeedData(
         }
       });
     }
+
+    if (step.road_slugs) {
+      const seenRoadSlugs = new Set<string>();
+      step.road_slugs.forEach((roadSlug, roadIndex) => {
+        const roadPath = `${path}.road_slugs[${roadIndex}]`;
+        if (seenRoadSlugs.has(roadSlug)) {
+          add(roadPath, `道 "${roadSlug}" が重複しています`);
+        }
+        seenRoadSlugs.add(roadSlug);
+        const road = roadBySlug.get(roadSlug);
+        if (!road) {
+          add(roadPath, `参照先の道 "${roadSlug}" が存在しません`);
+        } else if ((data.scenario.publish_status ?? "published") === "published" && road.publish_status !== "published") {
+          add(roadPath, `published のシナリオでは、steps は published の道だけを参照できます（"${roadSlug}" は ${road.publish_status}）`);
+        }
+      });
+    }
   });
 
   data.claims.forEach((claim, index) => {
@@ -266,7 +361,9 @@ export function validateSeedData(
         ? siteSlugs.has(claim.entity_slug)
         : claim.entity_type === "event"
           ? eventSlugs.has(claim.entity_slug)
-          : stepSlugs.has(claim.entity_slug);
+          : claim.entity_type === "step"
+            ? stepSlugs.has(claim.entity_slug)
+            : roadSlugs.has(claim.entity_slug);
     if (!entityExists) {
       add(`${path}.entity_slug`, `参照先の ${claim.entity_type} "${claim.entity_slug}" が存在しません`);
     }
@@ -313,6 +410,17 @@ export function validateSeedData(
     }
     if (!claims.some((claim) => claim.aspect === "date")) {
       add(`events[${index}]`, `published の出来事 "${event.slug}" は aspect "date" の claim が必要です`);
+    }
+  });
+
+  (data.roads ?? []).forEach((road, index) => {
+    if (road.publish_status !== "published") return;
+    const claims = data.claims.filter((claim) => claim.entity_type === "road" && claim.entity_slug === road.slug);
+    if (claims.length === 0) {
+      add(`roads[${index}]`, `published の道 "${road.slug}" は 1 件以上の claim が必要です`);
+    }
+    if (!claims.some((claim) => claim.aspect === "location")) {
+      add(`roads[${index}]`, `published の道 "${road.slug}" は aspect "location" の claim が必要です`);
     }
   });
 

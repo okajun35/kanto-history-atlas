@@ -183,7 +183,7 @@ describe("buildSeedSql", () => {
     expect(sql).toContain("O''Neil の架空の章");
     expect(sql).toContain('\"question\":\"なぜ架空の地形なのか？\"');
     expect(sql).toContain('\"terrain_mode\":\"3d\"');
-    expect(sql).toContain("insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, source_id");
+    expect(sql).toContain("insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, road_id, source_id");
     expect(sql).toContain("step_row.chapter_slug = input.entity_slug");
     expect(sql).toContain("'geographic_observation'");
     expect(sql).toContain("'tokyo-test-profile'");

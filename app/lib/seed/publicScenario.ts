@@ -49,6 +49,22 @@ function sortSteps(steps: SeedData["steps"]): SeedData["steps"] {
     .sort((left, right) => left.seq - right.seq);
 }
 
+function sortRoads(roads: NonNullable<SeedData["roads"]>): NonNullable<SeedData["roads"]> {
+  return roads
+    .map((road) => ({
+      ...road,
+      segments: road.segments.map((segment) => ({
+        ...segment,
+        coordinates: segment.coordinates.map((coordinate) => [...coordinate] as [number, number]),
+        origin:
+          segment.origin.kind === "dataset_extract"
+            ? { ...segment.origin, vertex_range: [...segment.origin.vertex_range] as [number, number] }
+            : { ...segment.origin },
+      })),
+    }))
+    .sort((left, right) => compareText(left.slug, right.slug));
+}
+
 function cloneScenario(scenario: SeedData["scenario"]): SeedData["scenario"] {
   return {
     ...scenario,
@@ -72,13 +88,18 @@ export function buildPublicScenario(seed: SeedData): SeedData {
   const events = sortEvents(seed.events.filter((event) => publishedEventSlugs.has(event.slug)));
   const steps = sortSteps(seed.steps.filter((step) => step.event_slug === null || publishedEventSlugs.has(step.event_slug)));
   const publishedStepSlugs = new Set(steps.flatMap((step) => (step.slug === undefined ? [] : [step.slug])));
+  const publishedRoadSlugs = new Set(
+    (seed.roads ?? []).filter((road) => road.publish_status === "published").map((road) => road.slug),
+  );
   const claims = sortClaims(
     seed.claims.filter((claim) =>
       claim.entity_type === "site"
         ? publishedSiteSlugs.has(claim.entity_slug)
         : claim.entity_type === "event"
           ? publishedEventSlugs.has(claim.entity_slug)
-          : publishedStepSlugs.has(claim.entity_slug),
+          : claim.entity_type === "step"
+            ? publishedStepSlugs.has(claim.entity_slug)
+            : publishedRoadSlugs.has(claim.entity_slug),
     ),
   );
 
@@ -88,7 +109,7 @@ export function buildPublicScenario(seed: SeedData): SeedData {
     .map((source) => ({ ...source }))
     .sort((left, right) => compareText(left.slug, right.slug));
 
-  return {
+  const result: SeedData = {
     scenario: cloneScenario(seed.scenario),
     sources,
     sites,
@@ -96,10 +117,14 @@ export function buildPublicScenario(seed: SeedData): SeedData {
     steps,
     claims,
   };
+  if (seed.roads !== undefined) {
+    result.roads = sortRoads(seed.roads.filter((road) => publishedRoadSlugs.has(road.slug)));
+  }
+  return result;
 }
 
 export function buildDraftScenario(seed: SeedData): SeedData {
-  return {
+  const result: SeedData = {
     scenario: cloneScenario(seed.scenario),
     sources: seed.sources.map((source) => ({ ...source })).sort((left, right) => compareText(left.slug, right.slug)),
     sites: sortSites(seed.sites),
@@ -107,4 +132,6 @@ export function buildDraftScenario(seed: SeedData): SeedData {
     steps: sortSteps(seed.steps),
     claims: sortClaims(seed.claims),
   };
+  if (seed.roads !== undefined) result.roads = sortRoads(seed.roads);
+  return result;
 }
