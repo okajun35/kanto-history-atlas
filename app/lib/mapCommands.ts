@@ -1,8 +1,9 @@
-export const LAYER_IDS = ["hillshade", "edo-coast", "edo-roads", "sites"] as const;
-export type LayerId = (typeof LAYER_IDS)[number];
+import { LAYER_IDS, type LayerId } from "./map/layerCatalog";
 
-export const CAMERA_PRESETS = ["tokyo-bay", "kanto"] as const;
-export type CameraPreset = (typeof CAMERA_PRESETS)[number];
+export { LAYER_IDS };
+export type { LayerId };
+
+export type CameraPreset = string;
 
 export const PLAYBACK_ACTIONS = ["play", "pause", "next", "prev"] as const;
 export type PlaybackAction = (typeof PLAYBACK_ACTIONS)[number];
@@ -15,6 +16,10 @@ export type MapCommand =
   | {
       name: "fly_to_preset";
       args: { preset: CameraPreset };
+    }
+  | {
+      name: "select_region";
+      args: { region_slug: string };
     }
   | {
       name: "control_playback";
@@ -32,6 +37,9 @@ export type MapCommand =
 export interface MapCommandValidationContext {
   stepSeqs?: readonly number[];
   siteSlugs?: readonly string[];
+  layerIds?: readonly LayerId[];
+  cameraPresets?: readonly string[];
+  regionSlugs?: readonly string[];
 }
 
 export type ValidationResult =
@@ -41,6 +49,7 @@ export type ValidationResult =
 export interface MapActions {
   setLayers(layerIds: LayerId[], enabled: boolean): void;
   flyToPreset(preset: CameraPreset): void;
+  selectRegion?(regionSlug: string): void;
   controlPlayback?(action: PlaybackAction): void;
   selectStep?(seq: number): void;
   focusSite?(siteSlug: string): void;
@@ -62,7 +71,7 @@ function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
   return Object.keys(value).every((key) => keys.includes(key)) && keys.every((key) => key in value);
 }
 
-function validateSetLayers(args: unknown): ValidationResult {
+function validateSetLayers(args: unknown, context: MapCommandValidationContext): ValidationResult {
   if (!isRecord(args) || !hasOnlyKeys(args, ["layer_ids", "enabled"])) {
     return reject("set_layers の引数は layer_ids と enabled だけです");
   }
@@ -78,6 +87,12 @@ function validateSetLayers(args: unknown): ValidationResult {
   if (new Set(args.layer_ids).size !== args.layer_ids.length) {
     return reject("layer_ids に重複があります");
   }
+  if (context.layerIds) {
+    const outsideRegion = args.layer_ids.find((layerId) => !context.layerIds?.includes(layerId as LayerId));
+    if (outsideRegion !== undefined) {
+      return reject(`選択中の地域では利用できないレイヤー ID です: ${String(outsideRegion)}`);
+    }
+  }
   if (typeof args.enabled !== "boolean") {
     return reject("enabled は boolean である必要があります");
   }
@@ -90,16 +105,41 @@ function validateSetLayers(args: unknown): ValidationResult {
   };
 }
 
-function validateFlyToPreset(args: unknown): ValidationResult {
+function validateFlyToPreset(args: unknown, context: MapCommandValidationContext): ValidationResult {
   if (!isRecord(args) || !hasOnlyKeys(args, ["preset"])) {
     return reject("fly_to_preset の引数は preset だけです");
   }
-  if (typeof args.preset !== "string" || !CAMERA_PRESETS.includes(args.preset as CameraPreset)) {
-    return reject(`許可されていないカメラプリセットです: ${String(args.preset)}`);
+  if (typeof args.preset !== "string" || args.preset.length === 0) {
+    return reject("preset は空でない文字列である必要があります");
+  }
+  if (!context.cameraPresets) {
+    return reject("fly_to_preset を検証するには地域のカメラプリセットの一覧が必要です");
+  }
+  if (!context.cameraPresets.includes(args.preset)) {
+    return reject(`選択中の地域では利用できないカメラプリセットです: ${args.preset}`);
   }
   return {
     ok: true,
-    command: { name: "fly_to_preset", args: { preset: args.preset as CameraPreset } },
+    command: { name: "fly_to_preset", args: { preset: args.preset } },
+  };
+}
+
+function validateSelectRegion(args: unknown, context: MapCommandValidationContext): ValidationResult {
+  if (!isRecord(args) || !hasOnlyKeys(args, ["region_slug"])) {
+    return reject("select_region の引数は region_slug だけです");
+  }
+  if (typeof args.region_slug !== "string" || args.region_slug.length === 0) {
+    return reject("region_slug は空でない文字列である必要があります");
+  }
+  if (!context.regionSlugs) {
+    return reject("select_region を検証するには登録済み地域の一覧が必要です");
+  }
+  if (!context.regionSlugs.includes(args.region_slug)) {
+    return reject(`登録されていない地域です: ${args.region_slug}`);
+  }
+  return {
+    ok: true,
+    command: { name: "select_region", args: { region_slug: args.region_slug } },
   };
 }
 
@@ -159,10 +199,13 @@ export function validateMapCommand(input: unknown, context: MapCommandValidation
     return reject("コマンドは name と args を持つオブジェクトである必要があります");
   }
   if (input.name === "set_layers") {
-    return validateSetLayers(input.args);
+    return validateSetLayers(input.args, context);
   }
   if (input.name === "fly_to_preset") {
-    return validateFlyToPreset(input.args);
+    return validateFlyToPreset(input.args, context);
+  }
+  if (input.name === "select_region") {
+    return validateSelectRegion(input.args, context);
   }
   if (input.name === "control_playback") {
     return validateControlPlayback(input.args);
@@ -193,6 +236,9 @@ export class MapController {
       this.actions.setLayers(command.args.layer_ids, command.args.enabled);
     } else if (command.name === "fly_to_preset") {
       this.actions.flyToPreset(command.args.preset);
+    } else if (command.name === "select_region") {
+      if (!this.actions.selectRegion) return { status: "rejected", reason: "地域選択は現在利用できません" };
+      this.actions.selectRegion(command.args.region_slug);
     } else if (command.name === "control_playback") {
       if (!this.actions.controlPlayback) return { status: "rejected", reason: "再生操作は現在利用できません" };
       this.actions.controlPlayback(command.args.action);

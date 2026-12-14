@@ -7,6 +7,7 @@ function testScenario(): SeedData {
   return {
     scenario: {
       slug: "playback-test",
+      region_slug: "tokyo-bay",
       title: "再生テスト用シナリオ",
       summary: "実在の史実を表さない fixture",
       start_year: 1853,

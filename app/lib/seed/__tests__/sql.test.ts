@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { buildSeedSql, escapeSqlString } from "../sql";
 import { validateSeedData, type SeedData } from "../validate";
+import { testRegionRegistry } from "./regionFixtures";
 
 function seedWithQuotes(): SeedData {
   const input = {
     scenario: {
       slug: "test-scenario",
+      region_slug: "tokyo-bay",
       title: "O'Neil の検証用シナリオ",
       summary: "引用符 ' を含む架空データ",
       start_year: 1853,
@@ -64,7 +66,7 @@ function seedWithQuotes(): SeedData {
       },
     ],
   };
-  const result = validateSeedData(input);
+  const result = validateSeedData(input, testRegionRegistry());
   if (!result.ok) throw new Error(`fixture must be valid: ${JSON.stringify(result.errors)}`);
   return result.data;
 }
@@ -73,6 +75,7 @@ function emptySeed(): SeedData {
   const result = validateSeedData({
     scenario: {
       slug: "empty-scenario",
+      region_slug: "tokyo-bay",
       title: "空の検証用シナリオ",
       summary: "",
       start_year: 1853,
@@ -84,7 +87,7 @@ function emptySeed(): SeedData {
     events: [],
     steps: [],
     claims: [],
-  });
+  }, testRegionRegistry());
   if (!result.ok) throw new Error("empty fixture must be valid");
   return result.data;
 }

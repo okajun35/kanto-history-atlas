@@ -3,8 +3,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kanto History Atlas Phase 0",
-  description: "江戸末期の海岸線と街道を重ねた関東の歴史地図技術検証",
+  title: "History in Terrain",
+  description: "鎌倉・京都・箱根などの歴史を地形から読み解く地図アプリケーション",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
