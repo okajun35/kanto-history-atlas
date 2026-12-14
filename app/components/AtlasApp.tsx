@@ -16,6 +16,7 @@ import ScenarioPanel from "@/components/ScenarioPanel";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
 import { useAtlasMap } from "@/hooks/useAtlasMap";
+import { useChapterDisplay } from "@/hooks/useChapterDisplay";
 import { useAtlasRegistry } from "@/hooks/useAtlasRegistry";
 import { useElevationProfile } from "@/hooks/useElevationProfile";
 import { useProfileMapSync, type ProfileHighlightState } from "@/hooks/useProfileMapSync";
@@ -23,6 +24,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
+import { shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
 import { defaultLayerVisibility, type LayerVisibility } from "@/lib/map/layerState";
 import type { TerrainMode } from "@/lib/mapCommands";
 
@@ -42,13 +44,27 @@ export default function AtlasApp() {
         ? layerSelection.layers
         : defaultLayerVisibility(region);
 
+  const { scenario, playback, playerRef, scenarioLoadState } = useScenarioPlayer(registry, selection);
+
+  const pauseForFreeExploration = useCallback(() => {
+    const player = playerRef.current;
+    if (player && shouldPauseForFreeExploration(player.getState().playing, true)) player.pause();
+  }, [playerRef]);
+
   const [terrainMode, setTerrainModeState] = useState<TerrainMode>("2d");
   const [terrainExaggeration, setTerrainExaggeration] = useState(1.5);
   const [terrainFeedback, setTerrainFeedback] = useState<string | null>(null);
-  const handleTerrainModeChange = useCallback((mode: TerrainMode) => {
+  const applyTerrainMode = useCallback((mode: TerrainMode) => {
     setTerrainModeState(mode);
     setTerrainFeedback(null);
   }, []);
+  const handleTerrainModeChange = useCallback(
+    (mode: TerrainMode) => {
+      pauseForFreeExploration();
+      applyTerrainMode(mode);
+    },
+    [applyTerrainMode, pauseForFreeExploration],
+  );
   const profilesForRegion = useMemo(
     () => registry?.terrain_profiles.filter((profile) => profile.region_slug === region?.slug) ?? [],
     [registry, region?.slug],
@@ -58,10 +74,41 @@ export default function AtlasApp() {
   const activeProfileSlug = profilesForRegion.some((profile) => profile.slug === requestedProfileSlug)
     ? requestedProfileSlug
     : null;
+
+  const applyElevationProfileSelection = useCallback(
+    (profileSlug: string | null) => {
+      if (!region || !profileSlug) {
+        setProfileSelection(null);
+        return;
+      }
+      setProfileSelection({ regionSlug: region.slug, profileSlug });
+    },
+    [region],
+  );
+  const selectElevationProfile = useCallback(
+    (profileSlug: string | null) => {
+      pauseForFreeExploration();
+      applyElevationProfileSelection(profileSlug);
+    },
+    [applyElevationProfileSelection, pauseForFreeExploration],
+  );
+  const applyLayerVisibility = useCallback(
+    (nextLayers: LayerVisibility) => {
+      if (region) setLayerSelection({ regionSlug: region.slug, layers: nextLayers });
+    },
+    [region],
+  );
+  const changeLayersFromUser = useCallback(
+    (nextLayers: LayerVisibility) => {
+      pauseForFreeExploration();
+      applyLayerVisibility(nextLayers);
+    },
+    [applyLayerVisibility, pauseForFreeExploration],
+  );
+
   const includeDemAttribution = terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null;
 
   const { mapRef, mapReady } = useAtlasMap({ containerRef, region, reducedMotion, includeDemAttribution });
-  const { scenario, playback, playerRef, scenarioLoadState } = useScenarioPlayer(registry, selection);
 
   useScenarioMapSync({
     mapRef,
@@ -71,7 +118,6 @@ export default function AtlasApp() {
     scenario,
     playback,
     playerRef,
-    reducedMotion,
   });
 
   const handleDemFailure = useCallback(() => {
@@ -82,9 +128,9 @@ export default function AtlasApp() {
         : "標高タイルを繰り返し取得できなかったため、標高段彩を無効にしました。事前計算済みの断面図と2D地図は引き続き利用できます。",
     );
     if (region && layers?.["elevation-tint"]) {
-      setLayerSelection({ regionSlug: region.slug, layers: { ...layers, "elevation-tint": false } });
+      applyLayerVisibility({ ...layers, "elevation-tint": false });
     }
-  }, [layers, region, terrainMode]);
+  }, [applyLayerVisibility, layers, region, terrainMode]);
 
   useTerrainMapSync({
     mapRef,
@@ -97,23 +143,24 @@ export default function AtlasApp() {
     onDemFailure: handleDemFailure,
   });
 
+  const applyChapterDisplay = useChapterDisplay({
+    playback,
+    region,
+    layers,
+    mapRef,
+    mapReady,
+    reducedMotion,
+    onLayersChange: applyLayerVisibility,
+    setTerrainMode: applyTerrainMode,
+    showElevationProfile: applyElevationProfileSelection,
+  });
+
   const {
     profile: elevationProfile,
     loadState: elevationProfileLoadState,
     errorMessage: elevationProfileError,
   } = useElevationProfile(activeProfileSlug);
   const [profileHighlight, setProfileHighlight] = useState<ProfileHighlightState | null>(null);
-
-  const selectElevationProfile = useCallback(
-    (profileSlug: string | null) => {
-      if (!region || !profileSlug) {
-        setProfileSelection(null);
-        return;
-      }
-      setProfileSelection({ regionSlug: region.slug, profileSlug });
-    },
-    [region],
-  );
 
   const handleChartProfileHighlight = useCallback(
     (sampleIndex: number | null) => {
@@ -160,13 +207,10 @@ export default function AtlasApp() {
     playerRef,
     reducedMotion,
     selectRegion,
-    onLayersChange(nextLayers) {
-      if (region) setLayerSelection({ regionSlug: region.slug, layers: nextLayers });
-    },
+    onLayersChange: changeLayersFromUser,
     setTerrainMode: handleTerrainModeChange,
-    showElevationProfile(profileSlug) {
-      selectElevationProfile(profileSlug);
-    },
+    showElevationProfile: selectElevationProfile,
+    prepareChapterDisplay: applyChapterDisplay,
   });
 
   const feedback =
@@ -206,7 +250,8 @@ export default function AtlasApp() {
             layers={layers}
             onChangeLayer={(layerId, enabled) => {
               if (layerId === "elevation-tint" && enabled) setTerrainFeedback(null);
-              setLayerSelection({ regionSlug: region.slug, layers: { ...layers, [layerId]: enabled } });
+              pauseForFreeExploration();
+              applyLayerVisibility({ ...layers, [layerId]: enabled });
             }}
           />
         )}
@@ -250,7 +295,7 @@ export default function AtlasApp() {
           errorMessage={elevationProfileError}
           highlightedSampleIndex={highlightedProfileSampleIndex}
           onChartHighlight={handleChartProfileHighlight}
-          onClose={() => setProfileSelection(null)}
+          onClose={() => selectElevationProfile(null)}
           hasTimeline={Boolean(playback)}
         />
       )}
@@ -259,6 +304,7 @@ export default function AtlasApp() {
           scenario={scenario}
           playback={playback}
           onClearSiteSelection={playbackControls.clearSiteSelection}
+          onShowProfile={selectElevationProfile}
         />
       )}
       {playback && (

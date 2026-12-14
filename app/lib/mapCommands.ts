@@ -33,6 +33,10 @@ export type MapCommand =
       args: { seq: number };
     }
   | {
+      name: "select_chapter";
+      args: { chapter_slug: string };
+    }
+  | {
       name: "focus_site";
       args: { site_slug: string };
     }
@@ -47,6 +51,7 @@ export type MapCommand =
 
 export interface MapCommandValidationContext {
   stepSeqs?: readonly number[];
+  chapterSlugs?: readonly string[];
   siteSlugs?: readonly string[];
   layerIds?: readonly LayerId[];
   cameraPresets?: readonly string[];
@@ -64,6 +69,7 @@ export interface MapActions {
   selectRegion?(regionSlug: string): void;
   controlPlayback?(action: PlaybackAction): void;
   selectStep?(seq: number): void;
+  selectChapter?(chapterSlug: string): void;
   focusSite?(siteSlug: string): void;
   setTerrainMode?(mode: TerrainMode): void;
   showElevationProfile?(profileId: string): void;
@@ -189,6 +195,26 @@ function validateSelectStep(args: unknown, context: MapCommandValidationContext)
   };
 }
 
+
+function validateSelectChapter(args: unknown, context: MapCommandValidationContext): ValidationResult {
+  if (!isRecord(args) || !hasOnlyKeys(args, ["chapter_slug"])) {
+    return reject("select_chapter の引数は chapter_slug だけです");
+  }
+  if (!context.chapterSlugs || context.chapterSlugs.length === 0) {
+    return reject("select_chapter を検証するには存在する章の chapter_slug の一覧が必要です");
+  }
+  if (typeof args.chapter_slug !== "string" || args.chapter_slug.length === 0) {
+    return reject("chapter_slug は空でない文字列である必要があります");
+  }
+  if (!context.chapterSlugs.includes(args.chapter_slug)) {
+    return reject(`シナリオに存在しない章の slug です: ${args.chapter_slug}`);
+  }
+  return {
+    ok: true,
+    command: { name: "select_chapter", args: { chapter_slug: args.chapter_slug } },
+  };
+}
+
 function validateFocusSite(args: unknown, context: MapCommandValidationContext): ValidationResult {
   if (!isRecord(args) || !hasOnlyKeys(args, ["site_slug"])) {
     return reject("focus_site の引数は site_slug だけです");
@@ -259,6 +285,9 @@ export function validateMapCommand(input: unknown, context: MapCommandValidation
   if (input.name === "select_step") {
     return validateSelectStep(input.args, context);
   }
+  if (input.name === "select_chapter") {
+    return validateSelectChapter(input.args, context);
+  }
   if (input.name === "focus_site") {
     return validateFocusSite(input.args, context);
   }
@@ -297,6 +326,9 @@ export class MapController {
     } else if (command.name === "select_step") {
       if (!this.actions.selectStep) return { status: "rejected", reason: "step 選択は現在利用できません" };
       this.actions.selectStep(command.args.seq);
+    } else if (command.name === "select_chapter") {
+      if (!this.actions.selectChapter) return { status: "rejected", reason: "章の選択は現在利用できません" };
+      this.actions.selectChapter(command.args.chapter_slug);
     } else if (command.name === "focus_site") {
       if (!this.actions.focusSite) return { status: "rejected", reason: "史跡フォーカスは現在利用できません" };
       this.actions.focusSite(command.args.site_slug);

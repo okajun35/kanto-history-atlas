@@ -218,7 +218,7 @@ export default function ElevationProfile({
               <div><dt>DEM</dt><dd>{profile.dataset.name.ja}（ID: {profile.dataset_id}）</dd></div>
               <div><dt>解像度</dt><dd>{profile.dataset.resolution_m} m</dd></div>
               <div><dt>測量時期</dt><dd>{profile.dataset.survey_period.ja}</dd></div>
-              <div><dt>取得日</dt><dd>{profile.accessed_at.slice(0, 10)}</dd></div>
+              <div><dt>取得日</dt><dd>{profile.accessed_at}</dd></div>
               <div><dt>サンプリング間隔</dt><dd>{profile.sampling_interval_m} m</dd></div>
               <div><dt>補間</dt><dd>双線形補間（{profile.interpolation}）</dd></div>
               <div><dt>平滑化</dt><dd>なし（{profile.smoothing}）</dd></div>

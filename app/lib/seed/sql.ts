@@ -31,6 +31,17 @@ function scenarioStepSlug(scenarioSlug: string, step: StepSeed): string {
   return stableGeneratedSlug("scenario-step", [scenarioSlug, step.seq]);
 }
 
+function stepChapterJson(step: StepSeed): Record<string, unknown> {
+  const chapter: Record<string, unknown> = {};
+  if (step.title !== undefined) chapter.title = step.title;
+  if (step.question !== undefined) chapter.question = step.question;
+  if (step.narrative !== undefined) chapter.narrative = step.narrative;
+  if (step.layer_ids !== undefined) chapter.layer_ids = step.layer_ids;
+  if (step.terrain_mode !== undefined) chapter.terrain_mode = step.terrain_mode;
+  if (step.profile_slugs !== undefined) chapter.profile_slugs = step.profile_slugs;
+  return chapter;
+}
+
 function featureSourceSlug(claim: ClaimSeed, index: number): string {
   return stableGeneratedSlug("feature-source", [
     index,
@@ -79,12 +90,15 @@ export function buildSeedSql(seed: SeedData): string {
       compareText(left.locator, right.locator) ||
       compareText(left.assertion, right.assertion) ||
       compareText(left.certainty, right.certainty) ||
-      compareText(left.aspect ?? "", right.aspect ?? ""),
+      compareText(left.aspect ?? "", right.aspect ?? "") ||
+      compareText(left.claim_type, right.claim_type) ||
+      compareText(left.profile_slug ?? "", right.profile_slug ?? ""),
   );
 
-  sections.push(`insert into public.scenarios (slug, title, summary, start_year, end_year, default_camera)
+  sections.push(`insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera)
 values (
   ${escapeSqlString(seed.scenario.slug)},
+  ${escapeSqlString(seed.scenario.region_slug)},
   ${escapeSqlString(seed.scenario.title)},
   ${escapeSqlString(seed.scenario.summary)},
   ${sqlNumber(seed.scenario.start_year)},
@@ -92,6 +106,7 @@ values (
   ${sqlJsonb(seed.scenario.default_camera)}
 )
 on conflict (slug) do update set
+  region_slug = excluded.region_slug,
   title = excluded.title,
   summary = excluded.summary,
   start_year = excluded.start_year,
@@ -248,23 +263,27 @@ where hs.id in (select stale_links.site_id from stale_links)
     const rows = sortedSteps.map((step) => [
       escapeSqlString(scenarioStepSlug(seed.scenario.slug, step)),
       sqlNumber(step.seq),
-      escapeSqlString(step.event_slug),
+      sqlNullableText(step.event_slug),
       sqlNumber(step.display_year),
       sqlJsonb(step.camera),
+      sqlNullableText(step.slug ?? null),
+      sqlJsonb(stepChapterJson(step)),
     ]);
-    sections.push(`insert into public.scenario_steps (slug, scenario_id, seq, event_id, display_year, camera)
-select input.slug, sc.id, input.seq, he.id, input.display_year, input.camera
+    sections.push(`insert into public.scenario_steps (slug, scenario_id, seq, event_id, display_year, camera, chapter_slug, chapter)
+select input.slug, sc.id, input.seq, he.id, input.display_year, input.camera, input.chapter_slug, input.chapter
 from (values
 ${valuesRows(rows)}
-) as input(slug, seq, event_slug, display_year, camera)
+) as input(slug, seq, event_slug, display_year, camera, chapter_slug, chapter)
 join public.scenarios as sc on sc.slug = ${scenarioSlug}
-join public.historical_events as he on he.slug = input.event_slug
+left join public.historical_events as he on he.slug = input.event_slug
 on conflict (slug) do update set
   scenario_id = excluded.scenario_id,
   seq = excluded.seq,
   event_id = excluded.event_id,
   display_year = excluded.display_year,
-  camera = excluded.camera;`);
+  camera = excluded.camera,
+  chapter_slug = excluded.chapter_slug,
+  chapter = excluded.chapter;`);
   }
 
   sections.push(`with expected_step_slugs(slug) as (
@@ -288,49 +307,64 @@ where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug =
       escapeSqlString(claim.locator),
       escapeSqlString(claim.assertion),
       escapeSqlString(claim.certainty),
+      escapeSqlString(claim.claim_type),
+      sqlNullableText(claim.profile_slug ?? null),
     ]);
-    sections.push(`insert into public.feature_sources (slug, entity_type, site_id, event_id, source_id, aspect, locator, assertion, certainty)
+    sections.push(`insert into public.feature_sources (slug, entity_type, site_id, event_id, step_id, source_id, aspect, locator, assertion, certainty, claim_type, profile_slug)
 select
   input.slug,
   input.entity_type,
   site.id,
   event.id,
+  step_row.id,
   source.id,
   input.aspect,
   input.locator,
   input.assertion,
-  input.certainty
+  input.certainty,
+  input.claim_type,
+  input.profile_slug
 from (values
 ${valuesRows(rows)}
-) as input(slug, entity_type, entity_slug, source_slug, aspect, locator, assertion, certainty)
+) as input(slug, entity_type, entity_slug, source_slug, aspect, locator, assertion, certainty, claim_type, profile_slug)
 join public.historical_sources as source on source.slug = input.source_slug
+join public.scenarios as scenario on scenario.slug = ${scenarioSlug}
 left join public.historical_sites as site
   on site.slug = input.entity_slug and input.entity_type = 'site'
 left join public.historical_events as event
   on event.slug = input.entity_slug and input.entity_type = 'event'
+left join public.scenario_steps as step_row
+  on step_row.chapter_slug = input.entity_slug and input.entity_type = 'step' and step_row.scenario_id = scenario.id
 on conflict (slug) do update set
   entity_type = excluded.entity_type,
   site_id = excluded.site_id,
   event_id = excluded.event_id,
+  step_id = excluded.step_id,
   source_id = excluded.source_id,
   aspect = excluded.aspect,
   locator = excluded.locator,
   assertion = excluded.assertion,
-  certainty = excluded.certainty;`);
+  certainty = excluded.certainty,
+  claim_type = excluded.claim_type,
+  profile_slug = excluded.profile_slug;`);
   }
 
   sections.push(`with expected_claim_slugs(slug) as (
   ${singleColumnTextValues(sortedClaims.map((claim, index) => featureSourceSlug(claim, index)))}
 ),
 scenario_entities as (
-  select hs.id as site_id, cast(null as bigint) as event_id
+  select hs.id as site_id, cast(null as bigint) as event_id, cast(null as bigint) as step_id
   from public.scenario_sites as ss
   join public.historical_sites as hs on hs.id = ss.site_id
   where ss.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
   union all
-  select cast(null as bigint) as site_id, he.id as event_id
+  select cast(null as bigint) as site_id, he.id as event_id, cast(null as bigint) as step_id
   from public.historical_events as he
   where he.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
+  union all
+  select cast(null as bigint) as site_id, cast(null as bigint) as event_id, st.id as step_id
+  from public.scenario_steps as st
+  where st.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
 )
 delete from public.feature_sources as fs
 where (
@@ -343,6 +377,11 @@ where (
     select 1
     from scenario_entities as se
     where se.event_id = fs.event_id
+  )
+  or exists (
+    select 1
+    from scenario_entities as se
+    where se.step_id = fs.step_id
   )
 )
   and not exists (

@@ -6,6 +6,7 @@ import { formatRegionErrors, loadRegionRegistryFile } from "../lib/history/loadR
 import { buildPublicRegistry, validatePublicRegistry } from "../lib/history/publicRegistry";
 import { formatLoadSeedErrors, loadSeedDataFiles } from "../lib/seed/load";
 import { buildPublicScenario } from "../lib/seed/publicScenario";
+import { terrainProfileValidationReferences } from "../lib/terrain/generatedProfiles";
 import { terrainProfileOutputSchema } from "../lib/terrain/profileOutputSchema";
 import { formatTerrainValidationErrors, validateTerrainDatasets, zodIssues } from "../lib/terrain/terrainDatasets";
 import { validateTerrainProfiles } from "../lib/terrain/terrainProfiles";
@@ -21,7 +22,7 @@ const terrainProfilesPath = path.join(appRoot, "data", "terrain", "profiles.json
 const generatedTerrainProfilesDir = path.join(appRoot, "public", "data", "terrain", "profiles");
 
 type TerrainSummaryResult =
-  | { ok: true; summaries: PublicTerrainProfileSummary[] }
+  | { ok: true; summaries: PublicTerrainProfileSummary[]; references: ReturnType<typeof terrainProfileValidationReferences> }
   | { ok: false; message: string };
 
 function loadGeneratedTerrainProfileSummaries(regions: Parameters<typeof validateTerrainProfiles>[1]["regions"]): TerrainSummaryResult {
@@ -60,7 +61,7 @@ function loadGeneratedTerrainProfileSummaries(regions: Parameters<typeof validat
       name: definition.name,
     });
   }
-  return { ok: true, summaries };
+  return { ok: true, summaries, references: terrainProfileValidationReferences(profiles.data.profiles, generatedTerrainProfilesDir) };
 }
 
 const regions = loadRegionRegistryFile(regionsPath);
@@ -68,20 +69,20 @@ if (!regions.ok) {
   console.error(`地域レジストリの検証に失敗しました。\n${formatRegionErrors(regions.errors)}`);
   process.exitCode = 1;
 } else {
-  const result = loadSeedDataFiles(seedDir, regions.data);
-  if (!result.ok) {
-    console.error(`シードデータの検証に失敗しました。\n${formatLoadSeedErrors(result.errors)}`);
+  const terrainSummaries = loadGeneratedTerrainProfileSummaries(regions.data.regions);
+  if (!terrainSummaries.ok) {
+    console.error(terrainSummaries.message);
     process.exitCode = 1;
   } else {
-    const publicScenarios = result.seeds.map((seed) => ({
-      slug: seed.data.scenario.slug,
-      data: buildPublicScenario(seed.data),
-    }));
-    const terrainSummaries = loadGeneratedTerrainProfileSummaries(regions.data.regions);
-    if (!terrainSummaries.ok) {
-      console.error(terrainSummaries.message);
+    const result = loadSeedDataFiles(seedDir, regions.data, { terrainProfiles: terrainSummaries.references });
+    if (!result.ok) {
+      console.error(`シードデータの検証に失敗しました。\n${formatLoadSeedErrors(result.errors)}`);
       process.exitCode = 1;
     } else {
+      const publicScenarios = result.seeds.map((seed) => ({
+        slug: seed.data.scenario.slug,
+        data: buildPublicScenario(seed.data),
+      }));
       const registry = buildPublicRegistry(
         regions.data.regions,
         publicScenarios.map((scenario) => scenario.data),

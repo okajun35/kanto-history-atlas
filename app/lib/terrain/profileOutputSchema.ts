@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isValidDayString } from "../seed/dates";
 import { ellipsoidSchema, terrainDatasetSchema } from "./terrainDatasets";
 import { terrainProfileDefinitionSchema } from "./terrainProfiles";
 
@@ -43,7 +44,7 @@ export const profileStatisticsSchema = z
 export const terrainProfileOutputSchema = terrainProfileDefinitionSchema
   .extend({
     dataset: terrainDatasetSchema,
-    accessed_at: z.string().min(10),
+    accessed_at: z.string().refine(isValidDayString, "accessed_at は存在する YYYY-MM-DD 形式の日付にしてください"),
     algorithm_version: z.string().min(1),
     interpolation: z.literal("bilinear"),
     smoothing: z.literal("none"),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { CERTAINTY_LABELS, formatEventStartDate, LOCATION_BASIS_LABELS } from "../scenarioFormat";
+import { CERTAINTY_LABELS, formatEventStartDate, LOCATION_BASIS_LABELS, timelineStepTitle } from "../scenarioFormat";
+import type { EventSeed, StepSeed } from "../seed/schema";
 
 describe("formatEventStartDate", () => {
   it("日精度を日本語の年月日にする", () => {
@@ -33,5 +34,37 @@ describe("表示ラベル", () => {
       estimated: "推定",
       disputed: "諸説あり",
     });
+  });
+});
+
+
+describe("timelineStepTitle", () => {
+  const event = {
+    slug: "event-one",
+    title: "出来事の題",
+    start_date: "1200",
+    end_date: null,
+    date_precision: "year",
+    japanese_date: null,
+    site_slug: null,
+    summary: "",
+    publish_status: "published",
+  } as const satisfies EventSeed;
+  const step = {
+    seq: 1,
+    event_slug: "event-one",
+    display_year: 1200,
+    camera: { center: [139, 35], zoom: 9 },
+  } as const satisfies StepSeed;
+
+  it("章の title を最優先し、無ければ出来事の題を使う", () => {
+    expect(timelineStepTitle({ ...step, title: "章の題" }, event)).toBe("章の題");
+    expect(timelineStepTitle(step, event)).toBe("出来事の題");
+  });
+
+  it("出来事の無い章でも slug または連番で表示できる", () => {
+    const eventless = { ...step, event_slug: null } as const satisfies StepSeed;
+    expect(timelineStepTitle({ ...eventless, slug: "terrain-chapter" }, undefined)).toBe("terrain-chapter");
+    expect(timelineStepTitle(eventless, undefined)).toBe("章 1");
   });
 });

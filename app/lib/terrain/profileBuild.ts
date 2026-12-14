@@ -10,11 +10,30 @@ function tileKey(coord: TileCoord): string {
   return `${coord.z}/${coord.x}/${coord.y}`;
 }
 
+export type TileAccessedAtLookup = (coord: TileCoord) => Promise<string | null>;
+
+function dateOnly(value: string): string | null {
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return null;
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+export function oldestAccessedAtDate(accessedAts: readonly string[], fallbackAccessedAt: string): string {
+  const dates = accessedAts.flatMap((value) => {
+    const normalized = dateOnly(value);
+    return normalized === null ? [] : [normalized];
+  });
+  if (dates.length > 0) return dates.reduce((oldest, value) => (value < oldest ? value : oldest));
+  const fallback = dateOnly(fallbackAccessedAt);
+  return fallback ?? fallbackAccessedAt.slice(0, 10);
+}
+
 export async function buildTerrainProfileOutputs(options: {
   definitions: readonly TerrainProfileDefinition[];
   datasets: readonly TerrainDataset[];
   fetchTile: TileGridFetcher;
   accessedAt: string;
+  tileAccessedAt?: TileAccessedAtLookup;
   concurrency?: number;
   retries?: number;
 }): Promise<TerrainProfileOutput[]> {
@@ -36,16 +55,25 @@ export async function buildTerrainProfileOutputs(options: {
     retries: options.retries ?? 1,
   });
 
-  return plans.map((plan) => {
-    const getTile = (z: number, x: number, y: number) => {
-      const key = tileKey({ z, x, y });
-      return tileGrids.has(key) ? (tileGrids.get(key) ?? null) : null;
-    };
-    return computeTerrainProfile(
-      plan.definition,
-      plan.dataset,
-      (lon, lat) => bilinearElevationAtLonLat(lon, lat, plan.dataset.text_zoom, plan.provider.tileSizePx, getTile),
-      options.accessedAt,
-    );
-  });
+  return Promise.all(
+    plans.map(async (plan) => {
+      const getTile = (z: number, x: number, y: number) => {
+        const key = tileKey({ z, x, y });
+        return tileGrids.has(key) ? (tileGrids.get(key) ?? null) : null;
+      };
+      const uniqueCoords = [...new Map(plan.coords.map((coord) => [tileKey(coord), coord])).values()];
+      const tileAccessedAts = options.tileAccessedAt
+        ? (await Promise.all(uniqueCoords.map((coord) => options.tileAccessedAt?.(coord)))).flatMap((value) =>
+            value ? [value] : [],
+          )
+        : [];
+      const accessedAt = oldestAccessedAtDate(tileAccessedAts, options.accessedAt);
+      return computeTerrainProfile(
+        plan.definition,
+        plan.dataset,
+        (lon, lat) => bilinearElevationAtLonLat(lon, lat, plan.dataset.text_zoom, plan.provider.tileSizePx, getTile),
+        accessedAt,
+      );
+    }),
+  );
 }

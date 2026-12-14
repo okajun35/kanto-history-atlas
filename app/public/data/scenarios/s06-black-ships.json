@@ -356,6 +356,7 @@
     {
       "entity_type": "event",
       "entity_slug": "arrival-1853",
+      "claim_type": "historical_fact",
       "source_slug": "perry-narrative-vol1",
       "locator": "pp. 230–232",
       "assertion": "7月7日（木）の翌朝に伊豆沖から江戸湾に入り、午後5時ごろ浦賀沖に投錨した",
@@ -365,6 +366,7 @@
     {
       "entity_type": "event",
       "entity_slug": "arrival-1853",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-jokisen-hi",
       "locator": "本文",
       "assertion": "1853年7月8日（嘉永6年6月3日）に4隻の艦隊が浦賀・鴨居沖に現れた",
@@ -374,6 +376,7 @@
     {
       "entity_type": "event",
       "entity_slug": "departure-1853",
+      "claim_type": "historical_fact",
       "source_slug": "perry-narrative-vol1",
       "locator": "p. 270",
       "assertion": "7月17日（日）の朝に艦隊が停泊地を離れた",
@@ -383,6 +386,7 @@
     {
       "entity_type": "event",
       "entity_slug": "kurihama-landing-1853",
+      "claim_type": "historical_fact",
       "source_slug": "perry-narrative-vol1",
       "locator": "p. 252 以降",
       "assertion": "7月14日（木）、Gori-hama での応接",
@@ -392,6 +396,7 @@
     {
       "entity_type": "event",
       "entity_slug": "kurihama-landing-1853",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-perry-park",
       "locator": "本文",
       "assertion": "嘉永6年6月9日（1853年7月14日）に上陸し、浦賀奉行が国書を受け取った",
@@ -401,6 +406,7 @@
     {
       "entity_type": "event",
       "entity_slug": "return-1854",
+      "claim_type": "historical_fact",
       "source_slug": "perry-narrative-vol1",
       "locator": "p. 326",
       "assertion": "2月13日の午後3時ごろ、American anchorage に到着した",
@@ -410,6 +416,7 @@
     {
       "entity_type": "event",
       "entity_slug": "shinagawa-daiba-construction",
+      "claim_type": "historical_fact",
       "source_slug": "bunka-shinagawa-daiba",
       "locator": "解説文",
       "assertion": "嘉永6年の米艦渡来を受け、海防のため幕府が築造した",
@@ -419,6 +426,7 @@
     {
       "entity_type": "event",
       "entity_slug": "shinagawa-daiba-construction",
+      "claim_type": "historical_fact",
       "source_slug": "minato-shinagawa-daiba-docs",
       "locator": "本文",
       "assertion": "品川台場は嘉永6年（1853年）から翌年12月にかけて築造された",
@@ -428,6 +436,7 @@
     {
       "entity_type": "event",
       "entity_slug": "treaty-of-kanagawa-1854",
+      "claim_type": "historical_fact",
       "source_slug": "perry-narrative-vol1",
       "locator": "p. 376",
       "assertion": "1854年3月31日（金）、treaty house で条約に調印した",
@@ -437,6 +446,7 @@
     {
       "entity_type": "event",
       "entity_slug": "treaty-of-kanagawa-1854",
+      "claim_type": "historical_fact",
       "source_slug": "yokohama-kaikou-archives",
       "locator": "施設紹介の本文",
       "assertion": "締結の地が現在の横浜開港資料館の地であること",
@@ -446,6 +456,7 @@
     {
       "entity_type": "site",
       "entity_slug": "perry-landing-monument",
+      "claim_type": "historical_fact",
       "source_slug": "wikidata",
       "locator": "Q17216571（P625）",
       "assertion": "ペリー上陸記念碑の座標",
@@ -455,6 +466,7 @@
     {
       "entity_type": "site",
       "entity_slug": "perry-landing-monument",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-perry-park",
       "locator": "本文",
       "assertion": "上陸と国書の受け取りの場所であること、明治34年7月の記念碑建立",
@@ -464,6 +476,7 @@
     {
       "entity_type": "site",
       "entity_slug": "shinagawa-daiba-3",
+      "claim_type": "historical_fact",
       "source_slug": "bunka-shinagawa-daiba",
       "locator": "指定年月日・解説文",
       "assertion": "嘉永6年の米艦渡来を受けて幕府が築造したこと、第三・第六台場が残ること、1926年10月20日の史跡指定",
@@ -473,6 +486,7 @@
     {
       "entity_type": "site",
       "entity_slug": "shinagawa-daiba-3",
+      "claim_type": "historical_fact",
       "source_slug": "wikidata",
       "locator": "Q49333121（P625）",
       "assertion": "第三台場の座標",
@@ -482,6 +496,7 @@
     {
       "entity_type": "site",
       "entity_slug": "shinagawa-daiba-6",
+      "claim_type": "historical_fact",
       "source_slug": "bunka-shinagawa-daiba",
       "locator": "指定年月日・解説文",
       "assertion": "嘉永6年の米艦渡来を受けて幕府が築造したこと、第三・第六台場が残ること、1926年10月20日の史跡指定",
@@ -491,6 +506,7 @@
     {
       "entity_type": "site",
       "entity_slug": "shinagawa-daiba-6",
+      "claim_type": "historical_fact",
       "source_slug": "wikidata",
       "locator": "Q49173570（P625）",
       "assertion": "第六台場の座標",
@@ -500,6 +516,7 @@
     {
       "entity_type": "site",
       "entity_slug": "uraga-bugyosho-site",
+      "claim_type": "historical_fact",
       "source_slug": "gsi-address-search",
       "locator": "「神奈川県横須賀市西浦賀五丁目17番」の検索結果",
       "assertion": "所在地の番地から求めた座標（番地の代表点で、跡地内の特定の地点ではない）",
@@ -509,6 +526,7 @@
     {
       "entity_type": "site",
       "entity_slug": "uraga-bugyosho-site",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-uraga-bugyosho",
       "locator": "本文",
       "assertion": "享保5年の開設、船の検査などの役割、ペリー来航時の対応",
@@ -518,6 +536,7 @@
     {
       "entity_type": "site",
       "entity_slug": "uraga-bugyosho-site",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-uraga-bugyosho-excavation",
       "locator": "「場所」の項（横須賀市西浦賀5丁目17、浦賀奉行所跡地公園）",
       "assertion": "浦賀奉行所跡の所在地",
@@ -527,6 +546,7 @@
     {
       "entity_type": "site",
       "entity_slug": "uraga-tomyodo",
+      "claim_type": "historical_fact",
       "source_slug": "wikidata",
       "locator": "Q11569242（P625）",
       "assertion": "燈明堂の座標",
@@ -536,6 +556,7 @@
     {
       "entity_type": "site",
       "entity_slug": "uraga-tomyodo",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-tomyodo",
       "locator": "本文",
       "assertion": "石垣の上に当時の姿が復元されていること",
@@ -545,6 +566,7 @@
     {
       "entity_type": "site",
       "entity_slug": "uraga-tomyodo",
+      "claim_type": "historical_fact",
       "source_slug": "yokosuka-tomyodo-ato",
       "locator": "本文",
       "assertion": "浦賀港の入口・燈明崎にあった燈明堂の跡地で、市指定史跡であること",
@@ -554,6 +576,7 @@
     {
       "entity_type": "site",
       "entity_slug": "yokohama-treaty-site",
+      "claim_type": "historical_fact",
       "source_slug": "wikidata",
       "locator": "Q942479（P625）",
       "assertion": "横浜開港資料館の座標（応接所の正確な位置ではない）",
@@ -563,6 +586,7 @@
     {
       "entity_type": "site",
       "entity_slug": "yokohama-treaty-site",
+      "claim_type": "historical_fact",
       "source_slug": "yokohama-kaikou-archives",
       "locator": "施設紹介の本文",
       "assertion": "資料館の地が1854年の日米和親条約締結の地であること",

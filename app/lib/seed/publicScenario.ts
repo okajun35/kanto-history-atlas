@@ -19,12 +19,17 @@ export function buildPublicScenario(seed: SeedData): SeedData {
     .map((event) => ({ ...event }))
     .sort((left, right) => compareText(left.start_date, right.start_date) || compareText(left.slug, right.slug));
   const steps = seed.steps
-    .filter((step) => publishedEventSlugs.has(step.event_slug))
+    .filter((step) => step.event_slug === null || publishedEventSlugs.has(step.event_slug))
     .map((step) => ({ ...step, camera: { ...step.camera, center: [...step.camera.center] as [number, number] } }))
     .sort((a, b) => a.seq - b.seq);
+  const publishedStepSlugs = new Set(steps.flatMap((step) => (step.slug === undefined ? [] : [step.slug])));
   const claims = seed.claims
     .filter((claim) =>
-      claim.entity_type === "site" ? publishedSiteSlugs.has(claim.entity_slug) : publishedEventSlugs.has(claim.entity_slug),
+      claim.entity_type === "site"
+        ? publishedSiteSlugs.has(claim.entity_slug)
+        : claim.entity_type === "event"
+          ? publishedEventSlugs.has(claim.entity_slug)
+          : publishedStepSlugs.has(claim.entity_slug),
     )
     .map((claim) => ({ ...claim, aspect: claim.aspect ?? null }))
     .sort(
@@ -35,7 +40,9 @@ export function buildPublicScenario(seed: SeedData): SeedData {
         compareText(left.locator, right.locator) ||
         compareText(left.assertion, right.assertion) ||
         compareText(left.certainty, right.certainty) ||
-        compareText(left.aspect ?? "", right.aspect ?? ""),
+        compareText(left.aspect ?? "", right.aspect ?? "") ||
+        compareText(left.claim_type, right.claim_type) ||
+        compareText(left.profile_slug ?? "", right.profile_slug ?? ""),
     );
 
   const usedSourceSlugs = new Set(claims.map((claim) => claim.source_slug));

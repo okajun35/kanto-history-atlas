@@ -47,7 +47,7 @@ const definition: TerrainProfileDefinition = {
 
 describe("computeTerrainProfile", () => {
   it("標高・距離を丸め、統計と取得条件を出力し、スキーマを通る", () => {
-    const output = computeTerrainProfile(definition, dataset, () => 100.04, "2026-12-14T00:00:00.000Z");
+    const output = computeTerrainProfile(definition, dataset, () => 100.04, "2026-12-14");
     expect(output.algorithm_version).toBe(PROFILE_ALGORITHM_VERSION);
     expect(output.interpolation).toBe("bilinear");
     expect(output.smoothing).toBe("none");
@@ -61,6 +61,12 @@ describe("computeTerrainProfile", () => {
     expect(terrainProfileOutputSchema.safeParse(output).success).toBe(true);
   });
 
+
+  it("accessed_at は存在する YYYY-MM-DD 形式だけを受理する", () => {
+    expect(() => computeTerrainProfile(definition, dataset, () => 100, "2026-02-30")).toThrow(/accessed_at/);
+    expect(() => computeTerrainProfile(definition, dataset, () => 100, "2026-12-14T00:00:00.000Z")).toThrow(/accessed_at/);
+  });
+
   it("サンプラーの null を欠損として出力し、欠損数を数える", () => {
     let calls = 0;
     const output = computeTerrainProfile(
@@ -70,7 +76,7 @@ describe("computeTerrainProfile", () => {
         calls += 1;
         return calls === 2 ? null : 50;
       },
-      "2026-12-14T00:00:00.000Z",
+      "2026-12-14",
     );
     expect(output.samples[1].elev_m).toBeNull();
     expect(output.statistics.missing_sample_count).toBe(1);

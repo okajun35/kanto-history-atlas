@@ -81,6 +81,26 @@ function testScenario(): SeedData {
   };
 }
 
+function chapterScenario(): SeedData {
+  const scenario = testScenario();
+  return {
+    ...scenario,
+    steps: [
+      scenario.steps[0],
+      {
+        seq: 2,
+        slug: "terrain-only",
+        event_slug: null,
+        display_year: 1853,
+        title: "地形だけの架空の章",
+        question: "なぜ架空の地形なのか？",
+        camera: { center: [139.72, 35.22], zoom: 10, pitch: 50, bearing: -30 },
+      },
+      { ...scenario.steps[2], seq: 3 },
+    ],
+  };
+}
+
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -91,7 +111,7 @@ describe("ScenarioPlayer", () => {
     const state = player.getState();
 
     expect(state.currentStep.seq).toBe(1);
-    expect(state.currentEvent.slug).toBe("event-one");
+    expect(state.currentEvent?.slug).toBe("event-one");
     expect(state.displayYear).toBe(1853);
     expect(state.selectedSiteSlug).toBe("alpha-site");
     expect(state.selectedSite?.slug).toBe("alpha-site");
@@ -214,6 +234,52 @@ describe("ScenarioPlayer", () => {
       currentStep: { seq: 2 },
       selectedSiteSlug: null,
     });
+    player.dispose();
+  });
+
+  it("出来事を持たない章を受け付け、currentEvent と史跡選択を null にする", () => {
+    const player = new ScenarioPlayer(chapterScenario());
+
+    expect(player.goToSeq(2)).toBe(true);
+    expect(player.getState().currentStep.slug).toBe("terrain-only");
+    expect(player.getState().currentEvent).toBeNull();
+    expect(player.getState().selectedSiteSlug).toBeNull();
+
+    expect(player.next()).toBe(true);
+    expect(player.getState().currentEvent?.slug).toBe("event-three");
+    expect(player.getState().selectedSiteSlug).toBe("beta-site");
+    player.dispose();
+  });
+
+  it("章の slug だけを選び、存在しない slug は拒否する", () => {
+    const player = new ScenarioPlayer(chapterScenario());
+
+    expect(player.selectChapter("terrain-only")).toBe(true);
+    expect(player.getState().currentStep.seq).toBe(2);
+    expect(player.selectChapter("missing-chapter")).toBe(false);
+    expect(player.getState().currentStep.seq).toBe(2);
+    player.dispose();
+  });
+
+  it("有効な史跡の選択は自由探索として再生を一時停止する", () => {
+    vi.useFakeTimers();
+    const player = new ScenarioPlayer(testScenario());
+
+    player.play();
+    expect(player.getState().playing).toBe(true);
+    expect(player.selectSite("beta-site")).toBe(true);
+    expect(player.getState().playing).toBe(false);
+    vi.advanceTimersByTime(12000);
+    expect(player.getState().currentStep.seq).toBe(1);
+    player.dispose();
+  });
+
+  it("同じ章を選び直したときも表示要求の revision を進める", () => {
+    const player = new ScenarioPlayer(testScenario());
+    const initialRevision = player.getState().stepDisplayRevision;
+
+    expect(player.goToSeq(1)).toBe(true);
+    expect(player.getState().stepDisplayRevision).toBe(initialRevision + 1);
     player.dispose();
   });
 

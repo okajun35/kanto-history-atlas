@@ -1,5 +1,5 @@
 import type { ScenarioPlaybackState } from "@/lib/scenarioPlayer";
-import { shortTimelineTitle } from "@/lib/scenarioFormat";
+import { shortTimelineTitle, timelineStepTitle } from "@/lib/scenarioFormat";
 
 interface TimelineProps {
   playback: ScenarioPlaybackState;
@@ -44,9 +44,9 @@ export default function Timeline({ playback, onPlay, onPause, onNext, onPrev, on
       </div>
       <ol className="timeline-steps">
         {playback.steps.map((step) => {
-          const event = eventsBySlug.get(step.event_slug);
+          const event = step.event_slug === null ? undefined : eventsBySlug.get(step.event_slug);
           const isCurrent = step.seq === playback.currentStep.seq;
-          const title = event?.title ?? step.event_slug;
+          const title = timelineStepTitle(step, event);
           return (
             <li key={step.seq}>
               <button

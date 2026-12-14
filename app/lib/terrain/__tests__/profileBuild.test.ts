@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DemTileGrid } from "../demTextTile";
 import { GRS80 } from "../geodesy";
-import { buildTerrainProfileOutputs } from "../profileBuild";
+import { buildTerrainProfileOutputs, oldestAccessedAtDate } from "../profileBuild";
 import { terrainProfileOutputSchema } from "../profileOutputSchema";
 import type { TerrainDataset } from "../terrainDatasets";
 import type { TerrainProfileDefinition } from "../terrainProfiles";
@@ -52,12 +52,12 @@ describe("buildTerrainProfileOutputs", () => {
       definitions: [definition("first"), definition("second")],
       datasets: [dataset],
       fetchTile: async () => flatTile(100),
-      accessedAt: "2026-12-14T00:00:00.000Z",
+      accessedAt: "2026-12-14",
     });
     expect(outputs).toHaveLength(2);
     expect(outputs[0].samples.every((sample) => sample.elev_m === 100)).toBe(true);
     expect(outputs[0].statistics.min_elevation_m).toBe(100);
-    expect(outputs[0].accessed_at).toBe("2026-12-14T00:00:00.000Z");
+    expect(outputs[0].accessed_at).toBe("2026-12-14");
     expect(terrainProfileOutputSchema.safeParse(outputs[0]).success).toBe(true);
     expect(terrainProfileOutputSchema.safeParse(outputs[1]).success).toBe(true);
   });
@@ -71,7 +71,7 @@ describe("buildTerrainProfileOutputs", () => {
         calls.add(`${coord.z}/${coord.x}/${coord.y}`);
         return flatTile(100);
       },
-      accessedAt: "2026-12-14T00:00:00.000Z",
+      accessedAt: "2026-12-14",
     });
     expect(calls.size).toBeGreaterThan(0);
   });
@@ -81,10 +81,48 @@ describe("buildTerrainProfileOutputs", () => {
       definitions: [definition("missing")],
       datasets: [dataset],
       fetchTile: async () => null,
-      accessedAt: "2026-12-14T00:00:00.000Z",
+      accessedAt: "2026-12-14",
     });
     expect(output.samples.every((sample) => sample.elev_m === null)).toBe(true);
     expect(output.statistics.missing_sample_count).toBe(output.samples.length);
+  });
+
+
+  it("断面で使ったタイルのうち最も古い取得日を accessed_at にする", async () => {
+    const returnedDates: string[] = [];
+    const [output] = await buildTerrainProfileOutputs({
+      definitions: [definition("dated")],
+      datasets: [dataset],
+      fetchTile: async () => flatTile(100),
+      accessedAt: "2026-12-14",
+      tileAccessedAt: async (coord) => {
+        const value = (coord.x + coord.y) % 2 === 0 ? "2020-01-02T03:04:05.000Z" : "2023-04-05";
+        returnedDates.push(value);
+        return value;
+      },
+    });
+    expect(returnedDates.length).toBeGreaterThan(0);
+    const oldest = returnedDates.map((value) => value.slice(0, 10)).sort()[0];
+    expect(output.accessed_at).toBe(oldest);
+    expect(terrainProfileOutputSchema.safeParse(output).success).toBe(true);
+  });
+
+  it("タイル取得日が無いときだけ生成日をフォールバックに使う", async () => {
+    const [output] = await buildTerrainProfileOutputs({
+      definitions: [definition("fallback-date")],
+      datasets: [dataset],
+      fetchTile: async () => flatTile(100),
+      accessedAt: "2026-12-14",
+      tileAccessedAt: async () => null,
+    });
+    expect(output.accessed_at).toBe("2026-12-14");
+  });
+
+  it("oldestAccessedAtDate は ISO 時刻を日付にそろえて最古を返す", () => {
+    expect(
+      oldestAccessedAtDate(["2024-05-06", "2020-01-02T03:04:05.000Z", "2021-02-03T23:59:59.000Z"], "2026-12-14"),
+    ).toBe("2020-01-02");
+    expect(oldestAccessedAtDate([], "2026-12-14T01:02:03.000Z")).toBe("2026-12-14");
   });
 
   it("タイル取得が最終的に失敗したら出力を返さず失敗する", async () => {
@@ -95,7 +133,7 @@ describe("buildTerrainProfileOutputs", () => {
         fetchTile: async () => {
           throw new Error("network unavailable");
         },
-        accessedAt: "2026-12-14T00:00:00.000Z",
+        accessedAt: "2026-12-14",
       }),
     ).rejects.toThrow(/network unavailable/);
   });

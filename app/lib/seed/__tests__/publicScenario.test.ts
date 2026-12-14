@@ -118,6 +118,7 @@ function mixedSeedData(): SeedData {
     claims: [
       {
         entity_type: "site",
+        claim_type: "historical_fact",
         entity_slug: "published-site",
         source_slug: "source-location",
         aspect: "location",
@@ -127,6 +128,7 @@ function mixedSeedData(): SeedData {
       },
       {
         entity_type: "event",
+        claim_type: "historical_fact",
         entity_slug: "published-event",
         source_slug: "source-date",
         aspect: "date",
@@ -136,6 +138,7 @@ function mixedSeedData(): SeedData {
       },
       {
         entity_type: "event",
+        claim_type: "historical_fact",
         entity_slug: "published-event",
         source_slug: "source-location",
         aspect: "content",
@@ -145,6 +148,7 @@ function mixedSeedData(): SeedData {
       },
       {
         entity_type: "site",
+        claim_type: "historical_fact",
         entity_slug: "draft-site",
         source_slug: "source-draft-only",
         aspect: "location",
@@ -154,6 +158,7 @@ function mixedSeedData(): SeedData {
       },
       {
         entity_type: "event",
+        claim_type: "historical_fact",
         entity_slug: "draft-event",
         source_slug: "source-draft-only",
         aspect: "date",
@@ -189,6 +194,85 @@ describe("buildPublicScenario", () => {
     expect(JSON.stringify(publicScenario)).not.toContain("draft-event");
     expect(JSON.stringify(publicScenario)).not.toContain("source-unused");
     expect(validateSeedData(publicScenario, testRegionRegistry()).ok).toBe(true);
+  });
+
+
+  it("出来事を持たない章と章の claim、その出典を公開 JSON に含める", () => {
+    const seed = mixedSeedData();
+    seed.sources.push({
+      slug: "source-step-only",
+      title: "章だけが参照する架空資料",
+      publisher: "検証用出版者",
+      url: "https://example.com/step",
+      published: "1904",
+      accessed_at: "2026-12-10",
+      license: "Public domain",
+      kind: "dataset",
+      citation: "章資料の引用",
+    });
+    seed.steps.push({
+      seq: 2,
+      slug: "terrain-only-chapter",
+      event_slug: null,
+      display_year: 1854,
+      title: "地形だけの架空の章",
+      question: "なぜ架空の地形が重要なのか？",
+      narrative: { terrain: "架空の地形説明" },
+      layer_ids: ["hillshade", "sites"],
+      terrain_mode: "3d",
+      profile_slugs: ["tokyo-test-profile"],
+      camera: { center: [139.75, 35.25], zoom: 10, pitch: 45, bearing: 20 },
+    });
+    seed.claims.push({
+      entity_type: "step",
+      entity_slug: "terrain-only-chapter",
+      claim_type: "geographic_observation",
+      source_slug: "source-step-only",
+      locator: "断面統計",
+      assertion: "架空の地形観測",
+      certainty: "confirmed",
+      aspect: "content",
+      profile_slug: "tokyo-test-profile",
+    });
+
+    const publicScenario = buildPublicScenario(seed);
+    expect(publicScenario.steps).toHaveLength(2);
+    expect(publicScenario.steps[1]).toMatchObject({
+      slug: "terrain-only-chapter",
+      event_slug: null,
+      title: "地形だけの架空の章",
+      terrain_mode: "3d",
+      profile_slugs: ["tokyo-test-profile"],
+    });
+    expect(
+      publicScenario.claims.some(
+        (claim) => claim.entity_type === "step" && claim.entity_slug === "terrain-only-chapter" && claim.claim_type === "geographic_observation",
+      ),
+    ).toBe(true);
+    expect(publicScenario.sources.some((source) => source.slug === "source-step-only")).toBe(true);
+
+    expect(
+      validateSeedData(publicScenario, testRegionRegistry(), {
+        terrainProfiles: [{ slug: "tokyo-test-profile", region_slug: "tokyo-bay", generated: true }],
+      }).ok,
+    ).toBe(true);
+  });
+
+  it("配列の入力順が変わっても同じ公開 JSON を生成する", () => {
+    const seed = mixedSeedData();
+    const publishedSiteClaim = seed.claims.find((claim) => claim.entity_type === "site" && claim.entity_slug === "published-site");
+    if (!publishedSiteClaim) throw new Error("fixture must include a published site claim");
+    seed.claims.push({ ...publishedSiteClaim, claim_type: "interpretation" });
+    const reordered = {
+      ...seed,
+      sources: [...seed.sources].reverse(),
+      sites: [...seed.sites].reverse(),
+      events: [...seed.events].reverse(),
+      steps: [...seed.steps].reverse(),
+      claims: [...seed.claims].reverse(),
+    };
+
+    expect(buildPublicScenario(reordered)).toEqual(buildPublicScenario(seed));
   });
 
   it("空のシナリオから空の配列を生成する", () => {

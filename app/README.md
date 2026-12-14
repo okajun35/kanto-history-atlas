@@ -42,6 +42,10 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 歴史シナリオのデータの正（source of truth）は `data/seed/<scenario>.json` です。シナリオごとに 1 ファイルを置き、`scenario`、`sources`、`sites`、`events`、`steps`、`claims` を持ちます。`scenario.region_slug` は `data/regions.json` に登録された地域を参照します。史跡・出来事・出典は slug で参照し、claim は出典のどの箇所が位置・日付・内容の何を裏付けるかを記録します。claim の `aspect` は `location`、`date`、`content` のいずれかです。
 
+`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では先頭の断面を自動で開きます。これらの任意項目が無い章では対応する画面状態を変えません。
+
+claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step` を指定でき、`entity_slug` に章の `slug` を入れて章そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
+
 検証の要点は次のとおりです。
 
 - slug は `^[a-z0-9]+(-[a-z0-9]+)*$` で、種類ごとに一意です。
@@ -49,7 +53,8 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 - 座標は地域ごとの範囲で検証します。史跡の経度・緯度はその地域の `validation_bounds` 内、シナリオと steps のカメラ中心は `max_bounds` 内です。`region_slug` が地域レジストリにないシナリオはエラーです。
 - 日付は `date_precision` と一致する形式で、存在する日付です。`end_date` は `start_date` 以降です。
 - 出来事と `display_year` はシナリオの `start_year`〜`end_year` の範囲内です。
-- `steps` は 1 からの連番で、published の出来事だけを参照できます。
+- `steps` は 1 からの連番です。`event_slug` が null でない章は published の出来事だけを参照でき、null の章はこの規則の対象外です。null の章でも `display_year` はシナリオの範囲内です。
+- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけです。
 - published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"` の claim を少なくとも 1 件持ちます。
 - published の出来事が参照する史跡も published です。出典 URL は https で、`license` は必須です。
 
@@ -66,6 +71,22 @@ preview 環境への投入は、マイグレーション適用後に担当者が
 ```bash
 AWS_REGION=ap-northeast-1 aws amplifygen3 backend seed --env preview --file seeds/<scenario-slug>.sql
 ```
+
+`migrations/20261215090000_add_chapters_and_claim_types.sql` は、章と根拠分類を DB に対応させる追加マイグレーションです。`scenarios.region_slug`、章の nullable な `event_id`・`chapter_slug`・`chapter jsonb`、`feature_sources` の `claim_type`・`profile_slug`・`step_id`、entity_type `step` を含む制約、および新しい項目を返す `public.get_scenario` を追加・更新します。既存行の `region_slug` は現在の公開シナリオが江戸湾だけという前提で `tokyo-bay` を既定値にして埋め、直後に既定値を外します。preview では担当者が利用者へ確認してから次のデプロイでマイグレーションを適用し、その後に seed SQL を投入してください（このリポジトリでの作業時には実行しません）。
+
+```bash
+AWS_REGION=ap-northeast-1 aws amplifygen3 deploy --env preview
+```
+
+Amplify は適用済みマイグレーションの checksum を記録するため、適用後にファイルを編集せず、必要な修正は別の追加マイグレーションにします。ローカル backend には PostGIS が無いため、この確認は preview で行います。
+
+## 章の表示と自由探索
+
+章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と先頭の断面へ反映します。指定の無い項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
+
+再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
+
+型付きコマンドには従来の `select_step`（`seq`）に加えて `select_chapter`（`chapter_slug`）があります。表示中のシナリオに存在する章の slug だけを受理します。章の題から自然文を解釈する機能はまだ追加していません。
 
 ## 地域レジストリと地図レイヤー
 
@@ -99,7 +120,7 @@ npm run data:terrain
 
 計算は `lib/terrain/` の純粋関数で行います。2点間の距離と中間点は測量法に合わせた GRS80 楕円体上の Vincenty 逆解法・順解法で求め、各区間の終点もサンプルに含めます。標高はテキストタイルの画素中心 4 近傍を双線形補間し、4 画素のどれかが欠損ならそのサンプルを null にします。タイル境界をまたぐ近傍には隣接タイルを使います。平滑化はしません。
 
-出力 JSON には、定義内容、データセット情報、取得日 `accessed_at`、`algorithm_version`、`sampling_interval_m`、`interpolation: "bilinear"`、`smoothing: "none"`、`slope_window_m`、楕円体、`samples`（`d_m`、`lon`、`lat`、`elev_m` / null）、統計が入ります。統計には全長、最高・最低標高と位置、高低差、始点・終点標高、欠損をまたがない累積上昇・下降、100m 窓の最大傾斜、欠損数と欠損区間を含めます。距離は 1m、標高は 0.1m に丸めます。ブラウザでも `lib/terrain/profileOutputSchema.ts` で読み込み時に検証します。
+出力 JSON には、定義内容、データセット情報、取得日 `accessed_at`、`algorithm_version`、`sampling_interval_m`、`interpolation: "bilinear"`、`smoothing: "none"`、`slope_window_m`、楕円体、`samples`（`d_m`、`lon`、`lat`、`elev_m` / null）、統計が入ります。`accessed_at` は断面の生成日時ではなく、その断面の計算に使った標高タイルのうち最も古い取得日を `YYYY-MM-DD` で示します。新しく取得したタイルは `data-src/dem-cache/<z-x-y>.meta.json` に取得日時を記録し、meta の無い既存キャッシュではタイルファイルの更新日時を取得日の代用にします。統計には全長、最高・最低標高と位置、高低差、始点・終点標高、欠損をまたがない累積上昇・下降、100m 窓の最大傾斜、欠損数と欠損区間を含めます。距離は 1m、標高は 0.1m に丸めます。ブラウザでも `lib/terrain/profileOutputSchema.ts` で読み込み時に検証します。
 
 `npm run build:scenario-data`（`npm run data:build` と `prebuild` を含む）は断面定義と生成済み JSON を検証し、生成済みのものだけを `public/data/registry.json` の `terrain_profiles` に載せます。生成 JSON が未作成の断面は一覧に含めず、生成 JSON が壊れている場合はビルドを失敗させます。
 
@@ -124,7 +145,7 @@ npm run lint
 npm run build
 ```
 
-- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、歴史データ検証、公開用 JSON・SQL 生成、DEM 復号、測地計算、断面統計、断面図描画ロジックの中核を確認します。
+- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、再生の中断・再開判定、公開用 JSON・SQL 生成、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジックの中核を確認します。
 - `npm run lint`: ESLint による静的検査です。
 - `npm run build`: 本番ビルドの確認です。
 

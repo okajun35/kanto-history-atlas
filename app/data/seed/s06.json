@@ -355,6 +355,7 @@
   "claims": [
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "perry-landing-monument",
       "source_slug": "wikidata",
       "aspect": "location",
@@ -364,6 +365,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "perry-landing-monument",
       "source_slug": "yokosuka-perry-park",
       "aspect": "content",
@@ -373,6 +375,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "uraga-bugyosho-site",
       "source_slug": "yokosuka-uraga-bugyosho-excavation",
       "aspect": "location",
@@ -382,6 +385,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "uraga-bugyosho-site",
       "source_slug": "gsi-address-search",
       "aspect": "location",
@@ -391,6 +395,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "uraga-bugyosho-site",
       "source_slug": "yokosuka-uraga-bugyosho",
       "aspect": "content",
@@ -400,6 +405,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "uraga-tomyodo",
       "source_slug": "wikidata",
       "aspect": "location",
@@ -409,6 +415,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "uraga-tomyodo",
       "source_slug": "yokosuka-tomyodo-ato",
       "aspect": "content",
@@ -418,6 +425,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "uraga-tomyodo",
       "source_slug": "yokosuka-tomyodo",
       "aspect": "content",
@@ -427,6 +435,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "shinagawa-daiba-3",
       "source_slug": "wikidata",
       "aspect": "location",
@@ -436,6 +445,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "shinagawa-daiba-3",
       "source_slug": "bunka-shinagawa-daiba",
       "aspect": "content",
@@ -445,6 +455,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "shinagawa-daiba-6",
       "source_slug": "wikidata",
       "aspect": "location",
@@ -454,6 +465,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "shinagawa-daiba-6",
       "source_slug": "bunka-shinagawa-daiba",
       "aspect": "content",
@@ -463,6 +475,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "yokohama-treaty-site",
       "source_slug": "wikidata",
       "aspect": "location",
@@ -472,6 +485,7 @@
     },
     {
       "entity_type": "site",
+      "claim_type": "historical_fact",
       "entity_slug": "yokohama-treaty-site",
       "source_slug": "yokohama-kaikou-archives",
       "aspect": "content",
@@ -481,6 +495,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "arrival-1853",
       "source_slug": "perry-narrative-vol1",
       "aspect": "date",
@@ -490,6 +505,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "arrival-1853",
       "source_slug": "yokosuka-jokisen-hi",
       "aspect": "date",
@@ -499,6 +515,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "kurihama-landing-1853",
       "source_slug": "perry-narrative-vol1",
       "aspect": "date",
@@ -508,6 +525,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "kurihama-landing-1853",
       "source_slug": "yokosuka-perry-park",
       "aspect": "date",
@@ -517,6 +535,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "departure-1853",
       "source_slug": "perry-narrative-vol1",
       "aspect": "date",
@@ -526,6 +545,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "shinagawa-daiba-construction",
       "source_slug": "minato-shinagawa-daiba-docs",
       "aspect": "date",
@@ -535,6 +555,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "shinagawa-daiba-construction",
       "source_slug": "bunka-shinagawa-daiba",
       "aspect": "content",
@@ -544,6 +565,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "return-1854",
       "source_slug": "perry-narrative-vol1",
       "aspect": "date",
@@ -553,6 +575,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "treaty-of-kanagawa-1854",
       "source_slug": "perry-narrative-vol1",
       "aspect": "date",
@@ -562,6 +585,7 @@
     },
     {
       "entity_type": "event",
+      "claim_type": "historical_fact",
       "entity_slug": "treaty-of-kanagawa-1854",
       "source_slug": "yokohama-kaikou-archives",
       "aspect": "content",

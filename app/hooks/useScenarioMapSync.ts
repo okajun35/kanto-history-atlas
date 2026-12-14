@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, MapMovementEvent } from "maplibre-gl";
 import type { FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
 
+import { isUserInitiatedMapMovement, shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
 import type { Region } from "@/lib/history/regions";
-import { flyMapTo } from "@/lib/map/camera";
 import { MAP_LAYER_IDS } from "@/lib/map/layerCatalog";
 import type { LayerVisibility } from "@/lib/map/layerState";
 import { buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
@@ -20,7 +20,6 @@ interface UseScenarioMapSyncOptions {
   scenario: SeedData | null;
   playback: ScenarioPlaybackState | null;
   playerRef: RefObject<ScenarioPlayer | null>;
-  reducedMotion: boolean;
 }
 
 export function useScenarioMapSync({
@@ -31,7 +30,6 @@ export function useScenarioMapSync({
   scenario,
   playback,
   playerRef,
-  reducedMotion,
 }: UseScenarioMapSyncOptions): void {
   useEffect(() => {
     const map = mapRef.current;
@@ -77,6 +75,29 @@ export function useScenarioMapSync({
     };
   }, [mapReady, mapRef, playerRef]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+
+    const pauseForUserMovement = (event: MapMovementEvent) => {
+      const player = playerRef.current;
+      if (!player) return;
+      if (shouldPauseForFreeExploration(player.getState().playing, isUserInitiatedMapMovement(event))) {
+        player.pause();
+      }
+    };
+    map.on("movestart", pauseForUserMovement);
+    map.on("zoomstart", pauseForUserMovement);
+    map.on("rotatestart", pauseForUserMovement);
+    map.on("pitchstart", pauseForUserMovement);
+    return () => {
+      map.off("movestart", pauseForUserMovement);
+      map.off("zoomstart", pauseForUserMovement);
+      map.off("rotatestart", pauseForUserMovement);
+      map.off("pitchstart", pauseForUserMovement);
+    };
+  }, [mapReady, mapRef, playerRef]);
+
   const selectedSiteSlug = playback?.selectedSiteSlug ?? null;
   useEffect(() => {
     const map = mapRef.current;
@@ -85,10 +106,4 @@ export function useScenarioMapSync({
     map.setFilter("sites-selected", filter);
   }, [mapReady, mapRef, selectedSiteSlug]);
 
-  const currentStep = playback?.currentStep;
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!mapReady || !map || !currentStep) return;
-    flyMapTo(map, currentStep.camera, reducedMotion);
-  }, [mapReady, mapRef, currentStep, reducedMotion]);
 }

@@ -7,12 +7,13 @@ import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import terrainProfilesJson from "@/data/terrain/profiles.json";
 import type { PublicRegistry } from "@/lib/history/publicRegistry";
 import type { Region } from "@/lib/history/regions";
+import { stepToDisplayOnPlay } from "@/lib/chapterDisplay";
 import { parseTextToCommands } from "@/lib/commandParser";
 import { flyMapTo } from "@/lib/map/camera";
 import type { LayerVisibility } from "@/lib/map/layerState";
 import { MapController, type MapCommandValidationContext, type PlaybackAction, type TerrainMode } from "@/lib/mapCommands";
 import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
-import type { SeedData } from "@/lib/seed/schema";
+import type { SeedData, StepSeed } from "@/lib/seed/schema";
 
 interface UseAtlasCommandsOptions {
   registry: PublicRegistry | null;
@@ -27,6 +28,7 @@ interface UseAtlasCommandsOptions {
   onLayersChange(layers: LayerVisibility): void;
   setTerrainMode(mode: TerrainMode): void;
   showElevationProfile(profileSlug: string): void;
+  prepareChapterDisplay(step: StepSeed): void;
 }
 
 export function useAtlasCommands({
@@ -42,6 +44,7 @@ export function useAtlasCommands({
   onLayersChange,
   setTerrainMode,
   showElevationProfile,
+  prepareChapterDisplay,
 }: UseAtlasCommandsOptions) {
   const [commandText, setCommandText] = useState("");
   const [commandFeedback, setCommandFeedback] = useState<string | null>(null);
@@ -49,11 +52,13 @@ export function useAtlasCommands({
   const play = useCallback(() => {
     const player = playerRef.current;
     if (!player || !playback) return;
+    const stepToDisplay = stepToDisplayOnPlay(playback.steps, playback.currentStep, playback.canNext);
     if (!playback.canNext && playback.stepCount > 1) {
-      player.goToSeq(playback.steps[0].seq);
+      player.goToSeq(stepToDisplay.seq);
     }
+    prepareChapterDisplay(stepToDisplay);
     player.play();
-  }, [playback, playerRef]);
+  }, [playback, playerRef, prepareChapterDisplay]);
 
   const controlPlayback = useCallback(
     (action: PlaybackAction) => {
@@ -83,6 +88,7 @@ export function useAtlasCommands({
     if (!registry || !region) return {};
     return {
       stepSeqs: scenario?.steps.map((step) => step.seq),
+      chapterSlugs: scenario?.steps.flatMap((step) => (step.slug ? [step.slug] : [])),
       siteSlugs: scenario?.sites.map((site) => site.slug),
       layerIds: region.layer_ids,
       cameraPresets: region.camera_presets.map((preset) => preset.id),
@@ -133,6 +139,9 @@ export function useAtlasCommands({
         },
         selectStep(seq) {
           playerRef.current?.goToSeq(seq);
+        },
+        selectChapter(chapterSlug) {
+          playerRef.current?.selectChapter(chapterSlug);
         },
         focusSite(siteSlug) {
           focusSite(siteSlug);
