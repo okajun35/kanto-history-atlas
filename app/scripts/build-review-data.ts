@@ -7,6 +7,7 @@ import { formatLoadSeedErrors, loadSeedDataFiles } from "../lib/seed/load";
 import { loadGeneratedTerrainProfileData } from "../lib/terrain/generatedProfileData";
 import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
 import { matchClaimsToBriefClaims, parseKamakuraBrief } from "../lib/review/kamakuraBrief";
+import { parseHakoneBrief } from "../lib/review/hakoneBrief";
 import { renderScenarioReviewHtml } from "../lib/review/reviewHtml";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -14,6 +15,7 @@ const seedDir = path.join(appRoot, "data", "seed");
 const regionsPath = path.join(appRoot, "data", "regions.json");
 const outputDir = path.resolve(appRoot, "..", "tmp", "review");
 const kamakuraBriefPath = path.resolve(appRoot, "..", "tmp", "kamakura-input", "kamakura-brief.md");
+const hakoneBriefPath = path.resolve(appRoot, "..", "tmp", "hakone-input", "hakone-brief.md");
 const terrainDatasetsPath = path.join(appRoot, "data", "terrain", "datasets.json");
 const terrainProfilesPath = path.join(appRoot, "data", "terrain", "profiles.json");
 const generatedTerrainProfilesDir = path.join(appRoot, "public", "data", "terrain", "profiles");
@@ -41,9 +43,10 @@ if (!regions.ok) {
       process.exitCode = 1;
     } else {
       const kamakuraBrief = existsSync(kamakuraBriefPath) ? parseKamakuraBrief(readFileSync(kamakuraBriefPath, "utf8")) : undefined;
+      const hakoneBrief = existsSync(hakoneBriefPath) ? parseHakoneBrief(readFileSync(hakoneBriefPath, "utf8")) : undefined;
       mkdirSync(outputDir, { recursive: true });
       for (const seed of result.seeds) {
-        const brief = seed.data.scenario.slug === "kamakura-natural-fortress" ? kamakuraBrief : undefined;
+        const brief = seed.data.scenario.slug === "kamakura-natural-fortress" ? kamakuraBrief : seed.data.scenario.slug === "hakone-gateway-to-east" ? hakoneBrief : undefined;
         const html = renderScenarioReviewHtml(seed.data, brief ? { brief } : {});
         const outputPath = path.join(outputDir, `${seed.data.scenario.slug}.html`);
         writeFileSync(outputPath, html, "utf8");

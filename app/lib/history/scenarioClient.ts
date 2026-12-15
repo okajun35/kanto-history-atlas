@@ -4,19 +4,27 @@ import { scenarioDataUrl } from "./draftData";
 import type { SeedData } from "../seed/schema";
 import type { PublicRegistry } from "./publicRegistry";
 
+type TerrainProfileDefinitionReference = {
+  slug: string;
+  region_slug: string;
+  mode?: "cross_section" | "route";
+};
+
+const defaultTerrainProfileDefinitions = terrainProfilesJson.profiles as readonly TerrainProfileDefinitionReference[];
+
 export function terrainProfileReferencesForScenarioValidation(
   registry: PublicRegistry,
-  definitions: readonly { slug: string; region_slug: string }[] = terrainProfilesJson.profiles,
+  definitions: readonly TerrainProfileDefinitionReference[] = defaultTerrainProfileDefinitions,
 ): SeedTerrainProfileReference[] {
   const generatedProfileSlugs = new Set(registry.terrain_profiles.map((profile) => profile.slug));
   const terrainProfilesBySlug = new Map(
     definitions.map((profile) => [
       profile.slug,
-      { slug: profile.slug, region_slug: profile.region_slug, generated: generatedProfileSlugs.has(profile.slug) },
+      { slug: profile.slug, region_slug: profile.region_slug, generated: generatedProfileSlugs.has(profile.slug), mode: profile.mode },
     ]),
   );
   for (const profile of registry.terrain_profiles) {
-    terrainProfilesBySlug.set(profile.slug, { slug: profile.slug, region_slug: profile.region_slug, generated: true });
+    terrainProfilesBySlug.set(profile.slug, { slug: profile.slug, region_slug: profile.region_slug, generated: true, mode: profile.mode });
   }
   return [...terrainProfilesBySlug.values()];
 }

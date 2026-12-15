@@ -87,7 +87,7 @@ function renderClaimRows(
     })
     .join("\n");
   return `<div class="table-wrap"><table>
-<thead><tr><th>確認</th><th>KC</th><th>対象</th><th>分類</th><th>certainty / 目印</th><th>出典</th><th>locator</th><th>assertion</th><th>aspect / profile</th></tr></thead>
+<thead><tr><th>確認</th><th>番号</th><th>対象</th><th>分類</th><th>certainty / 目印</th><th>出典</th><th>locator</th><th>assertion</th><th>aspect / profile</th></tr></thead>
 <tbody>${rows}</tbody>
 </table></div>`;
 }
@@ -127,6 +127,23 @@ function selectChapterEntries(
   return selected;
 }
 
+
+function renderOrigin(origin: NonNullable<SeedData["roads"]>[number]["segments"][number]["origin"]): string {
+  if (origin.kind === "dataset_extract") {
+    return `dataset_extract<br><code>${escapeHtml(origin.dataset)}</code><br>feature: <code>${escapeHtml(origin.feature)}</code><br>vertex_range: <code>${escapeHtml(JSON.stringify(origin.vertex_range))}</code>`;
+  }
+  return `points_connected<br>${escapeHtml(origin.note)}`;
+}
+
+function renderRoadRows(seed: SeedData): string {
+  return (seed.roads ?? [])
+    .flatMap((road) =>
+      road.segments.map(
+        (segment) => `<tr><td><code>${escapeHtml(road.slug)}</code><br>${escapeHtml(road.name)}</td><td>${escapeHtml(road.road_type)}<br>${escapeHtml(road.period_label)}</td><td><code>${escapeHtml(segment.id)}</code><br>${segment.coordinates.length} 頂点</td><td>${renderOrigin(segment.origin)}</td><td><code>${escapeHtml(segment.certainty)}</code></td><td>${escapeHtml(road.description)}</td></tr>`,
+      ),
+    )
+    .join("\n");
+}
 
 function renderDefinitionList(values: Array<[string, string]>): string {
   return `<dl class="config">${values
@@ -169,6 +186,8 @@ ${renderDefinitionList([
   ["layer_ids", escapeHtml(formatList(step.layer_ids))],
   ["terrain_mode", escapeHtml(step.terrain_mode ?? "（指定なし）")],
   ["profile_slugs", escapeHtml(formatList(step.profile_slugs))],
+  ["profile_view", escapeHtml(step.profile_view ?? "（指定なし）")],
+  ["road_slugs", escapeHtml(formatList(step.road_slugs))],
   ...(chapter ? [["表示する史跡", escapeHtml(formatList(chapter.siteSlugs))] as [string, string]] : []),
 ])}
 ${narrative}
@@ -181,7 +200,7 @@ ${renderClaimRows(chapterEntries, sourcesBySlug, `chapter-${step.seq}`)}
 
   const warnings = options.brief
     ? [
-        ...matches.unmatchedClaims.map((claim) => `シードの claim（${claim.entity_type}/${claim.entity_slug}/${claim.source_slug}）が assertion の一致で KC 番号に対応づけられませんでした。`),
+        ...matches.unmatchedClaims.map((claim) => `シードの claim（${claim.entity_type}/${claim.entity_slug}/${claim.source_slug}）が assertion の一致でブリーフ番号に対応づけられませんでした。`),
         ...matches.unmatchedBriefClaims.map((claim) => `${claim.id} がシードに見つかりませんでした。`),
       ]
     : [];
@@ -200,6 +219,13 @@ ${renderClaimRows(chapterEntries, sourcesBySlug, `chapter-${step.seq}`)}
       return `<tr><td><code>${escapeHtml(site.slug)}</code></td><td>${escapeHtml(site.name)}</td><td>${escapeHtml(site.site_type)}</td><td>${escapeHtml(site.lon)}, ${escapeHtml(site.lat)}<br><a href="${escapeHtml(mapUrl)}">地理院地図で見る</a></td><td><code>${escapeHtml(site.location_basis)}</code></td><td>${escapeHtml(site.description)}</td></tr>`;
     })
     .join("\n");
+  const roadRows = renderRoadRows(seed);
+  const roadsSection = (seed.roads ?? []).length > 0
+    ? `<section class="panel">
+<h2>歴史街道の一覧</h2>
+<div class="table-wrap"><table><thead><tr><th>道</th><th>種別 / 時代</th><th>区間</th><th>出どころ</th><th>確実性</th><th>説明</th></tr></thead><tbody>${roadRows}</tbody></table></div>
+</section>`
+    : "";
   const eventRows = seed.events
     .map(
       (event) => `<tr><td><code>${escapeHtml(event.slug)}</code></td><td>${escapeHtml(event.title)}</td><td>${escapeHtml(event.start_date)}${event.end_date ? `〜${escapeHtml(event.end_date)}` : ""}（${escapeHtml(event.date_precision)}）</td><td>${escapeHtml(event.japanese_date ?? "")}</td><td>${event.site_slug ? `<code>${escapeHtml(event.site_slug)}</code>` : ""}</td><td>${escapeHtml(event.summary)}</td></tr>`,
@@ -225,9 +251,15 @@ ${renderClaimRows(chapterEntries, sourcesBySlug, `chapter-${step.seq}`)}
 <p class="summary">${escapeHtml(seed.scenario.summary)}</p>
 <p class="meta">slug: <code>${escapeHtml(seed.scenario.slug)}</code> / region: <code>${escapeHtml(seed.scenario.region_slug)}</code> / years: ${escapeHtml(seed.scenario.start_year)}〜${escapeHtml(seed.scenario.end_year)}</p>
 <p class="meta">件数: sources ${seed.sources.length}、sites ${seed.sites.length}、events ${seed.events.length}、steps ${seed.steps.length}、claims ${seed.claims.length}。チェック欄はレビュー用で、状態は保存されません。</p>
+<p class="meta">目印: estimated / disputed / tradition / OCRのみ / 判読に不安 / 未確認（一次史料なし・一次史料未確認を含む）。</p>
 </header>
 ${warningHtml}
 ${chapterSections}
+<section class="panel">
+<h2>claim の一覧（全体）</h2>
+${renderClaimRows(entries, sourcesBySlug, "all-claims")}
+</section>
+${roadsSection}
 <section class="panel">
 <h2>出来事の一覧</h2>
 <div class="table-wrap"><table><thead><tr><th>slug</th><th>title</th><th>start/end</th><th>和暦</th><th>site</th><th>summary</th></tr></thead><tbody>${eventRows}</tbody></table></div>

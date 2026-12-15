@@ -110,6 +110,18 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 3. `npm run data:drafts` で `public/data-drafts/` を生成し、開発サーバーで画面を確認します。
 4. 利用者の了承後、シナリオの `publish_status` を `published` にし、SQL と公開 JSON を再生成します。
 
+### 箱根シナリオ（draft）
+
+`data/seed/hakone.json` は箱根地域の draft シナリオ `hakone-gateway-to-east` で、H01〜H08 の 8 章を持ちます。公開用 `public/data/scenarios/` と `public/data/registry.json` には出力されません。確認は `npm run data:drafts` のあと開発サーバーで `http://localhost:3000/?region=hakone&drafts=1` を開きます。
+
+江戸時代の東海道（街道 A）は、東坂 `hakone-tokaido-higashizaka`（ROIS-DS R001 の頂点 1741〜1831）と西坂 `hakone-tokaido-nishizaka`（同 1635〜1725）の 2 本に分けています。どちらも 1 区間 `main`、 `road_type: "edo_highway"`、`certainty: "estimated"` です。ROIS-DS は位置精度を公表していないため、道の説明には推定線であることと標高が現代の DEM によることを書いています。関所〜箱根峠の約 2 km はどちらの区間にも入れていません。座標列は `roads:extract` の出力どおり元の線の頂点番号順で、逆向きに並べ替えません。
+
+湯坂道・中世の箱根路（街道 B）は `roads` を作らず、湯本・浅間山・鷹巣山・芦之湯・精進池・箱根神社と、三嶋大社・小沢・元山中・海ノ平などを代表点の史跡として登録しています。これらは地名・山・池・社の代表点で、道の正確な位置ではありません。湯坂山・湯坂城跡・願成寺は座標が確認できなかったため登録していません。B の線を追加する場合は、箱根町教育委員会が持つ湯坂路の位置データ（埋蔵文化財包蔵地の範囲や歴史の道調査の路線図）の提供許諾、または現地で取得した GPS ログを根拠にして、別途レビューしてください。点どうしを直線で結んだだけの道は作らないでください。
+
+箱根の route 断面は勾配を比べやすいよう、どちらも麓から上る向きに揃えています。東坂の `hakone-tokaido-higashizaka-profile` はシード座標が関所→湯本の順なので `reverse: true` で湯本（三枚橋付近）→箱根関所跡付近にし、西坂の `hakone-tokaido-nishizaka-profile` はシード座標が三島→箱根峠の順なので `reverse: false` で三島→箱根峠付近にしています。H07 はこの 2 本を `profile_view: "compare"` で開き、2 本の道だけを `road_slugs` で表示します。
+
+箱根のレビュー資料は `npm run data:review` で `../tmp/review/hakone-gateway-to-east.html` に生成します。章ごとの question・narrative・camera・layer・断面・表示する道に加え、歴史街道の区間・出どころ・確実性、章別および全体の claim 一覧、出典一覧、史跡の座標と `location_basis`（地理院地図リンク付き）を確認できます。claim の番号はブリーフの HC 番号で、`estimated`、`disputed`、`tradition`、`OCRのみ`、`判読に不安`、`未確認`（一次史料なし・一次史料未確認を含む）は行の色と目印で示します。各行のチェック欄はレビュー用で状態は保存されません。シード claim と HC 番号の対応が取れない場合は `data:review` が終了コード 1 になります。
+
 ## 章の表示と自由探索
 
 章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と断面表示へ反映します。`profile_view` が省略または `single` なら先頭の断面を開き、`compare` なら `profile_slugs` の route 断面を比較画面で開きます。`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
