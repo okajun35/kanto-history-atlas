@@ -22,6 +22,7 @@ interface UseChapterDisplayOptions {
   setTerrainMode(mode: TerrainMode): void;
   showElevationProfile(profileSlug: string | null): void;
   showElevationComparison(profileSlugs: readonly string[]): void;
+  showRadialSection(radialSlug: string | null): void;
 }
 
 export function useChapterDisplay({
@@ -35,12 +36,13 @@ export function useChapterDisplay({
   setTerrainMode,
   showElevationProfile,
   showElevationComparison,
+  showRadialSection,
 }: UseChapterDisplayOptions): (step: StepSeed) => void {
-  const latestRef = useRef({ region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison });
+  const latestRef = useRef({ region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison, showRadialSection });
   const cameraRequestIdRef = useRef(0);
   const [cameraRequest, setCameraRequest] = useState<{ id: number; camera: StepSeed["camera"] } | null>(null);
   useEffect(() => {
-    latestRef.current = { region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison };
+    latestRef.current = { region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison, showRadialSection };
   });
 
   const applyChapterDisplay = useCallback(
@@ -55,7 +57,9 @@ export function useChapterDisplay({
         if (nextLayers) latest.onLayersChange(nextLayers);
       }
       if (settings.terrainMode) latest.setTerrainMode(settings.terrainMode);
-      if (settings.profileView === "compare" && settings.profileSlugs && settings.profileSlugs.length >= 2) {
+      if (settings.radialSlug) {
+        latest.showRadialSection(settings.radialSlug);
+      } else if (settings.profileView === "compare" && settings.profileSlugs && settings.profileSlugs.length >= 2) {
         latest.showElevationComparison(settings.profileSlugs);
       } else if (settings.profileSlug) {
         latest.showElevationProfile(settings.profileSlug);

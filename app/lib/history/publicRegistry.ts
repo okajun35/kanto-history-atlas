@@ -27,20 +27,31 @@ export const publicTerrainProfileSummarySchema = z
   })
   .strict();
 
+export const publicRadialSectionSummarySchema = z
+  .object({
+    slug: slugSchema,
+    region_slug: slugSchema,
+    name: z.object({ ja: z.string().min(1), en: z.string().min(1) }).strict(),
+  })
+  .strict();
+
 export const publicRegistrySchema = z
   .object({
     regions: z.array(regionSchema).min(1),
     scenarios: z.array(publicScenarioSummarySchema),
     terrain_profiles: z.array(publicTerrainProfileSummarySchema),
+    radial_sections: z.array(publicRadialSectionSummarySchema).default([]),
   })
   .strict();
 
 export type PublicScenarioSummary = z.output<typeof publicScenarioSummarySchema>;
 export type PublicTerrainProfileSummary = z.output<typeof publicTerrainProfileSummarySchema>;
+export type PublicRadialSectionSummary = z.output<typeof publicRadialSectionSummarySchema>;
 export type PublicRegistry = {
   regions: Region[];
   scenarios: PublicScenarioSummary[];
   terrain_profiles: PublicTerrainProfileSummary[];
+  radial_sections: PublicRadialSectionSummary[];
 };
 
 export type PublicRegistryValidationResult =
@@ -94,6 +105,25 @@ export function validatePublicRegistry(input: unknown): PublicRegistryValidation
     }
   });
 
+  const seenRadialSectionSlugs = new Map<string, number>();
+  parsed.data.radial_sections.forEach((radial, index) => {
+    const firstIndex = seenRadialSectionSlugs.get(radial.slug);
+    if (firstIndex === undefined) {
+      seenRadialSectionSlugs.set(radial.slug, index);
+    } else {
+      errors.push({
+        path: `radial_sections[${index}].slug`,
+        message: `radial section slug "${radial.slug}" は radial_sections[${firstIndex}] と重複しています`,
+      });
+    }
+    if (!regionSlugs.has(radial.region_slug)) {
+      errors.push({
+        path: `radial_sections[${index}].region_slug`,
+        message: `region_slug "${radial.region_slug}" は地域レジストリに登録されていません`,
+      });
+    }
+  });
+
   const seenTerrainProfileSlugs = new Map<string, number>();
   parsed.data.terrain_profiles.forEach((profile, index) => {
     const firstIndex = seenTerrainProfileSlugs.get(profile.slug);
@@ -120,6 +150,7 @@ export function validatePublicRegistry(input: unknown): PublicRegistryValidation
       regions: regionValidation.data.regions,
       scenarios: parsed.data.scenarios,
       terrain_profiles: parsed.data.terrain_profiles,
+      radial_sections: parsed.data.radial_sections,
     },
     errors: [],
   };
@@ -129,10 +160,12 @@ export function buildPublicRegistry(
   regions: Region[],
   publicScenarios: readonly SeedData[],
   terrainProfiles: readonly PublicTerrainProfileSummary[] = [],
+  radialSections: readonly PublicRadialSectionSummary[] = [],
 ): PublicRegistry {
   return {
     regions,
     terrain_profiles: [...terrainProfiles],
+    radial_sections: [...radialSections],
     scenarios: publicScenarios.map((seed) => ({
       slug: seed.scenario.slug,
       title: seed.scenario.title,

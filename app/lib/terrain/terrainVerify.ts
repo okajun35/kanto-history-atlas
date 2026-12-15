@@ -65,3 +65,59 @@ export async function verifyGeneratedRouteProfileGeometry(options: {
 
   return { ok: issues.length === 0, checked, skipped, issues };
 }
+
+export async function verifyGeneratedRadialGeometry(options: {
+  definitions: readonly import("./radialDefinitions").RadialSectionDefinition[];
+  markerScenarios: readonly import("./radialMarkers").RadialMarkerScenarioReference[];
+  readOutput(slug: string): Promise<unknown | null>;
+}): Promise<RouteGeometryVerificationResult> {
+  const { radialGeometryHash } = await import("./radialGeometryHash");
+  const checked: string[] = [];
+  const skipped: string[] = [];
+  const issues: RouteGeometryVerificationIssue[] = [];
+
+  for (const definition of options.definitions) {
+    const outputJson = await options.readOutput(definition.slug);
+    if (outputJson === null) {
+      skipped.push(definition.slug);
+      continue;
+    }
+    const actualHash =
+      typeof outputJson === "object" && outputJson !== null && "geometry_hash" in outputJson
+        ? (outputJson as { geometry_hash?: unknown }).geometry_hash
+        : undefined;
+    if (typeof actualHash !== "string") {
+      issues.push({ slug: definition.slug, message: "生成済み JSON に geometry_hash がありません" });
+      continue;
+    }
+
+    const markerScenario = definition.marker_scenario_slug
+      ? options.markerScenarios.find((scenario) => scenario.scenario_slug === definition.marker_scenario_slug)
+      : undefined;
+    if (definition.marker_scenario_slug && !markerScenario) {
+      issues.push({ slug: definition.slug, message: `marker のシナリオ "${definition.marker_scenario_slug}" がシードに見つかりません` });
+      continue;
+    }
+    const sitesBySlug = new Map((markerScenario?.sites ?? []).map((site) => [site.site_slug, site]));
+    const markerCoordinates = (definition.marker_site_slugs ?? []).map((siteSlug) => sitesBySlug.get(siteSlug));
+    if (markerCoordinates.some((site) => site === undefined)) {
+      issues.push({ slug: definition.slug, message: "marker の史跡座標がシードに見つかりません" });
+      continue;
+    }
+
+    const expectedHash = radialGeometryHash(
+      definition,
+      markerCoordinates.flatMap((site) => (site ? [site] : [])),
+    );
+    if (actualHash !== expectedHash) {
+      issues.push({
+        slug: definition.slug,
+        message: `geometry_hash が定義と marker の現在のシード座標と一致しません。npm run data:radial を再実行してください（expected: ${expectedHash}, actual: ${actualHash}）`,
+      });
+      continue;
+    }
+    checked.push(definition.slug);
+  }
+
+  return { ok: issues.length === 0, checked, skipped, issues };
+}

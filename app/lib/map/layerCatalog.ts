@@ -1,6 +1,6 @@
 import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 
-export const LAYER_IDS = ["hillshade", "elevation-tint", "edo-coast", "edo-roads", "historical-roads", "sites"] as const;
+export const LAYER_IDS = ["hillshade", "elevation-tint", "edo-coast", "edo-roads", "historical-roads", "profile-lines", "sites"] as const;
 export type LayerId = (typeof LAYER_IDS)[number];
 
 export const MAP_LAYER_IDS: Record<LayerId, string[]> = {
@@ -16,7 +16,15 @@ export const MAP_LAYER_IDS: Record<LayerId, string[]> = {
     "historical-roads-selected",
     "historical-roads-label",
   ],
-  sites: ["sites-hit", "sites-selected", "sites-shape", "sites-label"],
+  "profile-lines": [
+    "profile-lines-hit",
+    "profile-lines-line",
+    "profile-lines-selected",
+    "profile-lines-endpoints",
+    "profile-lines-endpoint-labels",
+    "profile-lines-name-labels",
+  ],
+  sites: ["sites-hit", "sites-selected", "sites-shape", "sites-label", "sites-kiridoshi-label"],
 };
 
 export const LAYER_LABELS: Record<LayerId, string> = {
@@ -25,6 +33,7 @@ export const LAYER_LABELS: Record<LayerId, string> = {
   "edo-coast": "江戸末期の海岸線",
   "edo-roads": "江戸の主要街道",
   "historical-roads": "歴史街道",
+  "profile-lines": "断面の線",
   sites: "史跡",
 };
 
@@ -242,6 +251,103 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
     );
   }
 
+
+  if (includesLayer(layerIds, "profile-lines")) {
+    sources["profile-lines"] = {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    };
+    layers.push(
+      {
+        id: "profile-lines-hit",
+        type: "line",
+        source: "profile-lines",
+        filter: ["==", ["get", "kind"], "line"],
+        paint: {
+          "line-color": "#000000",
+          "line-width": 18,
+          "line-opacity": 0.01,
+        },
+      },
+      {
+        id: "profile-lines-line",
+        type: "line",
+        source: "profile-lines",
+        filter: ["==", ["get", "kind"], "line"],
+        paint: {
+          "line-color": "#6d3f91",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.2, 13, 2],
+          "line-opacity": 0.5,
+        },
+      },
+      {
+        id: "profile-lines-selected",
+        type: "line",
+        source: "profile-lines",
+        filter: ["all", ["==", ["get", "kind"], "line"], ["==", ["get", "selected"], true]],
+        paint: {
+          "line-color": "#6d3f91",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 13, 5],
+          "line-opacity": 0.82,
+        },
+      },
+      {
+        id: "profile-lines-endpoints",
+        type: "circle",
+        source: "profile-lines",
+        filter: ["==", ["get", "kind"], "endpoint"],
+        paint: {
+          "circle-radius": 4,
+          "circle-color": "#fffefa",
+          "circle-stroke-color": "#6d3f91",
+          "circle-stroke-width": 1.5,
+          "circle-opacity": 0.9,
+        },
+      },
+      {
+        id: "profile-lines-endpoint-labels",
+        type: "symbol",
+        source: "profile-lines",
+        filter: ["==", ["get", "kind"], "endpoint"],
+        layout: {
+          "text-field": ["get", "label"],
+          "text-font": ["NotoSansCJKjp-Regular"],
+          "text-size": 11,
+          "text-offset": [0, -0.9],
+          "text-anchor": "bottom",
+          "text-allow-overlap": true,
+        },
+        paint: {
+          "text-color": "#3f285c",
+          "text-halo-color": "#fffefa",
+          "text-halo-width": 1.4,
+        },
+      },
+      {
+        id: "profile-lines-name-labels",
+        type: "symbol",
+        source: "profile-lines",
+        filter: ["==", ["get", "kind"], "name"],
+        layout: {
+          "text-field": ["get", "label"],
+          "text-font": ["NotoSansCJKjp-Regular"],
+          "text-size": 10,
+          "text-offset": [0, 0.9],
+          "text-anchor": "top",
+          "text-max-width": 10,
+        },
+        paint: {
+          "text-color": "#3f285c",
+          "text-halo-color": "#fffefa",
+          "text-halo-width": 1.4,
+        },
+      },
+    );
+  }
+
   if (includesLayer(layerIds, "sites")) {
     sources.sites = {
       type: "geojson",
@@ -280,21 +386,7 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
         type: "symbol",
         source: "sites",
         layout: {
-          "text-field": [
-            "match",
-            ["get", "location_basis"],
-            "original_site",
-            "●",
-            "ruins",
-            "◆",
-            "monument",
-            "▲",
-            "reconstructed",
-            "■",
-            "estimated",
-            "◎",
-            "●",
-          ],
+          "text-field": ["get", "symbol"],
           "text-font": ["NotoSansCJKjp-Regular"],
           "text-size": 18,
           "text-allow-overlap": true,
@@ -325,6 +417,7 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
         type: "symbol",
         source: "sites",
         minzoom: 9,
+        filter: ["!=", ["get", "symbol"], "∧"],
         layout: {
           "text-field": ["get", "name"],
           "text-font": ["NotoSansCJKjp-Regular"],
@@ -332,6 +425,26 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
           "text-offset": [0, 1.25],
           "text-anchor": "top",
           "text-max-width": 9,
+        },
+        paint: {
+          "text-color": "#24332f",
+          "text-halo-color": "#fffefa",
+          "text-halo-width": 1.5,
+        },
+      },
+      {
+        id: "sites-kiridoshi-label",
+        type: "symbol",
+        source: "sites",
+        filter: ["==", ["get", "symbol"], "∧"],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": ["NotoSansCJKjp-Regular"],
+          "text-size": 11,
+          "text-offset": [0, 1.25],
+          "text-anchor": "top",
+          "text-max-width": 9,
+          "text-allow-overlap": true,
         },
         paint: {
           "text-color": "#24332f",

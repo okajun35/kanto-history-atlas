@@ -36,6 +36,15 @@ export const cameraSchema = z
   })
   .strict();
 
+export const scenarioIntroSchema = z
+  .object({
+    question: nonEmptyString,
+    overview: nonEmptyString,
+    highlights: z.array(nonEmptyString).min(1).max(8),
+    how_to: z.array(nonEmptyString).max(6),
+  })
+  .strict();
+
 export const scenarioSchema = z
   .object({
     slug: slugSchema,
@@ -45,6 +54,7 @@ export const scenarioSchema = z
     start_year: z.number().int(),
     end_year: z.number().int(),
     default_camera: cameraSchema,
+    intro: scenarioIntroSchema.optional(),
     publish_status: z.enum(["draft", "published"]).optional(),
   })
   .strict();
@@ -157,6 +167,7 @@ export const stepSchema = z
     terrain_mode: z.enum(["2d", "3d"], "terrain_mode は 2d または 3d にしてください").optional(),
     profile_slugs: z.array(slugSchema).optional(),
     profile_view: z.enum(["single", "compare"], "profile_view は single または compare にしてください").optional(),
+    radial_slug: slugSchema.optional(),
     road_slugs: z.array(slugSchema).optional(),
     camera: cameraSchema,
   })
@@ -192,6 +203,7 @@ export const seedDataSchema = z
 
 export type SeedDataInput = z.input<typeof seedDataSchema>;
 export type SeedData = z.output<typeof seedDataSchema>;
+export type ScenarioIntro = z.output<typeof scenarioIntroSchema>;
 export type ScenarioSeed = z.output<typeof scenarioSchema>;
 export type SourceSeed = z.output<typeof sourceSchema>;
 export type SiteSeed = z.output<typeof siteSchema>;

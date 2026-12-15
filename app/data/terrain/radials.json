@@ -1,0 +1,66 @@
+{
+  "radials": [
+    {
+      "slug": "kamakura-radial-tsurugaoka",
+      "region_slug": "kamakura",
+      "name": {
+        "ja": "鶴岡八幡宮から見た全方位",
+        "en": "All directions from Tsurugaoka Hachimangu"
+      },
+      "description": {
+        "ja": "現在の鶴岡八幡宮の代表点を中心に、現代の DEM で全方位の標高を計測した暫定の分析です。三方の山と低い切れ目の配置を見るためのもので、中世の地形や当時の見通しを主張するものではありません。",
+        "en": "A provisional measurement of elevation in all directions from the representative point of present-day Tsurugaoka Hachimangu using a modern DEM. It does not reconstruct medieval terrain or historical lines of sight."
+      },
+      "center": [139.555045, 35.323846],
+      "center_label": {
+        "ja": "鶴岡八幡宮（現在の社の代表点）",
+        "en": "Tsurugaoka Hachimangu (representative point of the present shrine)"
+      },
+      "azimuth_step_deg": 15,
+      "radius_m": 3000,
+      "dataset_id": "gsi-dem10b",
+      "sampling_interval_m": 20,
+      "marker_scenario_slug": "kamakura-natural-fortress",
+      "marker_site_slugs": [
+        "kiridoshi-kobukurozaka",
+        "kiridoshi-asaina",
+        "kiridoshi-nagoe",
+        "kiridoshi-kamegayatsu",
+        "kiridoshi-kewaizaka",
+        "kiridoshi-daibutsu",
+        "kiridoshi-gokurakuji"
+      ]
+    },
+    {
+      "slug": "kamakura-radial-okura",
+      "region_slug": "kamakura",
+      "name": {
+        "ja": "大倉幕府旧蹟碑から見た全方位",
+        "en": "All directions from the Okura Bakufu monument"
+      },
+      "description": {
+        "ja": "大倉幕府旧蹟碑を中心に、現代の DEM で全方位の標高を計測した暫定の分析です。平地を囲む山と、七口の代表点が置かれた低い切れ目の関係を見るためのもので、中世の地形や当時の見通しを主張するものではありません。",
+        "en": "A provisional measurement of elevation in all directions from the Okura Bakufu monument using a modern DEM. It does not reconstruct medieval terrain or historical lines of sight."
+      },
+      "center": [139.5611807, 35.32447924],
+      "center_label": {
+        "ja": "大倉幕府旧蹟碑",
+        "en": "Okura Bakufu monument"
+      },
+      "azimuth_step_deg": 15,
+      "radius_m": 3000,
+      "dataset_id": "gsi-dem10b",
+      "sampling_interval_m": 20,
+      "marker_scenario_slug": "kamakura-natural-fortress",
+      "marker_site_slugs": [
+        "kiridoshi-kobukurozaka",
+        "kiridoshi-asaina",
+        "kiridoshi-nagoe",
+        "kiridoshi-kamegayatsu",
+        "kiridoshi-kewaizaka",
+        "kiridoshi-daibutsu",
+        "kiridoshi-gokurakuji"
+      ]
+    }
+  ]
+}

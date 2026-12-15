@@ -21,6 +21,7 @@ const registry: PublicRegistry = {
     },
   ],
   terrain_profiles: [],
+  radial_sections: [],
 };
 
 describe("parseAtlasUrlSelection", () => {
@@ -76,6 +77,9 @@ describe("parseAtlasUrlSelection", () => {
     );
     expect(serializeAtlasUrlSelection("kamakura", "kamakura-natural-fortress", { draftData: true })).toBe(
       "?region=kamakura&scenario=kamakura-natural-fortress&drafts=1",
+    );
+    expect(serializeAtlasUrlSelection("kamakura", "kamakura-natural-fortress", { draftData: false, draftOptOut: true })).toBe(
+      "?region=kamakura&scenario=kamakura-natural-fortress&drafts=0",
     );
   });
 });

@@ -22,6 +22,7 @@ describe("defaultLayerVisibility", () => {
       "edo-coast": true,
       "edo-roads": true,
       "historical-roads": false,
+      "profile-lines": false,
       sites: true,
     } satisfies LayerVisibility);
   });
@@ -33,6 +34,7 @@ describe("defaultLayerVisibility", () => {
       "edo-coast": false,
       "edo-roads": false,
       "historical-roads": false,
+      "profile-lines": true,
       sites: true,
     } satisfies LayerVisibility);
   });
@@ -44,6 +46,7 @@ describe("defaultLayerVisibility", () => {
       "edo-coast": false,
       "edo-roads": false,
       "historical-roads": true,
+      "profile-lines": true,
       sites: true,
     } satisfies LayerVisibility);
   });

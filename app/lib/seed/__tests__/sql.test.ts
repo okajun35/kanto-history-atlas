@@ -123,7 +123,7 @@ describe("buildSeedSql", () => {
 
   it("scenario.publish_status を SQL に含め、省略時は published にする", () => {
     const sql = buildSeedSql(seedWithQuotes());
-    expect(sql).toContain("insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, publish_status)");
+    expect(sql).toContain("insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, intro, publish_status)");
     expect(sql).toContain("publish_status = excluded.publish_status");
     expect(sql).toContain("'published'");
 

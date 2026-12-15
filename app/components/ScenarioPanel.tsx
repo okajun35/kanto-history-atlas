@@ -1,9 +1,13 @@
+import { useState } from "react";
+
+import type { PublicRadialSectionSummary } from "@/lib/history/publicRegistry";
+import { isKiridoshiSiteType, siteSymbolText } from "@/lib/map/siteSymbols";
 import type { ScenarioPlaybackState } from "@/lib/scenarioPlayer";
+import { GRS80, vincentyInverse } from "@/lib/terrain/geodesy";
 import {
   CERTAINTY_LABELS,
   formatEventStartDate,
   LOCATION_BASIS_LABELS,
-  LOCATION_BASIS_SYMBOLS,
 } from "@/lib/scenarioFormat";
 import { CLAIM_TYPES, type ClaimSeed, type RoadSeed, type SeedData } from "@/lib/seed/schema";
 
@@ -52,6 +56,8 @@ interface ScenarioPanelProps {
   playback: ScenarioPlaybackState;
   onClearSiteSelection(): void;
   onShowProfile(profileSlug: string): void;
+  radialSections?: readonly PublicRadialSectionSummary[];
+  onShowRadialSection?(radialSlug: string): void;
   selectedRoadSlug?: string | null;
   onClearRoadSelection?(): void;
 }
@@ -61,6 +67,8 @@ export default function ScenarioPanel({
   playback,
   onClearSiteSelection,
   onShowProfile,
+  radialSections = [],
+  onShowRadialSection,
   selectedRoadSlug = null,
   onClearRoadSelection,
 }: ScenarioPanelProps) {
@@ -90,9 +98,70 @@ export default function ScenarioPanel({
     ["interpretation", "歴史的な解釈"],
   ] as const;
   const hasChapterExplanation = Boolean(step.question || step.narrative?.terrain || step.narrative?.evidence || step.narrative?.interpretation);
+  const intro = scenario.scenario.intro;
+  const scenarioSlug = scenario.scenario.slug;
+  const [introOpen, setIntroOpenState] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      return window.sessionStorage.getItem(`history-in-terrain-intro:${scenarioSlug}`) !== "closed";
+    } catch {
+      return true;
+    }
+  });
+  const setIntroOpen = (open: boolean) => {
+    setIntroOpenState(open);
+    try {
+      window.sessionStorage.setItem(`history-in-terrain-intro:${scenarioSlug}`, open ? "open" : "closed");
+    } catch {
+      return;
+    }
+  };
+  const kiridoshiReference =
+    site && isKiridoshiSiteType(site.site_type) ? scenario.sites.find((candidate) => candidate.slug === "tsurugaoka-hachimangu") : undefined;
+  const kiridoshiInverse =
+    site && kiridoshiReference
+      ? vincentyInverse([kiridoshiReference.lon, kiridoshiReference.lat], [site.lon, site.lat], GRS80)
+      : null;
+  const kiridoshiRadial = radialSections.find((radial) => radial.slug.includes("tsurugaoka")) ?? radialSections[0] ?? null;
 
   return (
     <aside className="explanation-panel" aria-label="シナリオの解説">
+      {intro && (
+        <section className="panel-section intro-card" aria-label="この地域で何を見るか">
+          <div className="panel-heading-row">
+            <div>
+              <p className="panel-eyebrow">導入</p>
+              <h2>この地域で何を見るか</h2>
+            </div>
+            <button type="button" className="small-button" onClick={() => setIntroOpen(!introOpen)}>
+              {introOpen ? "閉じる" : "開く"}
+            </button>
+          </div>
+          {introOpen && (
+            <>
+              <h3>{intro.question}</h3>
+              <p className="event-summary">{intro.overview}</p>
+              <h4>見どころ</h4>
+              <ul>
+                {intro.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+              {intro.how_to.length > 0 && (
+                <>
+                  <h4>使い方</h4>
+                  <ol>
+                    {intro.how_to.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ol>
+                </>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
       {hasChapterExplanation && (
         <section className="panel-section" aria-label="章の問いと解説">
           <p className="panel-eyebrow">章</p>
@@ -137,11 +206,30 @@ export default function ScenarioPanel({
             <h3>{site.name}</h3>
             <p className="site-basis">
               <span className={`basis-symbol basis-${site.location_basis}`} aria-hidden="true">
-                {LOCATION_BASIS_SYMBOLS[site.location_basis]}
+                {siteSymbolText(site.site_type, site.location_basis)}
               </span>
               位置の扱い: {LOCATION_BASIS_LABELS[site.location_basis]}
             </p>
             <p className="site-description">{site.description}</p>
+            {kiridoshiInverse && kiridoshiReference && (
+              <div className="kiridoshi-radial-reference">
+                <dl>
+                  <div>
+                    <dt>{kiridoshiReference.name}からの方位</dt>
+                    <dd>{Math.round(kiridoshiInverse.initial_bearing_deg * 10) / 10}度</dd>
+                  </div>
+                  <div>
+                    <dt>{kiridoshiReference.name}からの距離</dt>
+                    <dd>{(kiridoshiInverse.distance_m / 1000).toFixed(2)} km</dd>
+                  </div>
+                </dl>
+                {kiridoshiRadial && onShowRadialSection && (
+                  <button type="button" className="small-button" onClick={() => onShowRadialSection(kiridoshiRadial.slug)}>
+                    全方位断面を開く
+                  </button>
+                )}
+              </div>
+            )}
           </>
         ) : (
           <p className="muted-text">地図上の史跡を選ぶと、ここに説明を表示します。</p>

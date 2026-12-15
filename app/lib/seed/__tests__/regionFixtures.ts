@@ -51,5 +51,6 @@ export function testRegionRegistry(): RegionRegistry {
       },
     ],
   };
-  return { regions: [tokyoBay, kyoto] };
+  const kamakura = baseRegion("kamakura");
+  return { regions: [tokyoBay, kyoto, kamakura] };
 }

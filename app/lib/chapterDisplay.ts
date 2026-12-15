@@ -11,6 +11,7 @@ export interface ChapterDisplaySettings {
   profileSlug: string | undefined;
   profileSlugs: readonly string[] | undefined;
   profileView: "single" | "compare";
+  radialSlug: string | undefined;
   clearProfile: boolean;
 }
 
@@ -22,6 +23,7 @@ export function chapterDisplaySettings(step: StepSeed): ChapterDisplaySettings {
     profileSlug: step.profile_slugs?.[0],
     profileSlugs: step.profile_slugs,
     profileView: step.profile_view ?? "single",
+    radialSlug: step.radial_slug,
     clearProfile: step.profile_slugs !== undefined && step.profile_slugs.length === 0,
   };
 }
@@ -33,6 +35,7 @@ export function chapterLayerVisibility(
   if (!chapterLayerIds) return null;
   const chapterLayers = new Set(chapterLayerIds);
   const next = Object.fromEntries(LAYER_IDS.map((layerId) => [layerId, chapterLayers.has(layerId)])) as LayerVisibility;
+  if (!chapterLayers.has("profile-lines")) next["profile-lines"] = current["profile-lines"];
   return LAYER_IDS.some((layerId) => current[layerId] !== next[layerId]) ? next : null;
 }
 

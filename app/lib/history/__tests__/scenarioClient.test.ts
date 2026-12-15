@@ -22,6 +22,7 @@ function registryWithProfile(): PublicRegistry {
         name: { ja: "検証用断面", en: "Test profile" },
       },
     ],
+    radial_sections: [],
   };
 }
 

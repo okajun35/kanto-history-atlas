@@ -21,7 +21,7 @@ History in Terrain は、鎌倉・京都・箱根などの歴史を地形から�
 | `hooks/` | 地図初期化、地域・シナリオ読み込み、コマンド実行、音声認識などのクライアント側フック |
 | `lib/` | テキストコマンドや歴史シードデータの検証など、UI から分離したロジック。`lib/history/` に地域レジストリ、`lib/map/` に地図レイヤーカタログがあります |
 | `data/regions.json` | 地域レジストリ（JSON、地域データの正） |
-| `data/terrain/` | 標高データセットと地形断面の定義（JSON、断面生成の入力） |
+| `data/terrain/` | 標高データセット、地形断面、全方位断面の定義（JSON、断面生成の入力） |
 | `data/seed/` | 歴史シナリオのシードデータ（JSON、シナリオデータの正） |
 | `migrations/` | Amplify Gen 3 backend のデータベースへ適用する SQL マイグレーション |
 | `public/data/` | 加工済みの GeoJSON と公開用シナリオ JSON（生成物だがコミット対象） |
@@ -45,7 +45,9 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 シナリオには任意の `publish_status`（`draft` / `published`）を持たせられます。省略時は `published` です。`draft` のシナリオは公開用の `public/data/scenarios/` と `public/data/registry.json` には出力されませんが、DB 投入用 SQL には含まれます。公開画面に出すのは、レビュー資料と開発画面で内容を確認し、利用者の了承を得てから `published` に変えたシナリオだけです。史跡と出来事にも従来どおり個別の `publish_status` があります。
 
-`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs`、`profile_view`、`road_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では、既定の `profile_view: "single"` では先頭の断面を自動で開き、空配列なら断面を閉じます。`profile_view: "compare"` のときは `profile_slugs` に 2 件以上の route 断面が必要で、その集合を街道断面の比較画面で開きます。`road_slugs` を指定した章では、その章に表示する歴史街道をシナリオ内の slug で選びます。空配列は「この章では道を表示しない」指定です。これらの任意項目のうち `road_slugs` 以外が無い章では対応する画面状態を変えません。`road_slugs` が無い章では、シナリオの published の道すべてを表示します。
+シナリオには任意の `intro` を持たせられます。形式は `{ question, overview, highlights, how_to }` で、各文字列は空にできず、`highlights` は 1〜8 件、`how_to` は 0〜6 件です。`intro` は公開 JSON と DB 投入 SQL に含まれ、シナリオを開いたとき解説パネルの先頭に「この地域で何を見るか」カードとして表示されます。利用者はカードを閉じたり再度開いたりでき、状態はシナリオごとに sessionStorage に保存します。`intro` が無いシナリオではカードを表示しません。DB 側は `migrations/20261215140000_add_scenario_intro.sql` で `scenarios.intro jsonb` を追加し、`public.get_scenario` の返す `scenario` に `intro` を含めます。既存マイグレーションは変更せず、preview への適用は担当者（Kiro）が行います。
+
+`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs`、`profile_view`、`road_slugs`、`radial_slug` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では、既定の `profile_view: "single"` では先頭の断面を自動で開き、空配列なら断面を閉じます。`profile_view: "compare"` のときは `profile_slugs` に 2 件以上の route 断面が必要で、その集合を街道断面の比較画面で開きます。`radial_slug` は同じ地域に登録済みの全方位断面だけを参照でき、指定した章を開くと `profile_slugs` より優先してその全方位断面を開きます（`profile_slugs` の断面は選択欄から開けます）。`road_slugs` を指定した章では、その章に表示する歴史街道をシナリオ内の slug で選びます。空配列は「この章では道を表示しない」指定です。これらの任意項目のうち `road_slugs` 以外が無い章では対応する画面状態を変えません。`road_slugs` が無い章では、シナリオの published の道すべてを表示します。
 
 claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step`、`road` を指定でき、`entity_slug` に章または歴史街道の slug を入れて、その対象そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
 
@@ -70,7 +72,7 @@ published の道には 1 件以上の `entity_type: "road"` claim が必要で�
 - 日付は `date_precision` と一致する形式で、存在する日付です。`end_date` は `start_date` 以降です。
 - 出来事と `display_year` はシナリオの `start_year`〜`end_year` の範囲内です。
 - `steps` は 1 からの連番です。`event_slug` が null でない章は published の出来事だけを参照できますが、`publish_status: "draft"` のシナリオでは draft の出来事も参照できます。null の章はこの規則の対象外です。null の章でも `display_year` はシナリオの範囲内です。
-- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけ、`road_slugs` はシナリオ内の道だけです。`profile_view: "compare"` では `profile_slugs` が 2 件以上の route 断面である必要があります。published のシナリオの章は published の道だけを参照しますが、draft のシナリオでは draft の道も参照できます。
+- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけ、`radial_slug` は同じ地域に登録済みの全方位断面だけ、`road_slugs` はシナリオ内の道だけです。`profile_view: "compare"` では `profile_slugs` が 2 件以上の route 断面である必要があります。published のシナリオの章は published の道だけを参照しますが、draft のシナリオでは draft の道も参照できます。
 - 道の slug はシナリオ内で一意、区間 id は道内で一意です。区間座標は地域の `validation_bounds` 内で 2 点以上、隣接する同一座標を含めません。
 - `dataset_extract` の `vertex_range` は 0 以上の整数で `i < j`、`points_connected` の `note` は空文字不可です。
 - published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"`、published の道は `aspect: "location"` の claim を少なくとも 1 件持ちます。
@@ -103,6 +105,8 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 
 歴史街道は `migrations/20261215120000_add_historical_roads.sql` で DB に追加します。`historical_roads`（scenario ごとの `road_slug`、時代区分、年代、説明、segments jsonb、公開状態）、`feature_sources.road_id`、entity_type `road` を許す制約、および published の道を `roads` 配列として返す `public.get_scenario` を追加・更新します（道を一度も持たないシナリオでは、公開用静的 JSON と同様に `roads` キーを省略します）。segments の詳細な検証は seed 側で行い、DB では jsonb の配列であることだけを確認します。このマイグレーションは既存のマイグレーションの後に適用し、適用後に再生成した seed SQL を投入してください。preview への適用は担当者が行い、適用前に既存データの退避・確認をします。`feature_sources` の entity 制約は同名で作り直すため、適用中に古い seed SQL を投入しないでください。
 
+`migrations/20261215140000_add_scenario_intro.sql` は `scenarios.intro jsonb`（null 可）と形状チェックを追加し、`public.get_scenario` を置き換えて、`intro` があるシナリオでは返す `scenario` オブジェクトに `intro` を含めます。`intro` が無いシナリオではキーを返しません。既存のマイグレーションは変更していません。preview への適用と seed SQL の投入は担当者（Kiro）が行ってください。
+
 新しいシナリオを公開するまでの流れは次のとおりです。
 
 1. `data/seed/<scenario>.json` を `publish_status: "draft"` で作ります。
@@ -124,7 +128,7 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 
 ## 章の表示と自由探索
 
-章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と断面表示へ反映します。`profile_view` が省略または `single` なら先頭の断面を開き、`compare` なら `profile_slugs` の route 断面を比較画面で開きます。`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
+章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode`、`profile_slugs`、`radial_slug` の指定があるときはそれぞれ 2D/3D・断面・全方位断面の表示へ反映します。`radial_slug` がある章では全方位断面を優先して開きます。それ以外では、`profile_view` が省略または `single` なら先頭の断面を開き、`compare` なら `profile_slugs` の route 断面を比較画面で開きます。`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
 
 再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡・歴史街道をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
 
@@ -134,7 +138,9 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 
 `data/regions.json` は地域のデータの正です。地域ごとに表示名、説明、地図上部の注意書き、座標検証範囲（`validation_bounds`）、地図の移動範囲（`max_bounds`）、最小ズーム、初期カメラ、カメラプリセット、利用できるレイヤー、初期表示レイヤーを持ちます。スキーマと相互検証は `lib/history/regions.ts`、公開用 registry の検証は `lib/history/publicRegistry.ts` にあります。URL 指定がない場合の既定地域は `lib/history/defaults.ts` の `DEFAULT_REGION_SLUG` で変更できます。
 
-地図レイヤーの定義は `lib/map/layerCatalog.ts` にまとまっています。レイヤー ID は `hillshade`（陰影起伏）、`elevation-tint`（地域別の標高段彩）、`edo-coast`（江戸末期の海岸線）、`edo-roads`（江戸湾地域の静的な江戸の主要街道）、`historical-roads`（シナリオの歴史街道）、`sites`（史跡）です。`historical-roads` は `edo-roads` とは別レイヤーで、シナリオの road ごとの区間を 1 つの GeoJSON source に入れ、確実性ごとの line layer で線種を分けます。地図上の道をクリックすると、解説パネルに道の時代・説明・区間の確実性と出どころ、その道の claim を出します。淡色地図は切替対象ではなく常時表示します。選択中の地域の `layer_ids` に含まれるレイヤーだけをスタイルと切替 UI に出すため、江戸湾以外の地域では江戸の海岸線・静的街道 GeoJSON を取得しません。出典表示も地域で使うレイヤーに対応するものだけに切り替わり、ROIS-DS の江戸主要街道データセットから切り出した区間が `historical-roads` に表示されているときだけ、その出典を追加します。
+地図レイヤーの定義は `lib/map/layerCatalog.ts` にまとまっています。レイヤー ID は `hillshade`（陰影起伏）、`elevation-tint`（地域別の標高段彩）、`edo-coast`（江戸末期の海岸線）、`edo-roads`（江戸湾地域の静的な江戸の主要街道）、`historical-roads`（シナリオの歴史街道）、`profile-lines`（断面の線）、`sites`（史跡）です。`historical-roads` は `edo-roads` とは別レイヤーで、シナリオの road ごとの区間を 1 つの GeoJSON source に入れ、確実性ごとの line layer で線種を分けます。地図上の道をクリックすると、解説パネルに道の時代・説明・区間の確実性と出どころ、その道の claim を出します。淡色地図は切替対象ではなく常時表示します。選択中の地域の `layer_ids` に含まれるレイヤーだけをスタイルと切替 UI に出すため、江戸湾以外の地域では江戸の海岸線・静的街道 GeoJSON を取得しません。出典表示も地域で使うレイヤーに対応するものだけに切り替わり、ROIS-DS の江戸主要街道データセットから切り出した区間が `historical-roads` に表示されているときだけ、その出典を追加します。
+
+`profile-lines` は鎌倉・京都・箱根で既定で有効です。公開 registry に載る cross_section / route 断面（draft 表示時は draft 依存の断面も）の線を薄く表示し、端点に A / B と断面名を出します。線をクリックするとその断面を開き、選択中の断面は太く強調します。従来の断面選択欄も残し、registry に載るすべての断面を選べます。史跡の `site_type` が `切通` または `kiridoshi` のものは、位置の扱いを示す ●◆▲■◎ とは別に山形の「∧」（地図用の Noto glyph にある logical-and 文字）で表示し、ラベルはズームに関係なく表示します。切通を含むシナリオのときだけ凡例に「切通（山の切れ目の道）」を出します。
 
 画面では `?region=<slug>&scenario=<slug>` で地域とシナリオを共有できます。不正な値は既定の地域・シナリオにフォールバックし、フィードバック欄に説明を表示します。
 
@@ -184,9 +190,25 @@ route の出力 JSON にはさらに `road` と `endpoints` が入ります。`r
 npm run terrain:verify
 ```
 
-生成済み JSON の `geometry_hash` と現在のシード座標のハッシュが一致しない場合は終了コード 1 です。route 断面が無い場合や生成物がまだ無い場合はスキップします。`roads:verify` と同様に大きなローカルデータやネットワーク取得を必要としない確認で、`npm run data:build` からは呼びません。
+生成済み JSON の `geometry_hash` と現在のシード座標または全方位断面定義・marker 座標のハッシュが一致しない場合は終了コード 1 です。route 断面や全方位断面が無い場合、または生成物がまだ無い場合はスキップします。`roads:verify` と同様に大きなローカルデータやネットワーク取得を必要としない確認で、`npm run data:build` からは呼びません。
 
-`npm run build:scenario-data`（`npm run data:build` と `prebuild` を含む）は断面定義と生成済み JSON を検証し、生成済みのものだけを `public/data/registry.json` の `terrain_profiles` に載せます。生成 JSON が未作成の断面は一覧に含めず、生成 JSON が壊れている場合はビルドを失敗させます。route 断面では、参照先の道またはそのシナリオが `draft` のとき公開用 registry に載せません。生成 JSON 自体は `public/data/terrain/profiles/` に置きますが、ブラウザは registry に載る断面だけを開くため公開画面には出ません。`npm run data:drafts` が作る `public/data-drafts/registry.json` には draft の route 断面も載り、開発サーバーで `?drafts=1` を付けたときだけ確認できます。
+`npm run build:scenario-data`（`npm run data:build` と `prebuild` を含む）は断面定義と生成済み JSON を検証し、生成済みのものだけを `public/data/registry.json` の `terrain_profiles` に載せます。生成 JSON が未作成の断面は一覧に含めず、生成 JSON が壊れている場合はビルドを失敗させます。route 断面では、参照先の道またはそのシナリオが `draft` のとき公開用 registry に載せません。全方位断面でも、印に使うシナリオが `draft` のときは公開用 registry の `radial_sections` に載せません。生成 JSON 自体は `public/data/terrain/profiles/` に置きますが、ブラウザは registry に載る断面だけを開くため公開画面には出ません。`npm run data:drafts` が作る `public/data-drafts/registry.json` には draft の route 断面も載り、開発サーバーで `?drafts=1` を付けたときだけ確認できます。
+
+### 全方位断面（放射断面）
+
+全方位断面は、中心点から一定方位ごとの地形の高さを見るための仕組みです。定義は `data/terrain/radials.json` に置き、zod と `lib/terrain/radialDefinitions.ts` の追加検証で確認します。1 件は `slug`、`region_slug`、名称、説明、中心座標、中心ラベル、`azimuth_step_deg`（北を 0 度とする時計回りで、360 の約数）、`radius_m`、`dataset_id`、`sampling_interval_m`、任意の `marker_scenario_slug` と `marker_site_slugs` を持ちます。中心と全方向の端点が地域の `max_bounds` に入ること、`radius_m` がサンプリング間隔以上であること、marker のシナリオと史跡が存在することなどを検証します。
+
+生成はネットワークを使うため `prebuild` / `data:build` には含めず、必要なときに次を実行します。DEM タイルのキャッシュ、双線形補間、GRS80 楕円体上の Vincenty 順解法、欠損の null 保持は通常の断面と共通です。
+
+```bash
+npm run data:radial
+```
+
+出力は `public/data/terrain/radials/<slug>.json` で、整形 JSON のコミット対象です。各方位の光線は中心から半径まで `sampling_interval_m` ごとの `d_m`、`lon`、`lat`、`elev_m` / null を持ち、既存の断面と同じ形式です。中心標高が欠損なら生成エラーにし、欠損を 0m として扱いません。方位ごとの統計には最高標高と距離、最大仰角（`atan((h - h0) / d)`。3km 以内なので地球曲率は無視）と距離、欠損数を入れ、有効なサンプルが無い方位は null にします。marker の史跡には中心からの測地方位角と測地距離を入れます。出力にはデータセット、タイルの最も古い取得日、`algorithm_version: "radial-v1"`、楕円体、補間、平滑化なし、中心、光線、marker、`geometry_hash` を含め、ブラウザでも `lib/terrain/radialOutputSchema.ts` で検証します。`geometry_hash` は定義と marker 史跡のシード座標から計算し、`npm run terrain:verify` で一致を確認します。
+
+地域に registry へ載る全方位断面があるとき、断面選択 UI に「全方位断面」を表示します。主表示のスカイライン図は、横軸を方位（北 0・東 90・南 180・西 270・北 360 度）、縦軸を方位ごとの最大仰角とし、有効サンプルの無い方位では線を切ります。marker の史跡は方位に記号と名前で示し、切通は「∧」で色だけに頼らず区別します。グラフにポインタを置くか、左右キーや方位スライダーを動かすと、その方位の光線が地図で強調され、中心からの光線断面（距離対標高）を下部に表示します。選択方位の最大仰角・最高標高・欠損に加えて、「方位ごとの統計」から全方位の表を開けます。地図には中心、全方位の細い光線、選択方位の太い光線、marker への点線を出します。図には常に「この図は現代の地形です。切通の位置は史跡の代表点で、方位は目安です。」と表示し、光線断面には現代の DEM による計測であること、歴史的な移動経路ではないことを表示します。
+
+現在の定義は鎌倉の 2 件です。`kamakura-radial-tsurugaoka` は鶴岡八幡宮の代表点、`kamakura-radial-okura` は大倉幕府旧蹟碑の代表点を中心にし、どちらも 15 度間隔・半径 3km・20m 間隔で、鎌倉七口を marker に持ちます。中心座標がシードの史跡座標と一致することはテストで確認します。
 
 ### 街道断面の表示と比較
 
@@ -228,7 +250,17 @@ npm run dev
 MapLibre GL JS の Worker は `predev` / `prebuild` で `public/maplibre/` にコピーされます。コピー処理は `scripts/copy-maplibre-worker.mjs` です。バンドラーが `maplibre-gl.mjs` を移動するため、Worker は固定の URL `/maplibre/maplibre-gl-worker.mjs` から読み込んでいます。
 
 
-draft のシナリオを画面で確認するときは、先に `npm run data:drafts` を実行してから `npm run dev` を起動し、`?drafts=1` を付けます。例: `http://localhost:3000/?region=kamakura&drafts=1`。この指定は開発サーバー（`process.env.NODE_ENV === "development"`）だけで有効で、本番ビルドでは `?drafts=1` を付けても公開用の `/data/` だけを読みます。draft 表示中は画面上部に「下書きを表示しています（公開前）」と出ます。`public/data-drafts/` は生成物で gitignore 済みです。
+draft のシナリオを開発サーバーで確認するときは、先に `npm run data:drafts` を実行してから `npm run dev` を起動し、`?drafts=1` を付けます。例: `http://localhost:3000/?region=kamakura&drafts=1`。`NEXT_PUBLIC_SHOW_DRAFTS=1` を付けずにビルドした本番ビルドでは、`?drafts=1` を付けても公開用の `/data/` だけを読みます。
+
+確認用の本番ビルドに draft を同梱するときは、ビルド時にだけ `NEXT_PUBLIC_SHOW_DRAFTS=1` を付けます。`prebuild` はこの値が `1` のとき `public/data-drafts/` を生成し、`1` でないときは古い `public/data-drafts/` を取り除いてから公開用データだけを生成します。draft 同梱ビルドでは `?drafts=1` が無くても `/data-drafts/registry.json` とシナリオを読み、draft を読んでいる間は画面上部に常に「下書き（確認前）」と出ます。`?drafts=0` を付けると公開用データだけに戻せます。`NEXT_PUBLIC_` 環境変数はビルド時に JS へ固定されるため、ビルド後に値を変えても反映されません。`public/data-drafts/` は生成物で gitignore 済みです。
+
+Amplify へ渡す確認用ビルドは次で作れます。
+
+```bash
+npm run build:preview-drafts
+```
+
+このコマンドは `NEXT_PUBLIC_SHOW_DRAFTS=1` で `npx @aws-amplifygen3/adapter-nextjs` を実行し、`amplify.jsonc` の `deploy.output_directory` どおり `.amplify` に出力します。デプロイはせず、担当者（Kiro）が `aws amplifygen3 deploy --prebuilt` で利用します。
 
 ## ローカル backend の制約
 
@@ -242,7 +274,7 @@ npm run lint
 npm run build
 ```
 
-- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、歴史街道の検証・公開 JSON・SQL・GeoJSON と章選択、GeoPackage geometry の合成バイト列、頂点範囲の切り出しと再抽出検証、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジック、route 断面定義・折れ線サンプリング・出力スキーマ、`geometry_hash` と `terrain:verify`、draft route 断面の registry 除外、`profile_view: "compare"`、比較系列の共通軸・線種・起終点差の判定、`compare_historical_roads` の検証とテキスト解釈を確認します。
+- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、歴史街道の検証・公開 JSON・SQL・GeoJSON と章選択、GeoPackage geometry の合成バイト列、頂点範囲の切り出しと再抽出検証、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジック、route 断面定義・折れ線サンプリング・出力スキーマ、`geometry_hash` と `terrain:verify`、draft route 断面の registry 除外、`profile_view: "compare"`、比較系列の共通軸・線種・起終点差の判定、`compare_historical_roads` の検証とテキスト解釈、`NEXT_PUBLIC_SHOW_DRAFTS` の有無による draft 読み込み、`intro` の検証と SQL、全方位断面の定義・光線サンプリング・仰角・測地方位・統計・出力生成・registry 除外、章の `radial_slug`、断面の線の Feature、切通の記号と凡例出し分けを確認します。
 - `npm run lint`: ESLint による静的検査です。
 - `npm run build`: 本番ビルドの確認です。
 
@@ -262,12 +294,14 @@ preview 環境へのデプロイは次のコマンドです。
 AWS_REGION=ap-northeast-1 aws amplifygen3 deploy --env preview
 ```
 
+draft 確認用の preview では、担当者が `npm run build:preview-drafts` で `.amplify` を作成し、`aws amplifygen3 deploy --prebuilt` を使います。このリポジトリでの作業時にはデプロイを実行しません。
+
 production 環境へのデプロイは、利用者の確認を得てから行ってください。
 
 ## データの出典とライセンス
 
 - 地理院タイル（淡色地図、陰影起伏図）: 国土地理院コンテンツ利用規約に従い、出典表示と[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)へのリンクを付けて利用しています。
-- 地理院タイル（標高タイル（基盤地図情報数値標高モデル））: 3D 地形、地域別標高段彩、事前計算の地形断面に利用しています。加工した結果には「国土地理院『地理院タイル（標高タイル（基盤地図情報数値標高モデル））』を加工して作成」に相当する出典を表示し、利用規約へのリンクとして[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)を示しています。
+- 地理院タイル（標高タイル（基盤地図情報数値標高モデル））: 3D 地形、地域別標高段彩、事前計算の地形断面と全方位断面に利用しています。加工した結果には「国土地理院『地理院タイル（標高タイル（基盤地図情報数値標高モデル））』を加工して作成」に相当する出典を表示し、利用規約へのリンクとして[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)を示しています。
 - 『江戸末期海岸線／水域データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000453、CC BY 4.0。関東周辺で切り抜き、簡略化して境界線に変換しています。
 - 『江戸主要街道データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000452、CC BY 4.0。江戸湾の静的な背景レイヤーでは関東周辺で切り抜いています。歴史街道の `dataset_extract` で使う場合は、`origin.dataset` / `origin.feature` / `origin.vertex_range` に基づいて必要な区間だけを切り出し、表示中は同じ出典を示します。
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { isDraftDataEnabled } from "@/lib/history/draftData";
+import { isDraftBuildEnabled, isDraftDataEnabled } from "@/lib/history/draftData";
 import { firstScenarioForRegion, type PublicRegistry } from "@/lib/history/publicRegistry";
 import { fetchPublicRegistry } from "@/lib/history/registryClient";
 import { parseAtlasUrlSelection, serializeAtlasUrlSelection } from "@/lib/history/urlSelection";
@@ -66,6 +66,7 @@ export function useAtlasRegistry() {
     if (!selection?.syncToUrl) return;
     const query = serializeAtlasUrlSelection(selection.regionSlug, selection.scenarioSlug, {
       draftData: selection.draftData,
+      draftOptOut: selection.draftData === false && isDraftBuildEnabled(),
     });
     if (window.location.search !== query) {
       window.history.replaceState(null, "", `${window.location.pathname}${query}${window.location.hash}`);
