@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import regionsJson from "../../../data/regions.json";
 import { validateRegionRegistry } from "../../history/regions";
+import { loadRouteSegmentCatalogFromSeedFiles } from "../seedRouteSegments";
 import { validateTerrainDatasets } from "../terrainDatasets";
 import { validateTerrainProfiles } from "../terrainProfiles";
 
@@ -112,7 +113,7 @@ describe("validateTerrainProfiles", () => {
     if (!result.ok) expect(result.errors.some((error) => error.message.includes("sampling_interval_m"))).toBe(true);
   });
 
-  it("cross_section はちょうど 2 地点、route は 2 地点以上を要求する", () => {
+  it("cross_section はちょうど 2 地点を要求し、route には geometry を書けない", () => {
     const threePointCrossSection = validateProfiles([
       profileInput({
         geometry: [
@@ -132,7 +133,8 @@ describe("validateTerrainProfiles", () => {
         sampling_interval_m: 20,
       }),
     ]);
-    expect(route).toMatchObject({ ok: true, errors: [] });
+    expect(route.ok).toBe(false);
+    if (!route.ok) expect(route.errors.some((error) => error.path === "profiles[0].geometry" && error.message.includes("route"))).toBe(true);
   });
 
   it("実データ data/terrain/profiles.json を受理する", () => {
@@ -141,7 +143,13 @@ describe("validateTerrainProfiles", () => {
     expect(datasets.ok).toBe(true);
     if (!datasets.ok) return;
     const input: unknown = JSON.parse(readFileSync(path.resolve(__dirname, "../../../data/terrain/profiles.json"), "utf8"));
-    expect(validateTerrainProfiles(input, { regions: validRegions, datasets: datasets.data.datasets })).toMatchObject({
+    expect(
+      validateTerrainProfiles(input, {
+        regions: validRegions,
+        datasets: datasets.data.datasets,
+        routeSegments: loadRouteSegmentCatalogFromSeedFiles(path.resolve(__dirname, "../../../data/seed")),
+      }),
+    ).toMatchObject({
       ok: true,
       errors: [],
     });

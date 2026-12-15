@@ -45,7 +45,7 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 シナリオには任意の `publish_status`（`draft` / `published`）を持たせられます。省略時は `published` です。`draft` のシナリオは公開用の `public/data/scenarios/` と `public/data/registry.json` には出力されませんが、DB 投入用 SQL には含まれます。公開画面に出すのは、レビュー資料と開発画面で内容を確認し、利用者の了承を得てから `published` に変えたシナリオだけです。史跡と出来事にも従来どおり個別の `publish_status` があります。
 
-`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs`、`road_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では先頭の断面を自動で開き、空配列なら断面を閉じます。`road_slugs` を指定した章では、その章に表示する歴史街道をシナリオ内の slug で選びます。空配列は「この章では道を表示しない」指定です。これらの任意項目のうち `road_slugs` 以外が無い章では対応する画面状態を変えません。`road_slugs` が無い章では、シナリオの published の道すべてを表示します。
+`steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs`、`profile_view`、`road_slugs` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では、既定の `profile_view: "single"` では先頭の断面を自動で開き、空配列なら断面を閉じます。`profile_view: "compare"` のときは `profile_slugs` に 2 件以上の route 断面が必要で、その集合を街道断面の比較画面で開きます。`road_slugs` を指定した章では、その章に表示する歴史街道をシナリオ内の slug で選びます。空配列は「この章では道を表示しない」指定です。これらの任意項目のうち `road_slugs` 以外が無い章では対応する画面状態を変えません。`road_slugs` が無い章では、シナリオの published の道すべてを表示します。
 
 claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step`、`road` を指定でき、`entity_slug` に章または歴史街道の slug を入れて、その対象そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
 
@@ -70,7 +70,7 @@ published の道には 1 件以上の `entity_type: "road"` claim が必要で�
 - 日付は `date_precision` と一致する形式で、存在する日付です。`end_date` は `start_date` 以降です。
 - 出来事と `display_year` はシナリオの `start_year`〜`end_year` の範囲内です。
 - `steps` は 1 からの連番です。`event_slug` が null でない章は published の出来事だけを参照できますが、`publish_status: "draft"` のシナリオでは draft の出来事も参照できます。null の章はこの規則の対象外です。null の章でも `display_year` はシナリオの範囲内です。
-- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけ、`road_slugs` はシナリオ内の道だけです。published のシナリオの章は published の道だけを参照しますが、draft のシナリオでは draft の道も参照できます。
+- 章の `slug` はシナリオ内で一意、`layer_ids` は地域の `layer_ids` の部分集合、`profile_slugs` は同じ地域に登録済みで生成済みの断面だけ、`road_slugs` はシナリオ内の道だけです。`profile_view: "compare"` では `profile_slugs` が 2 件以上の route 断面である必要があります。published のシナリオの章は published の道だけを参照しますが、draft のシナリオでは draft の道も参照できます。
 - 道の slug はシナリオ内で一意、区間 id は道内で一意です。区間座標は地域の `validation_bounds` 内で 2 点以上、隣接する同一座標を含めません。
 - `dataset_extract` の `vertex_range` は 0 以上の整数で `i < j`、`points_connected` の `note` は空文字不可です。
 - published の史跡は `aspect: "location"`、published の出来事は `aspect: "date"`、published の道は `aspect: "location"` の claim を少なくとも 1 件持ちます。
@@ -112,11 +112,11 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 
 ## 章の表示と自由探索
 
-章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と先頭の断面へ反映し、`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
+章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode` と `profile_slugs` の指定があるときはそれぞれ 2D/3D と断面表示へ反映します。`profile_view` が省略または `single` なら先頭の断面を開き、`compare` なら `profile_slugs` の route 断面を比較画面で開きます。`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
 
 再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡・歴史街道をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
 
-型付きコマンドには従来の `select_step`（`seq`）に加えて `select_chapter`（`chapter_slug`）があります。表示中のシナリオに存在する章の slug だけを受理します。章の題から自然文を解釈する機能はまだ追加していません。テキストの「街道」「歴史街道」は、`historical-roads` を持つ地域ではそのレイヤー、江戸湾では従来の `edo-roads` を切り替えると解釈します。
+型付きコマンドには従来の `select_step`（`seq`）に加えて `select_chapter`（`chapter_slug`）、`show_elevation_profile`（断面の slug）、`compare_historical_roads`（道の slug を 2〜4 件）があります。`show_elevation_profile` は cross_section と route のどちらの断面 slug も使えます。`compare_historical_roads` は、選択中の地域で route 断面が生成され公開 registry に載っている道だけを受理し、比較画面を開きます。章の題から自然文を解釈する機能はまだ追加していません。テキストの「街道」「歴史街道」は、`historical-roads` を持つ地域ではそのレイヤー、江戸湾では従来の `edo-roads` を切り替えると解釈します。ただし「比較」「比べ」を伴う「街道を比較」「道を比較して」などの文はレイヤー切替や通常の断面表示より先に `compare_historical_roads` と解釈し、その地域で比較できる道を最大 4 件選びます。2 件未満のときは比較できない旨の案内を返します。
 
 ## 地域レジストリと地図レイヤー
 
@@ -138,7 +138,19 @@ DEM は遅延読み込みです。2D のまま、かつ標高段彩が無効な�
 
 ## 地形断面の定義と生成
 
-断面の定義は `data/terrain/profiles.json` に置き、zod で検証します。`slug`、`region_slug`、`mode`、説明、キーワード、2点以上の `geometry`、`dataset_id`、`sampling_interval_m` を持ちます。`mode` は現在 `cross_section` を使い、将来の街道断面用に `route` の型だけ用意しています。頂点が地域の `max_bounds` 内にあること、サンプリング間隔が DEM 解像度以上であることなどを検証します。
+断面の定義は `data/terrain/profiles.json` に置き、zod と `lib/terrain/terrainProfiles.ts` の追加検証で確認します。共通項目は `slug`、`region_slug`、`mode`、説明、キーワード、`dataset_id`、`sampling_interval_m` です。`mode` は `cross_section`（2 地点を結ぶ分析線）と `route`（歴史街道の区間に沿う断面）があります。頂点が地域の `max_bounds` 内にあること、サンプリング間隔が DEM 解像度以上であることなどを検証し、エラーメッセージは日本語にしています。
+
+`cross_section` は従来どおり、ちょうど 2 点の `geometry` が必須です。`scenario_slug`、`segment_id`、`reverse`、`endpoints` などの route 専用項目は付けられません。
+
+`route` では `geometry` を書かず、次の項目でシードの歴史街道区間を参照します。
+
+- `scenario_slug`: 道を持つシナリオの slug
+- `road_slug`: そのシナリオ内の road の slug（route では必須）
+- `segment_id`: その道の区間 id
+- `reverse`: 省略時 `false`。`true` のとき区間座標列を逆向きに使います。ROIS-DS の切り出しは元の線の頂点番号順なので、道の進行方向と逆になる場合に使います
+- `endpoints`: `{ start: { ja, en }, end: { ja, en } }`。比較画面で起終点の違いを示すため必須です
+
+`scenario_slug`、`road_slug`、`segment_id` の参照先が存在すること、道と断面の地域が一致すること、区間座標が範囲内であることを検証します。シナリオや道が `draft` でも定義と生成はできますが、公開の扱いは後述のとおりです。
 
 生成はネットワークを使うため `prebuild` / `data:build` には含めず、必要なときに次を実行します。
 
@@ -148,11 +160,31 @@ npm run data:terrain
 
 ズーム 14 のテキスト標高タイルを `data-src/dem-cache/` にキャッシュしながら取得し、同じタイルは 1 回だけ使います。同時取得は 2 件、リトライは 1 回です。404 のタイルは全画素欠損として扱います。生成物は `public/data/terrain/profiles/<slug>.json` で、レビューできるよう整形 JSONとしてコミット対象にします。一部でも取得・計算に失敗した場合は既存の生成物を上書きせず、全部成功したときだけ一時ファイルから置き換えます。Node.js の fetch が proxy 環境変数を使わない実行環境があるため、スクリプトは直接 fetch に失敗した場合 curl へフォールバックします。
 
-計算は `lib/terrain/` の純粋関数で行います。2点間の距離と中間点は測量法に合わせた GRS80 楕円体上の Vincenty 逆解法・順解法で求め、各区間の終点もサンプルに含めます。標高はテキストタイルの画素中心 4 近傍を双線形補間し、4 画素のどれかが欠損ならそのサンプルを null にします。タイル境界をまたぐ近傍には隣接タイルを使います。平滑化はしません。
+計算は `lib/terrain/` の純粋関数で行います。距離と中間点は測量法に合わせた GRS80 楕円体上の Vincenty 逆解法・順解法で求めます。`cross_section` は 2 点を結び、`route` は `reverse` を適用した区間の全頂点に沿う折れ線を対象にし、各区間の測地距離を累積して `sampling_interval_m` ごとにサンプルを置きます。頂点で折れる経路に沿った距離になり、折れ線の頂点と末端もサンプルに含めます。標高はテキストタイルの画素中心 4 近傍を双線形補間し、4 画素のどれかが欠損ならそのサンプルを null にします。タイル境界をまたぐ近傍には隣接タイルを使います。平滑化はしません。
 
 出力 JSON には、定義内容、データセット情報、取得日 `accessed_at`、`algorithm_version`、`sampling_interval_m`、`interpolation: "bilinear"`、`smoothing: "none"`、`slope_window_m`、楕円体、`samples`（`d_m`、`lon`、`lat`、`elev_m` / null）、統計が入ります。`accessed_at` は断面の生成日時ではなく、その断面の計算に使った標高タイルのうち最も古い取得日を `YYYY-MM-DD` で示します。新しく取得したタイルは `data-src/dem-cache/<z-x-y>.meta.json` に取得日時を記録し、meta の無い既存キャッシュではタイルファイルの更新日時を取得日の代用にします。統計には全長、最高・最低標高と位置、高低差、始点・終点標高、欠損をまたがない累積上昇・下降、100m 窓の最大傾斜、欠損数と欠損区間を含めます。距離は 1m、標高は 0.1m に丸めます。ブラウザでも `lib/terrain/profileOutputSchema.ts` で読み込み時に検証します。
 
-`npm run build:scenario-data`（`npm run data:build` と `prebuild` を含む）は断面定義と生成済み JSON を検証し、生成済みのものだけを `public/data/registry.json` の `terrain_profiles` に載せます。生成 JSON が未作成の断面は一覧に含めず、生成 JSON が壊れている場合はビルドを失敗させます。
+route の出力 JSON にはさらに `road` と `endpoints` が入ります。`road` には `scenario_slug`、`road_slug`、`segment_id`、`road_name`、`road_type`、`period_label`、`segment_certainty`、シードの `origin`、`reverse`、および `geometry_hash` を保持します。`geometry_hash` は `reverse` 適用前のシード区間座標列の SHA-256 で、道の座標が変わったときに再生成が必要なことを検出するためのものです。cross_section の出力にはこれらを追加せず、既存の形を変えません。
+
+シードの区間座標と生成済み route 断面の対応は次で確認できます。
+
+```bash
+npm run terrain:verify
+```
+
+生成済み JSON の `geometry_hash` と現在のシード座標のハッシュが一致しない場合は終了コード 1 です。route 断面が無い場合や生成物がまだ無い場合はスキップします。`roads:verify` と同様に大きなローカルデータやネットワーク取得を必要としない確認で、`npm run data:build` からは呼びません。
+
+`npm run build:scenario-data`（`npm run data:build` と `prebuild` を含む）は断面定義と生成済み JSON を検証し、生成済みのものだけを `public/data/registry.json` の `terrain_profiles` に載せます。生成 JSON が未作成の断面は一覧に含めず、生成 JSON が壊れている場合はビルドを失敗させます。route 断面では、参照先の道またはそのシナリオが `draft` のとき公開用 registry に載せません。生成 JSON 自体は `public/data/terrain/profiles/` に置きますが、ブラウザは registry に載る断面だけを開くため公開画面には出ません。`npm run data:drafts` が作る `public/data-drafts/registry.json` には draft の route 断面も載り、開発サーバーで `?drafts=1` を付けたときだけ確認できます。
+
+### 街道断面の表示と比較
+
+route 断面を単独で開くと、cross_section の「2 地点を結ぶ直線」という注意の代わりに、現代の DEM で計測した街道に沿った断面であること、区間の確実性に応じた注意（confirmed は出典に基づくこと、estimated は推定を含むこと、disputed は諸説あること）を表示します。計測条件には道の名前、時代、確実性、出どころ、始点・終点も表示します。地図では断面対象の区間線を強調し、グラフ上の位置と地図上のカーソルを同期します。
+
+地域に公開済みの route 断面が 2 件以上あるとき、断面選択 UI のチェックボックスで 2〜4 件を選んで比較できます。比較画面では横軸を各系列の始点からの実距離（km）、縦軸を全系列共通の標高（m）とし、欠損では線を切ります。線種は確実性に対応し、confirmed は実線、estimated は破線、disputed は点線です。終点のマーカー形状（○△□◇）と直接ラベルも付け、色だけに頼らず系列を区別します。凡例には道の名前、時代、確実性、全長を表示します。
+
+比較表には系列ごとの全長、最高・最低標高、高低差、累積上昇・下降、最大傾斜、欠損を出し、DEM、解像度、サンプリング間隔、補間、平滑化なし、算法版、楕円体などの取得条件を表示します。系列間で条件が違う項目は個別に列挙します。始点・終点の名前または全長が違うときは、各系列の始点・終点と全長をグラフの上に表示します。名前が一致しない比較では「比較する区間は同じ起点・終点ではありません」と明記し、名前が一致して全長だけが違う場合はその旨を明記します。確実性が estimated・disputed の系列があるときは、その系列名とともに推定を含む旨を表示します。`road_type` が異なる系列を含むときは、異なる時代の道であって同一の道ではないことを表示します。
+
+グラフのポインタ操作、またはグラフにフォーカスして左右キー（系列は上下キー）を使うと、最も近い系列の地点を地図上の系列別マーカーに同期します。地図上の比較線にポインタを近づけたときは、逆方向にグラフ上の位置を更新します。逆方向は線への近接判定のあと最も近いサンプル点を選ぶため、位置はサンプリング間隔単位の近似です。読み上げ用には各系列の全長・最高・最低標高と起終点の違いをまとめた非表示テキストを付けています。
 
 ## ROIS-DS の街道線からの切り出しと検証
 
@@ -198,7 +230,7 @@ npm run lint
 npm run build
 ```
 
-- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、歴史街道の検証・公開 JSON・SQL・GeoJSON と章選択、GeoPackage geometry の合成バイト列、頂点範囲の切り出しと再抽出検証、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジックの中核を確認します。
+- `npm test`: Vitest による単体テスト。地域レジストリ、地域単位の座標検証、URL 解釈、UI コマンド、章の検証と表示設定、claim の 4 分類、シナリオ単位の公開状態、draft データの公開出力からの除外と開発時だけの読み込み、レビュー HTML の KC 番号対応、再生の中断・再開判定、公開用 JSON・SQL 生成、歴史街道の検証・公開 JSON・SQL・GeoJSON と章選択、GeoPackage geometry の合成バイト列、頂点範囲の切り出しと再抽出検証、DEM 復号、測地計算、断面統計、タイル取得日の算出、断面図描画ロジック、route 断面定義・折れ線サンプリング・出力スキーマ、`geometry_hash` と `terrain:verify`、draft route 断面の registry 除外、`profile_view: "compare"`、比較系列の共通軸・線種・起終点差の判定、`compare_historical_roads` の検証とテキスト解釈を確認します。
 - `npm run lint`: ESLint による静的検査です。
 - `npm run build`: 本番ビルドの確認です。
 

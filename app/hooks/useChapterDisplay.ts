@@ -21,6 +21,7 @@ interface UseChapterDisplayOptions {
   onLayersChange(layers: LayerVisibility): void;
   setTerrainMode(mode: TerrainMode): void;
   showElevationProfile(profileSlug: string | null): void;
+  showElevationComparison(profileSlugs: readonly string[]): void;
 }
 
 export function useChapterDisplay({
@@ -33,12 +34,13 @@ export function useChapterDisplay({
   onLayersChange,
   setTerrainMode,
   showElevationProfile,
+  showElevationComparison,
 }: UseChapterDisplayOptions): (step: StepSeed) => void {
-  const latestRef = useRef({ region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile });
+  const latestRef = useRef({ region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison });
   const cameraRequestIdRef = useRef(0);
   const [cameraRequest, setCameraRequest] = useState<{ id: number; camera: StepSeed["camera"] } | null>(null);
   useEffect(() => {
-    latestRef.current = { region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile };
+    latestRef.current = { region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison };
   });
 
   const applyChapterDisplay = useCallback(
@@ -53,8 +55,13 @@ export function useChapterDisplay({
         if (nextLayers) latest.onLayersChange(nextLayers);
       }
       if (settings.terrainMode) latest.setTerrainMode(settings.terrainMode);
-      if (settings.profileSlug) latest.showElevationProfile(settings.profileSlug);
-      else if (settings.clearProfile) latest.showElevationProfile(null);
+      if (settings.profileView === "compare" && settings.profileSlugs && settings.profileSlugs.length >= 2) {
+        latest.showElevationComparison(settings.profileSlugs);
+      } else if (settings.profileSlug) {
+        latest.showElevationProfile(settings.profileSlug);
+      } else if (settings.clearProfile) {
+        latest.showElevationProfile(null);
+      }
     },
     [],
   );

@@ -156,6 +156,7 @@ export const stepSchema = z
     layer_ids: z.array(z.enum(LAYER_IDS, "layer_ids には登録されているレイヤー ID を指定してください")).optional(),
     terrain_mode: z.enum(["2d", "3d"], "terrain_mode は 2d または 3d にしてください").optional(),
     profile_slugs: z.array(slugSchema).optional(),
+    profile_view: z.enum(["single", "compare"], "profile_view は single または compare にしてください").optional(),
     road_slugs: z.array(slugSchema).optional(),
     camera: cameraSchema,
   })

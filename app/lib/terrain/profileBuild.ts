@@ -1,13 +1,58 @@
 import { bilinearElevationAtLonLat, collectRequiredTileCoords, type TileCoord } from "./elevationSampling";
 import { planProfileSamples } from "./profileComputation";
-import { computeTerrainProfile, fetchTileGrids, type TileGridFetcher } from "./profileOutput";
+import { roadSegmentGeometryHash } from "./geometryHash";
+import { computeTerrainProfile, fetchTileGrids, type TerrainProfileComputationDefinition, type TileGridFetcher } from "./profileOutput";
 import type { TerrainProfileOutput } from "./profileOutputSchema";
+import { coordinatesWithDirection, findRouteSegmentCatalogEntry, type RouteSegmentCatalogEntry } from "./routeSegments";
 import type { TerrainDataset } from "./terrainDatasets";
 import { elevationProviderById } from "./terrainProvider";
 import type { TerrainProfileDefinition } from "./terrainProfiles";
 
 function tileKey(coord: TileCoord): string {
   return `${coord.z}/${coord.x}/${coord.y}`;
+}
+
+
+function resolveComputationDefinition(
+  definition: TerrainProfileDefinition,
+  routeSegments: readonly RouteSegmentCatalogEntry[] | undefined,
+): TerrainProfileComputationDefinition {
+  if (definition.mode === "cross_section") {
+    if (!definition.geometry) throw new Error(`cross_section 断面 "${definition.slug}" に geometry がありません`);
+    return definition as TerrainProfileComputationDefinition;
+  }
+
+  if (!definition.scenario_slug || !definition.road_slug || !definition.segment_id) {
+    throw new Error(`route 断面 "${definition.slug}" の scenario_slug・road_slug・segment_id が不足しています`);
+  }
+  const segment = findRouteSegmentCatalogEntry(
+    routeSegments ?? [],
+    definition.scenario_slug,
+    definition.road_slug,
+    definition.segment_id,
+  );
+  if (!segment) {
+    throw new Error(
+      `route 断面 "${definition.slug}" が参照する区間（${definition.scenario_slug}/${definition.road_slug}/${definition.segment_id}）がシードに見つかりません`,
+    );
+  }
+  const reverse = definition.reverse ?? false;
+  return {
+    ...definition,
+    geometry: coordinatesWithDirection(segment.coordinates, reverse),
+    road: {
+      scenario_slug: segment.scenario_slug,
+      road_slug: segment.road_slug,
+      segment_id: segment.segment_id,
+      road_name: segment.road_name,
+      road_type: segment.road_type,
+      period_label: segment.period_label,
+      segment_certainty: segment.segment_certainty,
+      origin: segment.origin,
+      reverse,
+      geometry_hash: roadSegmentGeometryHash(segment.coordinates),
+    },
+  };
 }
 
 export type TileAccessedAtLookup = (coord: TileCoord) => Promise<string | null>;
@@ -36,17 +81,19 @@ export async function buildTerrainProfileOutputs(options: {
   tileAccessedAt?: TileAccessedAtLookup;
   concurrency?: number;
   retries?: number;
+  routeSegments?: readonly RouteSegmentCatalogEntry[];
 }): Promise<TerrainProfileOutput[]> {
   const datasets = new Map(options.datasets.map((dataset) => [dataset.id, dataset]));
   const plans = options.definitions.map((definition) => {
     const dataset = datasets.get(definition.dataset_id);
     if (!dataset) throw new Error(`unknown terrain dataset: ${definition.dataset_id}`);
     const provider = elevationProviderById(dataset.provider);
-    const positions = planProfileSamples(definition.geometry, definition.sampling_interval_m, dataset.ellipsoid).map(
+    const computationDefinition = resolveComputationDefinition(definition, options.routeSegments);
+    const positions = planProfileSamples(computationDefinition.geometry, computationDefinition.sampling_interval_m, dataset.ellipsoid).map(
       (sample) => [sample.lon, sample.lat] as [number, number],
     );
     const coords = collectRequiredTileCoords(positions, dataset.text_zoom, provider.tileSizePx);
-    return { definition, dataset, provider, coords };
+    return { definition: computationDefinition, dataset, provider, coords };
   });
 
   const allCoords = plans.flatMap((plan) => plan.coords);

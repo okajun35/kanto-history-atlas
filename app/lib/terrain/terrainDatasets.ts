@@ -67,8 +67,40 @@ export function formatZodPath(path: PropertyKey[]): string {
   return formatted.length === 0 ? "(root)" : formatted;
 }
 
+function japaneseTypeName(expected: unknown): string {
+  if (expected === "string") return "文字列";
+  if (expected === "number") return "数値";
+  if (expected === "boolean") return "真偽値";
+  if (expected === "array") return "配列";
+  if (expected === "object") return "オブジェクト";
+  return String(expected);
+}
+
+function translateZodIssueMessage(issue: z.ZodError["issues"][number]): string {
+  if (issue.code === "invalid_type") {
+    if (issue.message.includes("received undefined")) return "必須項目です";
+    return `型が正しくありません。${japaneseTypeName(issue.expected)}を指定してください`;
+  }
+  if (issue.code === "invalid_value" && "values" in issue) {
+    return `値が正しくありません。許可される値: ${issue.values.map((value) => JSON.stringify(value)).join(", ")}`;
+  }
+  if (issue.code === "unrecognized_keys") {
+    return `不明な項目です: ${issue.keys.map((key) => JSON.stringify(key)).join(", ")}`;
+  }
+  if (issue.code === "too_small") {
+    return `値が小さすぎます（${issue.minimum} ${issue.inclusive ? "以上" : "より大きい値"}にしてください）`;
+  }
+  if (issue.code === "too_big") {
+    return `値が大きすぎます（${issue.maximum} ${issue.inclusive ? "以下" : "未満"}にしてください）`;
+  }
+  if (issue.code === "invalid_format") return "形式が正しくありません";
+  if (issue.code === "not_multiple_of") return `${issue.divisor} の倍数にしてください`;
+  if (/^[\x20-\x7E]+$/.test(issue.message)) return "値が正しくありません";
+  return issue.message;
+}
+
 export function zodIssues(error: z.ZodError): TerrainValidationIssue[] {
-  return error.issues.map((issue) => ({ path: formatZodPath(issue.path), message: issue.message }));
+  return error.issues.map((issue) => ({ path: formatZodPath(issue.path), message: translateZodIssueMessage(issue) }));
 }
 
 export function validateTerrainDatasets(input: unknown): TerrainDatasetValidationResult {

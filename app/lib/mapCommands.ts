@@ -47,7 +47,17 @@ export type MapCommand =
   | {
       name: "show_elevation_profile";
       args: { profile_id: string };
+    }
+  | {
+      name: "compare_historical_roads";
+      args: { road_slugs: string[] };
     };
+
+export interface HistoricalRoadComparisonTarget {
+  road_slug: string;
+  terrain_profile_slug: string;
+  region_slug: string;
+}
 
 export interface MapCommandValidationContext {
   stepSeqs?: readonly number[];
@@ -56,7 +66,9 @@ export interface MapCommandValidationContext {
   layerIds?: readonly LayerId[];
   cameraPresets?: readonly string[];
   regionSlugs?: readonly string[];
+  regionSlug?: string;
   terrainProfileSlugs?: readonly string[];
+  historicalRoadTargets?: readonly HistoricalRoadComparisonTarget[];
 }
 
 export type ValidationResult =
@@ -73,6 +85,7 @@ export interface MapActions {
   focusSite?(siteSlug: string): void;
   setTerrainMode?(mode: TerrainMode): void;
   showElevationProfile?(profileId: string): void;
+  compareHistoricalRoads?(roadSlugs: string[]): void;
 }
 
 export type CommandExecutionResult =
@@ -266,6 +279,45 @@ function validateShowElevationProfile(args: unknown, context: MapCommandValidati
   };
 }
 
+function validateCompareHistoricalRoads(args: unknown, context: MapCommandValidationContext): ValidationResult {
+  if (!isRecord(args) || !hasOnlyKeys(args, ["road_slugs"])) {
+    return reject("compare_historical_roads の引数は road_slugs だけです");
+  }
+  if (!Array.isArray(args.road_slugs) || args.road_slugs.length < 2 || args.road_slugs.length > 4) {
+    return reject("road_slugs は 2〜4 件の配列である必要があります");
+  }
+  if (args.road_slugs.some((roadSlug) => typeof roadSlug !== "string" || roadSlug.length === 0)) {
+    return reject("road_slugs は空でない文字列だけを含む必要があります");
+  }
+  const roadSlugs = args.road_slugs as string[];
+  if (new Set(roadSlugs).size !== roadSlugs.length) {
+    return reject("road_slugs に重複があります");
+  }
+  if (!context.historicalRoadTargets) {
+    return reject("compare_historical_roads を検証するには route 断面を持つ道の一覧が必要です");
+  }
+  const targetsByRoadSlug = new Map<string, (typeof context.historicalRoadTargets)[number]>();
+  for (const target of context.historicalRoadTargets) {
+    if (!targetsByRoadSlug.has(target.road_slug)) targetsByRoadSlug.set(target.road_slug, target);
+  }
+  for (const roadSlug of roadSlugs) {
+    const target = targetsByRoadSlug.get(roadSlug);
+    if (!target) {
+      return reject(`選択中の地域で route 断面が登録・公開済みの道ではありません: ${roadSlug}`);
+    }
+    if (context.regionSlug && target.region_slug !== context.regionSlug) {
+      return reject(`選択中の地域で route 断面が登録・公開済みの道ではありません: ${roadSlug}`);
+    }
+    if (context.terrainProfileSlugs && !context.terrainProfileSlugs.includes(target.terrain_profile_slug)) {
+      return reject(`道 "${roadSlug}" の route 断面は選択中の地域で公開されていません`);
+    }
+  }
+  return {
+    ok: true,
+    command: { name: "compare_historical_roads", args: { road_slugs: roadSlugs } },
+  };
+}
+
 export function validateMapCommand(input: unknown, context: MapCommandValidationContext = {}): ValidationResult {
   if (!isRecord(input) || !hasOnlyKeys(input, ["name", "args"])) {
     return reject("コマンドは name と args を持つオブジェクトである必要があります");
@@ -296,6 +348,9 @@ export function validateMapCommand(input: unknown, context: MapCommandValidation
   }
   if (input.name === "show_elevation_profile") {
     return validateShowElevationProfile(input.args, context);
+  }
+  if (input.name === "compare_historical_roads") {
+    return validateCompareHistoricalRoads(input.args, context);
   }
   return reject(`許可されていないコマンドです: ${String(input.name)}`);
 }
@@ -335,9 +390,12 @@ export class MapController {
     } else if (command.name === "set_terrain_mode") {
       if (!this.actions.setTerrainMode) return { status: "rejected", reason: "地形表示モードの切り替えは現在利用できません" };
       this.actions.setTerrainMode(command.args.mode);
-    } else {
+    } else if (command.name === "show_elevation_profile") {
       if (!this.actions.showElevationProfile) return { status: "rejected", reason: "断面図の表示は現在利用できません" };
       this.actions.showElevationProfile(command.args.profile_id);
+    } else {
+      if (!this.actions.compareHistoricalRoads) return { status: "rejected", reason: "街道断面の比較は現在利用できません" };
+      this.actions.compareHistoricalRoads(command.args.road_slugs);
     }
     return { status: "executed", command };
   }

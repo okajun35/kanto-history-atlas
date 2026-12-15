@@ -7,6 +7,7 @@ import { createCurlFallbackTextFetcher } from "../lib/terrain/curlTextFetch";
 import { createCachedGsiTextTileFetcher, readCachedGsiTileAccessedAt } from "../lib/terrain/demTileCache";
 import { writeGeneratedJsonFilesAtomically } from "../lib/terrain/generatedFiles";
 import { buildTerrainProfileOutputs } from "../lib/terrain/profileBuild";
+import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
 import { formatTerrainValidationErrors, validateTerrainDatasets } from "../lib/terrain/terrainDatasets";
 import { validateTerrainProfiles } from "../lib/terrain/terrainProfiles";
 
@@ -16,6 +17,7 @@ const datasetsPath = path.join(appRoot, "data", "terrain", "datasets.json");
 const profilesPath = path.join(appRoot, "data", "terrain", "profiles.json");
 const cacheDir = path.join(appRoot, "data-src", "dem-cache");
 const outputDir = path.join(appRoot, "public", "data", "terrain", "profiles");
+const seedDir = path.join(appRoot, "data", "seed");
 
 function readJson(filePath: string): unknown {
   return JSON.parse(readFileSync(filePath, "utf8"));
@@ -30,9 +32,11 @@ async function main(): Promise<void> {
   if (!datasets.ok) {
     throw new Error(`地形データセット定義の検証に失敗しました。\n${formatTerrainValidationErrors(datasets.errors)}`);
   }
+  const routeSegments = loadRouteSegmentCatalogFromSeedFiles(seedDir);
   const profiles = validateTerrainProfiles(readJson(profilesPath), {
     regions: regions.data.regions,
     datasets: datasets.data.datasets,
+    routeSegments,
   });
   if (!profiles.ok) {
     throw new Error(`地形断面定義の検証に失敗しました。\n${formatTerrainValidationErrors(profiles.errors)}`);
@@ -56,6 +60,7 @@ async function main(): Promise<void> {
     tileAccessedAt: (coord) => readCachedGsiTileAccessedAt(cacheDir, coord),
     concurrency: 2,
     retries: 1,
+    routeSegments,
   });
 
   mkdirSync(outputDir, { recursive: true });

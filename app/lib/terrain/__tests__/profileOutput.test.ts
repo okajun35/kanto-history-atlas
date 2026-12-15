@@ -6,10 +6,9 @@ import { describe, expect, it } from "vitest";
 
 import { writeGeneratedJsonFilesAtomically } from "../generatedFiles";
 import { GRS80 } from "../geodesy";
-import { computeTerrainProfile, fetchTileGrids, PROFILE_ALGORITHM_VERSION } from "../profileOutput";
+import { computeTerrainProfile, fetchTileGrids, PROFILE_ALGORITHM_VERSION, type TerrainProfileComputationDefinition } from "../profileOutput";
 import { terrainProfileOutputSchema } from "../profileOutputSchema";
 import type { TerrainDataset } from "../terrainDatasets";
-import type { TerrainProfileDefinition } from "../terrainProfiles";
 import type { DemTileGrid } from "../demTextTile";
 
 const dataset: TerrainDataset = {
@@ -29,7 +28,7 @@ const dataset: TerrainDataset = {
   ellipsoid: GRS80,
 };
 
-const definition: TerrainProfileDefinition = {
+const definition: TerrainProfileComputationDefinition = {
   slug: "test-profile",
   region_slug: "kamakura",
   mode: "cross_section",

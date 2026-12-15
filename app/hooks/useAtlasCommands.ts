@@ -8,7 +8,7 @@ import terrainProfilesJson from "@/data/terrain/profiles.json";
 import type { PublicRegistry } from "@/lib/history/publicRegistry";
 import type { Region } from "@/lib/history/regions";
 import { stepToDisplayOnPlay } from "@/lib/chapterDisplay";
-import { parseTextToCommands } from "@/lib/commandParser";
+import { parseTextToCommands, type TerrainProfileCommandTarget } from "@/lib/commandParser";
 import { flyMapTo } from "@/lib/map/camera";
 import type { LayerVisibility } from "@/lib/map/layerState";
 import { MapController, type MapCommandValidationContext, type PlaybackAction, type TerrainMode } from "@/lib/mapCommands";
@@ -28,6 +28,7 @@ interface UseAtlasCommandsOptions {
   onLayersChange(layers: LayerVisibility): void;
   setTerrainMode(mode: TerrainMode): void;
   showElevationProfile(profileSlug: string): void;
+  showRoadComparison(profileSlugs: readonly string[]): void;
   prepareChapterDisplay(step: StepSeed): void;
 }
 
@@ -44,6 +45,7 @@ export function useAtlasCommands({
   onLayersChange,
   setTerrainMode,
   showElevationProfile,
+  showRoadComparison,
   prepareChapterDisplay,
 }: UseAtlasCommandsOptions) {
   const [commandText, setCommandText] = useState("");
@@ -84,6 +86,15 @@ export function useAtlasCommands({
     [mapRef, playerRef, reducedMotion, scenario],
   );
 
+  const terrainProfileCommandTargets = useMemo<readonly TerrainProfileCommandTarget[]>(() => {
+    if (!registry || !region) return [];
+    const publicProfileSlugs = new Set(
+      registry.terrain_profiles.filter((profile) => profile.region_slug === region.slug).map((profile) => profile.slug),
+    );
+    const definitions = terrainProfilesJson.profiles as unknown as readonly TerrainProfileCommandTarget[];
+    return definitions.filter((profile) => publicProfileSlugs.has(profile.slug));
+  }, [registry, region]);
+
   const commandValidationContext = useMemo<MapCommandValidationContext>(() => {
     if (!registry || !region) return {};
     return {
@@ -93,11 +104,15 @@ export function useAtlasCommands({
       layerIds: region.layer_ids,
       cameraPresets: region.camera_presets.map((preset) => preset.id),
       regionSlugs: registry.regions.map((candidate) => candidate.slug),
-      terrainProfileSlugs: registry.terrain_profiles
-        .filter((profile) => profile.region_slug === region.slug)
-        .map((profile) => profile.slug),
+      regionSlug: region.slug,
+      terrainProfileSlugs: terrainProfileCommandTargets.map((profile) => profile.slug),
+      historicalRoadTargets: terrainProfileCommandTargets.flatMap((profile) =>
+        profile.mode === "route" && typeof profile.road_slug === "string"
+          ? [{ road_slug: profile.road_slug, terrain_profile_slug: profile.slug, region_slug: profile.region_slug }]
+          : [],
+      ),
     };
-  }, [registry, region, scenario]);
+  }, [registry, region, scenario, terrainProfileCommandTargets]);
 
   function submitCommand(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -110,7 +125,7 @@ export function useAtlasCommands({
       scenario: scenario ?? undefined,
       region,
       regions: registry.regions,
-      terrainProfiles: terrainProfilesJson.profiles,
+      terrainProfiles: terrainProfileCommandTargets,
     });
     if (!parsed.matched) {
       setCommandFeedback(parsed.message ?? "コマンドに変換できませんでした。");
@@ -151,6 +166,15 @@ export function useAtlasCommands({
         },
         showElevationProfile(profileSlug) {
           showElevationProfile(profileSlug);
+        },
+        compareHistoricalRoads(roadSlugs) {
+          const profileSlugs = roadSlugs.flatMap((roadSlug) => {
+            const target = terrainProfileCommandTargets.find(
+              (profile) => profile.mode === "route" && profile.road_slug === roadSlug,
+            );
+            return target ? [target.slug] : [];
+          });
+          if (profileSlugs.length === roadSlugs.length) showRoadComparison(profileSlugs);
         },
       },
       commandValidationContext,
