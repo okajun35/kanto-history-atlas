@@ -1,9 +1,14 @@
 import type { DemTileGrid } from "./demTextTile";
 import { planProfileSamples, computeProfileStatistics, type ProfileStatisticSample } from "./profileComputation";
-import { terrainProfileOutputSchema, type TerrainProfileOutput } from "./profileOutputSchema";
+import { terrainProfileOutputSchema, type TerrainProfileOutput, type TerrainProfileRoadOutput } from "./profileOutputSchema";
 import type { TerrainDataset } from "./terrainDatasets";
 import type { TerrainProfileDefinition } from "./terrainProfiles";
 import type { TileCoord } from "./elevationSampling";
+
+export type TerrainProfileComputationDefinition = TerrainProfileDefinition & {
+  geometry: [number, number][];
+  road?: TerrainProfileRoadOutput;
+};
 
 export const PROFILE_ALGORITHM_VERSION = "profile-v1";
 export const PROFILE_SLOPE_WINDOW_M = 100;
@@ -14,7 +19,7 @@ function roundTo(value: number, digits: number): number {
 }
 
 export function computeTerrainProfile(
-  definition: TerrainProfileDefinition,
+  definition: TerrainProfileComputationDefinition,
   dataset: TerrainDataset,
   sampleElevation: (lon: number, lat: number) => number | null,
   accessedAt: string,

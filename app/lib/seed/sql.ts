@@ -47,6 +47,7 @@ function stepChapterJson(step: StepSeed): Record<string, unknown> {
   if (step.layer_ids !== undefined) chapter.layer_ids = step.layer_ids;
   if (step.terrain_mode !== undefined) chapter.terrain_mode = step.terrain_mode;
   if (step.profile_slugs !== undefined) chapter.profile_slugs = step.profile_slugs;
+  if (step.profile_view !== undefined) chapter.profile_view = step.profile_view;
   if (step.road_slugs !== undefined) chapter.road_slugs = step.road_slugs;
   return chapter;
 }

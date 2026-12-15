@@ -7,6 +7,7 @@ import { buildPublicRegistry, validatePublicRegistry } from "../lib/history/publ
 import { formatLoadSeedErrors, loadSeedDataFiles } from "../lib/seed/load";
 import { buildPublicScenario, selectPublishedScenarios } from "../lib/seed/publicScenario";
 import { loadGeneratedTerrainProfileData } from "../lib/terrain/generatedProfileData";
+import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const seedDir = path.join(appRoot, "data", "seed");
@@ -27,6 +28,8 @@ if (!regions.ok) {
     terrainDatasetsPath,
     terrainProfilesPath,
     generatedTerrainProfilesDir,
+    routeSegments: loadRouteSegmentCatalogFromSeedFiles(seedDir),
+    includeDraftProfiles: false,
   });
   if (!terrainProfiles.ok) {
     console.error(terrainProfiles.message);

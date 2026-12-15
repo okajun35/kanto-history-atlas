@@ -21,31 +21,43 @@ export function planProfileSamples(
     throw new Error("sampling interval must be a positive finite number");
   }
 
-  const samples: PlannedProfileSample[] = [];
+  const samples: PlannedProfileSample[] = [{ d_m: 0, lon: geometry[0][0], lat: geometry[0][1] }];
+  const epsilon = 1e-7;
   let cumulativeDistance = 0;
+  let nextIntervalDistance = samplingIntervalM;
+
+  function pushSample(sample: PlannedProfileSample, isVertex: boolean): void {
+    const last = samples.at(-1);
+    if (last && Math.round(last.d_m) === Math.round(sample.d_m)) {
+      if (isVertex) samples[samples.length - 1] = sample;
+      return;
+    }
+    samples.push(sample);
+  }
+
   for (let segmentIndex = 0; segmentIndex < geometry.length - 1; segmentIndex += 1) {
     const start = geometry[segmentIndex];
     const end = geometry[segmentIndex + 1];
     const inverse = vincentyInverse(start, end, ellipsoid);
     const segmentDistance = inverse.distance_m;
-
-    if (samples.length === 0) {
-      samples.push({ d_m: 0, lon: start[0], lat: start[1] });
-    }
+    const segmentStartDistance = cumulativeDistance;
+    const segmentEndDistance = segmentStartDistance + segmentDistance;
 
     if (segmentDistance > 0) {
-      for (let offset = samplingIntervalM; offset < segmentDistance - 1e-7; offset += samplingIntervalM) {
-        const point = vincentyDirect(start, offset, inverse.initial_bearing_deg, ellipsoid);
-        samples.push({ d_m: cumulativeDistance + offset, lon: point.lon, lat: point.lat });
+      while (nextIntervalDistance < segmentEndDistance - epsilon) {
+        const offset = nextIntervalDistance - segmentStartDistance;
+        if (offset > epsilon) {
+          const point = vincentyDirect(start, offset, inverse.initial_bearing_deg, ellipsoid);
+          pushSample({ d_m: nextIntervalDistance, lon: point.lon, lat: point.lat }, false);
+        }
+        nextIntervalDistance += samplingIntervalM;
       }
     }
 
-    cumulativeDistance += segmentDistance;
-    const last = samples.at(-1);
-    const endpointDistance = last ? Math.abs(last.d_m - cumulativeDistance) : Number.POSITIVE_INFINITY;
-    const endpointSamePosition = last ? Math.abs(last.lon - end[0]) < 1e-10 && Math.abs(last.lat - end[1]) < 1e-10 : false;
-    if (!(endpointDistance < 1e-6 && endpointSamePosition)) {
-      samples.push({ d_m: cumulativeDistance, lon: end[0], lat: end[1] });
+    cumulativeDistance = segmentEndDistance;
+    pushSample({ d_m: cumulativeDistance, lon: end[0], lat: end[1] }, true);
+    while (nextIntervalDistance <= cumulativeDistance + epsilon) {
+      nextIntervalDistance += samplingIntervalM;
     }
   }
   return samples;

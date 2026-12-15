@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { formatRegionErrors, loadRegionRegistryFile } from "../lib/history/loadRegions";
 import { formatLoadSeedErrors, loadSeedDataFiles } from "../lib/seed/load";
 import { loadGeneratedTerrainProfileData } from "../lib/terrain/generatedProfileData";
+import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
 import { matchClaimsToBriefClaims, parseKamakuraBrief } from "../lib/review/kamakuraBrief";
 import { renderScenarioReviewHtml } from "../lib/review/reviewHtml";
 
@@ -27,6 +28,8 @@ if (!regions.ok) {
     terrainDatasetsPath,
     terrainProfilesPath,
     generatedTerrainProfilesDir,
+    routeSegments: loadRouteSegmentCatalogFromSeedFiles(seedDir),
+    includeDraftProfiles: true,
   });
   if (!terrainProfiles.ok) {
     console.error(terrainProfiles.message);

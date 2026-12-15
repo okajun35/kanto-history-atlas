@@ -39,6 +39,8 @@ describe("chapterDisplaySettings", () => {
       layerIds: ["hillshade", "sites"],
       terrainMode: "3d",
       profileSlug: "first-profile",
+      profileSlugs: ["first-profile", "second-profile"],
+      profileView: "single",
       clearProfile: false,
     });
   });
@@ -55,6 +57,8 @@ describe("chapterDisplaySettings", () => {
       layerIds: undefined,
       terrainMode: undefined,
       profileSlug: undefined,
+      profileSlugs: undefined,
+      profileView: "single",
       clearProfile: false,
     });
   });
@@ -72,6 +76,8 @@ describe("chapterDisplaySettings", () => {
       layerIds: undefined,
       terrainMode: undefined,
       profileSlug: undefined,
+      profileSlugs: [],
+      profileView: "single",
       clearProfile: true,
     });
   });

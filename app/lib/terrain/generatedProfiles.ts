@@ -12,5 +12,6 @@ export function terrainProfileValidationReferences(
     slug: definition.slug,
     region_slug: definition.region_slug,
     generated: existsSync(path.join(generatedProfilesDir, `${definition.slug}.json`)),
+    mode: definition.mode,
   }));
 }

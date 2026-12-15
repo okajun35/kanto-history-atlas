@@ -3,8 +3,10 @@
 import { useMemo, type KeyboardEvent, type PointerEvent } from "react";
 
 import type { ElevationProfileLoadState } from "@/hooks/useElevationProfile";
+import { CERTAINTY_LABELS } from "@/lib/scenarioFormat";
 import { buildProfileChartGeometry, nearestProfileSampleIndexAtX } from "@/lib/terrain/profileChart";
 import type { TerrainProfileOutput } from "@/lib/terrain/profileOutputSchema";
+import { roadOriginLabel, routeCertaintyNote } from "@/lib/terrain/roadProfileDisplay";
 
 interface ElevationProfileProps {
   profile: TerrainProfileOutput | null;
@@ -83,9 +85,15 @@ export default function ElevationProfile({
   const sliderValueText = highlightedSample
     ? `距離 ${formatDistanceKm(highlightedSample.d_m)}、標高 ${formatElevation(highlightedSample.elev_m)}`
     : "位置未選択";
+  const startEndpointLabel = profile?.endpoints?.start.ja ?? "A";
+  const endEndpointLabel = profile?.endpoints?.end.ja ?? "B";
 
   return (
-    <section className={hasTimeline ? "elevation-profile-panel has-timeline" : "elevation-profile-panel"} aria-labelledby="elevation-profile-title">
+    <section
+      className={hasTimeline ? "elevation-profile-panel has-timeline" : "elevation-profile-panel"}
+      data-state={loadState}
+      aria-labelledby="elevation-profile-title"
+    >
       <div className="profile-heading-row">
         <div>
           <p className="panel-eyebrow">地形断面図</p>
@@ -164,10 +172,10 @@ export default function ElevationProfile({
                 標高 (m)
               </text>
               <text className="endpoint-label" x={chart.xForDistance(0)} y={chart.plotBottom - 5} textAnchor="start">
-                A
+                {startEndpointLabel}
               </text>
               <text className="endpoint-label" x={chart.xForDistance(chart.xDomain[1])} y={chart.plotBottom - 5} textAnchor="end">
-                B
+                {endEndpointLabel}
               </text>
             </svg>
             <label className="profile-position-control">
@@ -215,6 +223,16 @@ export default function ElevationProfile({
           <details className="profile-method" open>
             <summary>計測条件</summary>
             <dl>
+              {profile.mode === "route" && profile.road && (
+                <>
+                  <div><dt>道</dt><dd>{profile.road.road_name}</dd></div>
+                  <div><dt>時代</dt><dd>{profile.road.period_label}</dd></div>
+                  <div><dt>区間の確実性</dt><dd>{CERTAINTY_LABELS[profile.road.segment_certainty]}</dd></div>
+                  <div><dt>出どころ</dt><dd>{roadOriginLabel(profile.road.origin)}</dd></div>
+                  <div><dt>始点</dt><dd>{profile.endpoints?.start.ja ?? "—"}</dd></div>
+                  <div><dt>終点</dt><dd>{profile.endpoints?.end.ja ?? "—"}</dd></div>
+                </>
+              )}
               <div><dt>DEM</dt><dd>{profile.dataset.name.ja}（ID: {profile.dataset_id}）</dd></div>
               <div><dt>解像度</dt><dd>{profile.dataset.resolution_m} m</dd></div>
               <div><dt>測量時期</dt><dd>{profile.dataset.survey_period.ja}</dd></div>
@@ -229,8 +247,17 @@ export default function ElevationProfile({
           </details>
 
           <div className="profile-notes">
-            <p>現代の DEM による計測です。歴史当時の地形ではありません。</p>
-            {profile.mode === "cross_section" && <p>2 地点を結ぶ直線の断面で、歴史的な移動経路ではありません。</p>}
+            {profile.mode === "route" && profile.road ? (
+              <>
+                <p>街道に沿った断面です。計測は現代の DEM によるもので、当時の地形ではありません。</p>
+                <p>{routeCertaintyNote(profile.road.segment_certainty)}</p>
+              </>
+            ) : (
+              <>
+                <p>現代の DEM による計測です。歴史当時の地形ではありません。</p>
+                <p>2 地点を結ぶ直線の断面で、歴史的な移動経路ではありません。</p>
+              </>
+            )}
             <p>{profile.dataset.attribution}</p>
           </div>
         </>

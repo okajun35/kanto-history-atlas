@@ -6,6 +6,7 @@ import { formatRegionErrors, loadRegionRegistryFile } from "../lib/history/loadR
 import { formatLoadSeedErrors, loadSeedDataFiles } from "../lib/seed/load";
 import { buildSeedSql } from "../lib/seed/sql";
 import { terrainProfileValidationReferences } from "../lib/terrain/generatedProfiles";
+import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
 import { formatTerrainValidationErrors, validateTerrainDatasets } from "../lib/terrain/terrainDatasets";
 import { validateTerrainProfiles } from "../lib/terrain/terrainProfiles";
 
@@ -27,6 +28,7 @@ if (!regions.ok) {
     ? validateTerrainProfiles(JSON.parse(readFileSync(terrainProfilesPath, "utf8")), {
         regions: regions.data.regions,
         datasets: datasets.data.datasets,
+        routeSegments: loadRouteSegmentCatalogFromSeedFiles(seedDir),
       })
     : null;
   if (!datasets.ok || !profiles?.ok) {

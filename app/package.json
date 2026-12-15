@@ -19,7 +19,8 @@
     "data:review": "tsx scripts/build-review-data.ts",
     "data:drafts": "tsx scripts/build-draft-data.ts",
     "roads:extract": "tsx scripts/extract-road-segment.ts",
-    "roads:verify": "tsx scripts/verify-road-geometry.ts"
+    "roads:verify": "tsx scripts/verify-road-geometry.ts",
+    "terrain:verify": "tsx scripts/verify-terrain-profiles.ts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

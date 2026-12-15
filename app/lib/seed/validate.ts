@@ -16,6 +16,7 @@ export type SeedTerrainProfileReference = {
   slug: string;
   region_slug: string;
   generated: boolean;
+  mode?: "cross_section" | "route";
 };
 
 export type SeedValidationOptions = {
@@ -332,8 +333,19 @@ export function validateSeedData(
           add(profilePath, `断面 "${profileSlug}" は地域 "${data.scenario.region_slug}" に登録されていません`);
         } else if (!profile.generated) {
           add(profilePath, `断面 "${profileSlug}" は生成済みではありません`);
+        } else if ((step.profile_view ?? "single") === "compare" && profile.mode !== "route") {
+          add(profilePath, `断面 "${profileSlug}" は route 断面ではありません。profile_view が compare の章には route 断面を指定してください`);
         }
       });
+    }
+
+    if ((step.profile_view ?? "single") === "compare") {
+      if (!step.profile_slugs || step.profile_slugs.length < 2) {
+        add(`${path}.profile_slugs`, "profile_view が compare の章には 2 本以上の route 断面を指定してください");
+      }
+      if (step.profile_slugs && step.profile_slugs.length > 4) {
+        add(`${path}.profile_slugs`, "profile_view が compare の章に指定できる route 断面は 4 本までです");
+      }
     }
 
     if (step.road_slugs) {

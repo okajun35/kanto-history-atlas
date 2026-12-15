@@ -13,15 +13,17 @@ import TerrainControls from "@/components/atlas/TerrainControls";
 import TerrainModeBadge from "@/components/atlas/TerrainModeBadge";
 import TerrainProfileControls from "@/components/atlas/TerrainProfileControls";
 import ElevationProfile from "@/components/ElevationProfile";
+import RoadComparison from "@/components/RoadComparison";
 import ScenarioPanel from "@/components/ScenarioPanel";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
 import { useAtlasMap } from "@/hooks/useAtlasMap";
 import { useChapterDisplay } from "@/hooks/useChapterDisplay";
 import { useAtlasRegistry } from "@/hooks/useAtlasRegistry";
-import { useElevationProfile } from "@/hooks/useElevationProfile";
+import { useElevationProfile, useElevationProfiles } from "@/hooks/useElevationProfile";
 import { useProfileMapSync, type ProfileHighlightState } from "@/hooks/useProfileMapSync";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
@@ -88,18 +90,59 @@ export default function AtlasApp() {
     [registry, region?.slug],
   );
   const [profileSelection, setProfileSelection] = useState<{ regionSlug: string; profileSlug: string } | null>(null);
+  const [comparisonSelection, setComparisonSelection] = useState<{ regionSlug: string; profileSlugs: string[] } | null>(null);
+  const [comparisonPickerSelection, setComparisonPickerSelection] = useState<{ regionSlug: string; profileSlugs: string[] } | null>(null);
+  const [comparisonPickerOpen, setComparisonPickerOpen] = useState(false);
   const requestedProfileSlug = profileSelection && region && profileSelection.regionSlug === region.slug ? profileSelection.profileSlug : null;
   const activeProfileSlug = profilesForRegion.some((profile) => profile.slug === requestedProfileSlug)
     ? requestedProfileSlug
     : null;
+  const requestedComparisonSlugs =
+    comparisonSelection && region && comparisonSelection.regionSlug === region.slug ? comparisonSelection.profileSlugs : null;
+  const routeProfileSlugs = useMemo(
+    () => new Set(profilesForRegion.filter((profile) => profile.mode === "route").map((profile) => profile.slug)),
+    [profilesForRegion],
+  );
+  const activeComparisonSlugs =
+    requestedComparisonSlugs &&
+    requestedComparisonSlugs.length >= 2 &&
+    requestedComparisonSlugs.length <= 4 &&
+    new Set(requestedComparisonSlugs).size === requestedComparisonSlugs.length &&
+    requestedComparisonSlugs.every((profileSlug) => routeProfileSlugs.has(profileSlug))
+      ? requestedComparisonSlugs
+      : null;
+
+  const comparisonPickerSlugs = useMemo(
+    () =>
+      comparisonPickerSelection && region && comparisonPickerSelection.regionSlug === region.slug
+        ? comparisonPickerSelection.profileSlugs.filter((profileSlug) => routeProfileSlugs.has(profileSlug))
+        : [],
+    [comparisonPickerSelection, region, routeProfileSlugs],
+  );
 
   const applyElevationProfileSelection = useCallback(
     (profileSlug: string | null) => {
       if (!region || !profileSlug) {
         setProfileSelection(null);
+        setComparisonSelection(null);
         return;
       }
       setProfileSelection({ regionSlug: region.slug, profileSlug });
+      setComparisonSelection(null);
+    },
+    [region],
+  );
+  const applyElevationComparisonSelection = useCallback(
+    (profileSlugs: readonly string[]) => {
+      if (!region || profileSlugs.length < 2) {
+        setComparisonSelection(null);
+        return;
+      }
+      const slugs = [...profileSlugs];
+      setProfileSelection(null);
+      setComparisonSelection({ regionSlug: region.slug, profileSlugs: slugs });
+      setComparisonPickerSelection({ regionSlug: region.slug, profileSlugs: slugs });
+      setComparisonPickerOpen(true);
     },
     [region],
   );
@@ -109,6 +152,32 @@ export default function AtlasApp() {
       applyElevationProfileSelection(profileSlug);
     },
     [applyElevationProfileSelection, pauseForFreeExploration],
+  );
+  const selectRoadComparison = useCallback(
+    (profileSlugs: readonly string[]) => {
+      pauseForFreeExploration();
+      applyElevationComparisonSelection(profileSlugs);
+    },
+    [applyElevationComparisonSelection, pauseForFreeExploration],
+  );
+  const clearRoadComparison = useCallback(() => {
+    pauseForFreeExploration();
+    setComparisonSelection(null);
+  }, [pauseForFreeExploration]);
+  const toggleComparisonPickerProfile = useCallback(
+    (profileSlug: string, checked: boolean) => {
+      if (!region) return;
+      if (!checked) {
+        setComparisonPickerSelection({
+          regionSlug: region.slug,
+          profileSlugs: comparisonPickerSlugs.filter((slug) => slug !== profileSlug),
+        });
+        return;
+      }
+      if (comparisonPickerSlugs.includes(profileSlug) || comparisonPickerSlugs.length >= 4) return;
+      setComparisonPickerSelection({ regionSlug: region.slug, profileSlugs: [...comparisonPickerSlugs, profileSlug] });
+    },
+    [comparisonPickerSlugs, region],
   );
   const applyLayerVisibility = useCallback(
     (nextLayers: LayerVisibility) => {
@@ -124,7 +193,8 @@ export default function AtlasApp() {
     [applyLayerVisibility, pauseForFreeExploration],
   );
 
-  const includeDemAttribution = terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null;
+  const includeDemAttribution =
+    terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null || activeComparisonSlugs !== null;
   const includeHistoricalRoadDatasetAttribution = layers?.["historical-roads"] === true && usesRoisEdoRoadDataset(visibleRoads);
 
   const { mapRef, mapReady } = useAtlasMap({
@@ -180,6 +250,7 @@ export default function AtlasApp() {
     onLayersChange: applyLayerVisibility,
     setTerrainMode: applyTerrainMode,
     showElevationProfile: applyElevationProfileSelection,
+    showElevationComparison: applyElevationComparisonSelection,
   });
 
   const {
@@ -187,6 +258,12 @@ export default function AtlasApp() {
     loadState: elevationProfileLoadState,
     errorMessage: elevationProfileError,
   } = useElevationProfile(activeProfileSlug);
+  const comparisonProfileSlugs = useMemo(() => activeComparisonSlugs ?? [], [activeComparisonSlugs]);
+  const {
+    profiles: comparisonProfiles,
+    loadState: comparisonLoadState,
+    errorMessage: comparisonError,
+  } = useElevationProfiles(comparisonProfileSlugs);
   const [profileHighlight, setProfileHighlight] = useState<ProfileHighlightState | null>(null);
 
   const handleChartProfileHighlight = useCallback(
@@ -200,6 +277,18 @@ export default function AtlasApp() {
     [activeProfileSlug],
   );
 
+  const handleComparisonChartHighlight = useCallback(
+    (profileSlug: string | null, sampleIndex: number | null) => {
+      if (!activeComparisonSlugs) return;
+      setProfileHighlight((current) => {
+        if (profileSlug === null || sampleIndex === null) return current?.source === "chart" ? null : current;
+        if (!activeComparisonSlugs.includes(profileSlug)) return current;
+        return { profileSlug, sampleIndex, source: "chart" };
+      });
+    },
+    [activeComparisonSlugs],
+  );
+
   const handleMapProfileHighlight = useCallback((profileSlug: string, sampleIndex: number | null) => {
     setProfileHighlight((current) => {
       if (sampleIndex === null) return current?.source === "map" ? null : current;
@@ -210,7 +299,15 @@ export default function AtlasApp() {
   useProfileMapSync({
     mapRef,
     mapReady,
-    profile: elevationProfile,
+    profile: activeComparisonSlugs ? null : elevationProfile,
+    highlight: profileHighlight,
+    onMapHighlight: handleMapProfileHighlight,
+  });
+
+  useComparisonMapSync({
+    mapRef,
+    mapReady,
+    profiles: activeComparisonSlugs && comparisonLoadState === "ready" ? comparisonProfiles : [],
     highlight: profileHighlight,
     onMapHighlight: handleMapProfileHighlight,
   });
@@ -237,6 +334,7 @@ export default function AtlasApp() {
     onLayersChange: changeLayersFromUser,
     setTerrainMode: handleTerrainModeChange,
     showElevationProfile: selectElevationProfile,
+    showRoadComparison: selectRoadComparison,
     prepareChapterDisplay: applyChapterDisplay,
   });
 
@@ -300,7 +398,14 @@ export default function AtlasApp() {
           <TerrainProfileControls
             profiles={profilesForRegion}
             selectedProfileSlug={activeProfileSlug}
+            selectedComparisonSlugs={activeComparisonSlugs ?? []}
+            comparisonCheckedSlugs={comparisonPickerSlugs}
+            comparisonPickerOpen={comparisonPickerOpen}
             onSelectProfile={selectElevationProfile}
+            onToggleComparisonProfile={toggleComparisonPickerProfile}
+            onComparisonPickerOpenChange={setComparisonPickerOpen}
+            onCompareProfiles={selectRoadComparison}
+            onClearComparison={clearRoadComparison}
           />
         )}
         {region?.layer_ids.includes("sites") && <SiteLegend />}
@@ -321,16 +426,32 @@ export default function AtlasApp() {
         {registryLoadState === "ready" && !mapReady && <p className="loading">地図を読み込んでいます…</p>}
       </section>
 
-      {activeProfileSlug && (
-        <ElevationProfile
-          profile={elevationProfile}
-          loadState={elevationProfileLoadState}
-          errorMessage={elevationProfileError}
-          highlightedSampleIndex={highlightedProfileSampleIndex}
-          onChartHighlight={handleChartProfileHighlight}
-          onClose={() => selectElevationProfile(null)}
+      {activeComparisonSlugs ? (
+        <RoadComparison
+          profiles={comparisonProfiles}
+          loadState={comparisonLoadState}
+          errorMessage={comparisonError}
+          highlight={
+            profileHighlight && activeComparisonSlugs.includes(profileHighlight.profileSlug)
+              ? { profileSlug: profileHighlight.profileSlug, sampleIndex: profileHighlight.sampleIndex }
+              : null
+          }
+          onChartHighlight={handleComparisonChartHighlight}
+          onClose={clearRoadComparison}
           hasTimeline={Boolean(playback)}
         />
+      ) : (
+        activeProfileSlug && (
+          <ElevationProfile
+            profile={elevationProfile}
+            loadState={elevationProfileLoadState}
+            errorMessage={elevationProfileError}
+            highlightedSampleIndex={highlightedProfileSampleIndex}
+            onChartHighlight={handleChartProfileHighlight}
+            onClose={() => selectElevationProfile(null)}
+            hasTimeline={Boolean(playback)}
+          />
+        )
       )}
       {scenario && playback && (
         <ScenarioPanel

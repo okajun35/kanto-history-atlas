@@ -12,6 +12,8 @@ export interface TerrainProfileCommandTarget {
   slug: string;
   region_slug: string;
   keywords: readonly string[];
+  mode?: "cross_section" | "route";
+  road_slug?: string | null;
 }
 
 export interface TextCommandParseOptions {
@@ -22,7 +24,7 @@ export interface TextCommandParseOptions {
 }
 
 export const COMMAND_USAGE_MESSAGE =
-  "使える言い方の例: 「海岸線を表示して」「海岸線を消して」「史跡を消して」「東京湾を見せて」「再生」「次へ」「久里浜を見せて」「3D」「断面を見せて」";
+  "使える言い方の例: 「海岸線を表示して」「海岸線を消して」「史跡を消して」「東京湾を見せて」「再生」「次へ」「久里浜を見せて」「3D」「断面を見せて」「街道を比較」";
 
 const LAYER_KEYWORDS: ReadonlyArray<{ layerId: LayerId; keywords: string[] }> = [
   { layerId: "hillshade", keywords: ["陰影", "地形"] },
@@ -349,6 +351,27 @@ function terrainModeCommands(text: string): { commands: MapCommand[]; hasExplici
   };
 }
 
+
+function roadComparisonRequested(text: string): boolean {
+  return text.includes("道") && (text.includes("比較") || text.includes("比べ"));
+}
+
+function routeComparisonCandidates(
+  region: Region | undefined,
+  profiles: readonly TerrainProfileCommandTarget[] | undefined,
+): Array<{ road_slug: string; terrain_profile_slug: string }> {
+  if (!region || !profiles) return [];
+  const seenRoadSlugs = new Set<string>();
+  const candidates: Array<{ road_slug: string; terrain_profile_slug: string }> = [];
+  for (const profile of profiles) {
+    if (profile.region_slug !== region.slug || profile.mode !== "route" || typeof profile.road_slug !== "string") continue;
+    if (seenRoadSlugs.has(profile.road_slug)) continue;
+    seenRoadSlugs.add(profile.road_slug);
+    candidates.push({ road_slug: profile.road_slug, terrain_profile_slug: profile.slug });
+  }
+  return candidates;
+}
+
 function elevationProfileCommand(
   text: string,
   region: Region | undefined,
@@ -383,6 +406,26 @@ export function parseTextToCommands(text: string, options: TextCommandParseOptio
   const commands: MapCommand[] = [];
   if (!normalized) {
     return { matched: false, commands, message: COMMAND_USAGE_MESSAGE };
+  }
+
+  if (roadComparisonRequested(normalized)) {
+    const candidates = routeComparisonCandidates(options.region, options.terrainProfiles);
+    if (candidates.length < 2) {
+      return {
+        matched: false,
+        commands: [],
+        message: "この地域では比較できる route 断面を持つ道が 2 件未満です。先に街道断面を登録してください。",
+      };
+    }
+    return {
+      matched: true,
+      commands: [
+        {
+          name: "compare_historical_roads",
+          args: { road_slugs: candidates.slice(0, 4).map((candidate) => candidate.road_slug) },
+        },
+      ],
+    };
   }
 
   const terrainModes = terrainModeCommands(normalized);
