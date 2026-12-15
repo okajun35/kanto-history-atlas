@@ -133,7 +133,7 @@ describe("fetchScenarioData", () => {
       { slug: "tokyo-test-profile", region_slug: "tokyo-bay" },
       { slug: "tokyo-ungenerated-profile", region_slug: "tokyo-bay" },
     ]);
-    expect(references.find((profile) => profile.slug === "tokyo-test-profile")).toMatchObject({ generated: true });
+    expect(references.find((profile) => profile.slug === "tokyo-test-profile")).toMatchObject({ generated: true, mode: "cross_section" });
     expect(references.find((profile) => profile.slug === "tokyo-ungenerated-profile")).toMatchObject({ generated: false });
   });
 

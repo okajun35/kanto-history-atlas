@@ -83,6 +83,66 @@
       ],
       "dataset_id": "gsi-dem10b",
       "sampling_interval_m": 20
+    },
+    {
+      "slug": "hakone-tokaido-higashizaka-profile",
+      "region_slug": "hakone",
+      "mode": "route",
+      "road_slug": "hakone-tokaido-higashizaka",
+      "scenario_slug": "hakone-gateway-to-east",
+      "segment_id": "main",
+      "reverse": true,
+      "endpoints": {
+        "start": {
+          "ja": "湯本（三枚橋付近）",
+          "en": "湯本（三枚橋付近）"
+        },
+        "end": {
+          "ja": "箱根関所跡付近",
+          "en": "箱根関所跡付近"
+        }
+      },
+      "name": {
+        "ja": "江戸の東海道 東坂 街道断面",
+        "en": "江戸の東海道 東坂 街道断面"
+      },
+      "description": {
+        "ja": "東坂（湯本〜箱根関所）の区間を、麓から上る向き（湯本から箱根関所跡付近へ）に揃えた街道断面です。関所〜箱根峠の約2 kmは含みません。線はROIS-DSによる江戸時代の東海道の推定線で、位置の精度は公表されていません。標高は現代のDEMです。",
+        "en": "東坂（湯本〜箱根関所）の区間を、麓から上る向き（湯本から箱根関所跡付近へ）に揃えた街道断面です。関所〜箱根峠の約2 kmは含みません。線はROIS-DSによる江戸時代の東海道の推定線で、位置の精度は公表されていません。標高は現代のDEMです。"
+      },
+      "keywords": ["東坂", "箱根", "街道", "東海道"],
+      "dataset_id": "gsi-dem10b",
+      "sampling_interval_m": 20
+    },
+    {
+      "slug": "hakone-tokaido-nishizaka-profile",
+      "region_slug": "hakone",
+      "mode": "route",
+      "road_slug": "hakone-tokaido-nishizaka",
+      "scenario_slug": "hakone-gateway-to-east",
+      "segment_id": "main",
+      "reverse": false,
+      "endpoints": {
+        "start": {
+          "ja": "三島",
+          "en": "三島"
+        },
+        "end": {
+          "ja": "箱根峠付近",
+          "en": "箱根峠付近"
+        }
+      },
+      "name": {
+        "ja": "江戸の東海道 西坂 街道断面",
+        "en": "江戸の東海道 西坂 街道断面"
+      },
+      "description": {
+        "ja": "西坂（箱根峠〜三島）の区間を、麓から上る向き（三島から箱根峠付近へ）に揃えた街道断面です。関所〜箱根峠の約2 kmは含みません。線はROIS-DSによる江戸時代の東海道の推定線で、位置の精度は公表されていません。標高は現代のDEMです。",
+        "en": "西坂（箱根峠〜三島）の区間を、麓から上る向き（三島から箱根峠付近へ）に揃えた街道断面です。関所〜箱根峠の約2 kmは含みません。線はROIS-DSによる江戸時代の東海道の推定線で、位置の精度は公表されていません。標高は現代のDEMです。"
+      },
+      "keywords": ["西坂", "箱根", "街道", "東海道"],
+      "dataset_id": "gsi-dem10b",
+      "sampling_interval_m": 20
     }
   ]
 }

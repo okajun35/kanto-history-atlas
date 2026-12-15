@@ -1,0 +1,2591 @@
+{
+  "scenario": {
+    "slug": "hakone-gateway-to-east",
+    "region_slug": "hakone",
+    "title": "箱根 ― 関東への入口",
+    "summary": "箱根・足柄はなぜ時代を超えて関東への重要な入口だったのか。古代の足柄道から中世の湯坂道、江戸の東海道と箱根関所、戊辰箱根戦争まで、交通と地形の関係を史料と現代の地形データを分けてたどる。",
+    "start_year": 802,
+    "end_year": 1868,
+    "default_camera": {
+      "center": [
+        139.03,
+        35.23
+      ],
+      "zoom": 11.5
+    },
+    "publish_status": "draft"
+  },
+  "sources": [
+    {
+      "slug": "azuma-kokushitaikei-4",
+      "title": "国史大系 第4巻 吾妻鏡",
+      "publisher": "経済雑誌社 編・刊",
+      "url": "https://dl.ndl.go.jp/pid/991111",
+      "published": "1903（明治36）。鎌倉ブリーフと同じ書誌",
+      "accessed_at": "2026-12-15",
+      "license": "NDL「PDM」（鎌倉ブリーフで確認、本書でも同コマを画像で閲覧）。自由利用",
+      "kind": "primary",
+      "citation": "『吾妻鏡』（経済雑誌社編『国史大系』第4巻、1903年）〇年〇月〇日条、〇頁（NDLデジタルコレクション、doi:10.11501/991111）"
+    },
+    {
+      "slug": "umematsuron-gunsho-13",
+      "title": "群書類従 第拾參輯（『梅松論』所収）",
+      "publisher": "塙保己一 編、経済雑誌社",
+      "url": "https://dl.ndl.go.jp/pid/1879780",
+      "published": "1894（明治27）。IIIF マニフェスト",
+      "accessed_at": "2026-12-15",
+      "license": "NDL「PDM」（IIIF マニフェスト 2026-12-15）",
+      "kind": "primary",
+      "citation": "『梅松論』（塙保己一編『群書類従』第13輯、経済雑誌社、1894年）〇頁（doi:10.11501/1879780）"
+    },
+    {
+      "slug": "taiheiki-14-wikisource",
+      "title": "太平記 巻第十四",
+      "publisher": "Wikisource（国民文庫本、日本文学電子図書館からのインポート）",
+      "url": "https://ja.wikisource.org/wiki/%E5%A4%AA%E5%B9%B3%E8%A8%98/%E5%B7%BB%E7%AC%AC%E5%8D%81%E5%9B%9B",
+      "published": "14世紀後半成立と推定される軍記物語",
+      "accessed_at": "2026-12-15",
+      "license": "親ページ「太平記」に PD-old の表示（2026-12-15）。ただし Wikisource のページ本文は CC BY-SA 表示。本文は転載せず要約とリンクのみ",
+      "kind": "primary",
+      "citation": "『太平記』巻第十四「箱根竹下合戦事」「官軍引退箱根事」（Wikisource、国民文庫本）"
+    },
+    {
+      "slug": "nihon-kiryaku-kokushitaikei-5",
+      "title": "国史大系 第5巻 日本紀略",
+      "publisher": "経済雑誌社 編・刊",
+      "url": "https://dl.ndl.go.jp/pid/991095",
+      "published": "1897",
+      "accessed_at": "2026-12-15",
+      "license": "NDL「PDM」（IIIF マニフェスト 2026-12-15）",
+      "kind": "primary",
+      "citation": "『日本紀略』前篇十三 桓武天皇 延暦21年五月甲戌条、387頁（経済雑誌社編『国史大系』第5巻、1897年、doi:10.11501/991095）"
+    },
+    {
+      "slug": "rois-edo-road-v4",
+      "title": "江戸主要街道データセット v4（2026年8月）",
+      "publisher": "ROIS-DS 人文学オープンデータ共同利用センター（CODH）",
+      "url": "https://codh.rois.ac.jp/historical-gis/edo-road/",
+      "published": "2026-08（v4）。GeoPackage のテーブル名 road_codh_260731",
+      "accessed_at": "2026-12-15",
+      "license": "CC BY 4.0。表示例が指定されている（下記）。位置精度・作成方法の記載なし",
+      "kind": "dataset",
+      "citation": "『江戸主要街道データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000452。箱根区間を切り出し、改変（頂点の抜き出し・断面計算）したことを明記する"
+    },
+    {
+      "slug": "rois-edo-post-v1-1",
+      "title": "江戸宿場データセット v1.1（2026年9月）",
+      "publisher": "ROIS-DS 人文学オープンデータ共同利用センター",
+      "url": "https://codh.rois.ac.jp/historical-gis/edo-post/",
+      "published": "2026-09",
+      "accessed_at": "2026-12-15",
+      "license": "CC BY 4.0",
+      "kind": "dataset",
+      "citation": "『江戸宿場データセット』（ROIS-DS人文学オープンデータ共同利用センター作成）doi:10.20676/00000477"
+    },
+    {
+      "slug": "gsi-address-search",
+      "title": "地理院地図の地名検索（AddressSearch）",
+      "publisher": "国土地理院",
+      "url": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=（検索語）",
+      "published": "取得日 2026-12-15",
+      "accessed_at": "2026-12-15",
+      "license": "国土地理院コンテンツ利用規約（PDL1.0、令和7年11月20日改正）が本体サイトに適用される。この検索 API 個別の条件は未確認。出典表示は必要",
+      "kind": "dataset",
+      "citation": "国土地理院「地理院地図 地名検索」（msearch.gsi.go.jp）の結果を加工して作成"
+    },
+    {
+      "slug": "gsi-dem10b",
+      "title": "国土地理院 DEM10B（標高タイル 数値標高モデル 10 m メッシュ、ズーム14 テキストタイル）",
+      "publisher": "国土地理院",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/dem/{z}/{x}/{y}.txt",
+      "published": "取得 2026-12-15",
+      "accessed_at": "2026-12-15",
+      "license": "国土地理院コンテンツ利用規約（令和7年11月20日改正、https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html 、2026-12-15）: 公共データ利用規約第1.0版（PDL1.0）を適用。出典を記載し、加工した場合はその旨を記載（記載例に「地理院タイル（標高タイル（基盤地図情報数値標高モデル））を加工して作成」）。タイル一覧では標高タイルは「基本測量成果以外で出典の記載のみで利用可能なもの」に分類（前回保存の一覧 HTML で確認）",
+      "kind": "dataset",
+      "citation": "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成（https://maps.gsi.go.jp/development/ichiran.html ）"
+    },
+    {
+      "slug": "naoj-koyomi-caldb",
+      "title": "日本の暦日データベース",
+      "publisher": "国立天文台 暦計算室",
+      "url": "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/caldb_s.cgi",
+      "published": "取得 2026-12-15",
+      "accessed_at": "2026-12-15",
+      "license": "利用条件は本書では再確認していない（鎌倉ブリーフでは参照のみ）。換算値と干支を claim にする",
+      "kind": "dataset",
+      "citation": "国立天文台暦計算室「日本の暦日データベース」（和暦→西暦、1582年10月15日より前はユリウス暦、以後はグレゴリオ暦）"
+    },
+    {
+      "slug": "nabunken-hakone-ishidatami-1999",
+      "title": "箱根旧街道石畳整備事業報告書（5地区の経緯度）",
+      "publisher": "三島市教育委員会（報告書）。全国文化財総覧（奈良文化財研究所）が書誌と経緯度を掲載",
+      "url": "https://sitereports.nabunken.go.jp/ja/44135",
+      "published": "1999-03-23（報告書）",
+      "accessed_at": "2026-12-15",
+      "license": "全国文化財総覧の利用条件は未確認。経緯度の数値を検証用に引用するにとどめる",
+      "kind": "dataset",
+      "citation": "三島市教育委員会『箱根旧街道石畳整備事業報告書』1999（全国文化財総覧 遺跡抄録の経緯度）"
+    },
+    {
+      "slug": "bunka-rekishinomichi-28",
+      "title": "歴史の道百選 28.東海道―箱根旧街道・湯坂道・西坂・宇津ノ谷峠越",
+      "publisher": "文化庁",
+      "url": "https://www.bunka.go.jp/seisaku/bunkazai/shokai/kinenbutsu/rekishinomichi/pdf/92088301_g028.pdf",
+      "published": "選定平成8年度、令和元年度に選定箇所を更新（PDF注記）",
+      "accessed_at": "2026-12-15",
+      "license": "文部科学省ウェブサイト利用規約に従うと思われるが、本文は鎌倉ブリーフと同様に取得できていない。文字情報の要約のみ。PDF 内の地図はトレースしない",
+      "kind": "secondary",
+      "citation": "文化庁「歴史の道百選 28 東海道―箱根旧街道・湯坂道・西坂・宇津ノ谷峠越」"
+    },
+    {
+      "slug": "bunka-online-hakone-seki-ato",
+      "title": "箱根関跡（史跡）",
+      "publisher": "文化庁（文化遺産オンライン）",
+      "url": "https://online.bunka.go.jp/heritages/detail/138054",
+      "published": "指定 1922-03-08",
+      "accessed_at": "2026-12-15",
+      "license": "文化遺産オンライン。リンクのみ",
+      "kind": "secondary",
+      "citation": "文化庁「文化遺産オンライン」箱根関跡"
+    },
+    {
+      "slug": "bunka-online-hakone-kyukaido",
+      "title": "箱根旧街道（史跡）",
+      "publisher": "文化庁（文化遺産オンライン）",
+      "url": "https://online.bunka.go.jp/heritages/detail/216199",
+      "published": "指定 1960-09-22",
+      "accessed_at": "2026-12-15",
+      "license": "文化遺産オンライン。リンクのみ",
+      "kind": "secondary",
+      "citation": "文化庁「文化遺産オンライン」箱根旧街道"
+    },
+    {
+      "slug": "bunka-online-yamazaki-postcard",
+      "title": "絵葉書「（箱根名所）山崎古戦場」",
+      "publisher": "文化庁（文化遺産オンライン）。所蔵は箱根町立郷土資料館",
+      "url": "https://online.bunka.go.jp/heritages/detail/381418",
+      "published": "年不詳（絵葉書）",
+      "accessed_at": "2026-12-15",
+      "license": "文化遺産オンライン。リンクのみ。所蔵表示が必要",
+      "kind": "secondary",
+      "citation": "文化庁「文化遺産オンライン」絵葉書「（箱根名所）山崎古戦場」（箱根町立郷土資料館蔵）"
+    },
+    {
+      "slug": "hakone-town-yusaka-kids",
+      "title": "湯坂道（鎌倉・室町）（キッズページ「歴史の道をたどってみよう」）",
+      "publisher": "箱根町",
+      "url": "https://www.town.hakone.kanagawa.jp/www/contents/1100000001492/index.html",
+      "published": "更新 2021-01-04",
+      "accessed_at": "2026-12-15",
+      "license": "箱根町サイトの「著作権・リンク」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "箱根町「湯坂道（鎌倉・室町）」"
+    },
+    {
+      "slug": "hakone-town-ayumi",
+      "title": "町のあゆみ",
+      "publisher": "箱根町",
+      "url": "https://www.town.hakone.kanagawa.jp/www/contents/1100000000353/index.html",
+      "published": "更新 2016-11-09",
+      "accessed_at": "2026-12-15",
+      "license": "箱根町サイトの「著作権・リンク」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "箱根町「町のあゆみ」"
+    },
+    {
+      "slug": "hakone-town-bunkazai-list",
+      "title": "箱根の文化財一覧",
+      "publisher": "箱根町",
+      "url": "https://www.town.hakone.kanagawa.jp/www/contents/1100000001775/index.html",
+      "published": "2026（ページ表示）",
+      "accessed_at": "2026-12-15",
+      "license": "箱根町サイトの「著作権・リンク」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "箱根町「箱根の文化財一覧」"
+    },
+    {
+      "slug": "hakone-town-sekibutsu",
+      "title": "箱根の石仏群について（地図PDF 6本を含む）",
+      "publisher": "箱根町（教育委員会）",
+      "url": "https://www.town.hakone.kanagawa.jp/www/contents/1100000001496/index.html",
+      "published": "2026（ページ表示）",
+      "accessed_at": "2026-12-15",
+      "license": "箱根町サイトの「著作権・リンク」は未確認。リンクと要約のみ。PDF の地図は参照のみ、トレースしない",
+      "kind": "secondary",
+      "citation": "箱根町「箱根の石仏群について」"
+    },
+    {
+      "slug": "hakone-town-yusakajo-iseki",
+      "title": "湯坂城跡（埋蔵文化財包蔵地の一覧ページ。地図画像のみ）",
+      "publisher": "箱根町 教育委員会",
+      "url": "https://www.town.hakone.kanagawa.jp/www/contents/1100000000060/index.html",
+      "published": "更新 2016-03-20",
+      "accessed_at": "2026-12-15",
+      "license": "箱根町サイトの「著作権・リンク」は未確認。リンクと要約のみ。地図画像は使わない。このページから座標は得られなかった",
+      "kind": "secondary",
+      "citation": "箱根町「湯坂城跡」"
+    },
+    {
+      "slug": "hakone-sekisho-official",
+      "title": "箱根関所『よみがえった箱根関所』（関所書庫「関所の設置」「関所の役割」）",
+      "publisher": "箱根町",
+      "url": "https://www.hakonesekisyo.jp/",
+      "published": "2026（ページ表示）",
+      "accessed_at": "2026-12-15",
+      "license": "箱根町サイトの「著作権・リンク」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "箱根町「箱根関所 よみがえった箱根関所」関所書庫"
+    },
+    {
+      "slug": "ktr-yokohama-tokaido-qa8",
+      "title": "東海道Q&A Q8（箱根八里でなぜ尾根を通っていた道から谷沿いの道へ変わったか）",
+      "publisher": "国土交通省 関東地方整備局 横浜国道事務所",
+      "url": "https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index7/answer8.htm",
+      "published": "年不詳",
+      "accessed_at": "2026-12-15",
+      "license": "同サイトの「リンク・著作権等について」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "国土交通省 関東地方整備局 横浜国道事務所「東海道Q&A Q8」"
+    },
+    {
+      "slug": "mishima-yamanaka-castle",
+      "title": "山中城跡（国指定文化財「史跡」）",
+      "publisher": "三島市 文化財課",
+      "url": "https://www.city.mishima.shizuoka.jp/page/2145.html",
+      "published": "更新 2026-02-05",
+      "accessed_at": "2026-12-15",
+      "license": "三島市の「免責事項・著作権・リンク」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "三島市「山中城跡（国指定文化財『史跡』）」"
+    },
+    {
+      "slug": "mishima-yamanaka-plan",
+      "title": "史跡山中城跡保存活用計画を策定しました",
+      "publisher": "三島市 文化財課",
+      "url": "https://www.city.mishima.shizuoka.jp/page/2926.html",
+      "published": "更新 2026-02-05",
+      "accessed_at": "2026-12-15",
+      "license": "三島市の「免責事項・著作権・リンク」は未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "三島市「史跡山中城跡保存活用計画」"
+    },
+    {
+      "slug": "mishima-heian-kamakura-kodo",
+      "title": "推定平安・鎌倉古道（リーフレットPDFへのリンクを含む）",
+      "publisher": "三島市 文化財課",
+      "url": "https://www.city.mishima.shizuoka.jp/page/2119.html",
+      "published": "年不詳",
+      "accessed_at": "2026-12-15",
+      "license": "三島市の「免責事項・著作権・リンク」は未確認。リンクと要約のみ。リーフレットの地図はトレースしない",
+      "kind": "secondary",
+      "citation": "三島市「推定平安・鎌倉古道」"
+    },
+    {
+      "slug": "hakone-geopark-ashigara",
+      "title": "Mi1 足柄峠と足柄道（矢倉沢往還）",
+      "publisher": "箱根ジオパーク推進協議会",
+      "url": "https://www.hakone-geopark.jp/area-guide/minamiashigara/ashigaratouge.html",
+      "published": "年不詳",
+      "accessed_at": "2026-12-15",
+      "license": "未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "箱根ジオパーク「足柄峠と足柄道（矢倉沢往還）」"
+    },
+    {
+      "slug": "gotemba-fukasawa",
+      "title": "［県史跡］深沢城跡（御殿場デジタル資料館）",
+      "publisher": "御殿場市 教育部 社会教育課",
+      "url": "https://www.city.gotemba.lg.jp/museum/muse-cat-004/693.html",
+      "published": "2026-07-17 掲載",
+      "accessed_at": "2026-12-15",
+      "license": "未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "御殿場市「［県史跡］深沢城跡」"
+    },
+    {
+      "slug": "shizuoka-bunkazai-fukasawa",
+      "title": "しずおか文化財ナビ 深沢城跡",
+      "publisher": "静岡県",
+      "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041885/1004965/1020879.html",
+      "published": "県指定 1960-02-23",
+      "accessed_at": "2026-12-15",
+      "license": "未確認。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "静岡県「しずおか文化財ナビ 深沢城跡」"
+    },
+    {
+      "slug": "odawara-city-odawara-gassen",
+      "title": "小田原合戦（『新・北條五代記』連載、小和田哲男）",
+      "publisher": "小田原市（広報おだわら連載の再掲）",
+      "url": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/011/",
+      "published": "1995〜1998 の連載（ページ表示）",
+      "accessed_at": "2026-12-15",
+      "license": "「著作権／編集著作権 小田原市 1995-1998」と表示。リンクと要約のみ",
+      "kind": "secondary",
+      "citation": "小和田哲男「小田原合戦」（広報おだわら連載『新・北條五代記』、小田原市）"
+    },
+    {
+      "slug": "townnews-458052",
+      "title": "山崎などで砲弾の応酬 箱根町郷土資料館 戊辰箱根戦争にスポット",
+      "publisher": "タウンニュース 箱根・湯河原・真鶴版",
+      "url": "https://www.townnews.co.jp/0609/2018/11/16/458052.html",
+      "published": "2018-11-16",
+      "accessed_at": "2026-12-15",
+      "license": "報道記事。転載不可、リンクのみ",
+      "kind": "secondary",
+      "citation": "タウンニュース（2018年11月16日）「山崎などで砲弾の応酬」"
+    },
+    {
+      "slug": "townnews-456004",
+      "title": "企画展 戊辰箱根戦争 小田原藩×遊撃隊",
+      "publisher": "タウンニュース 足柄版",
+      "url": "https://www.townnews.co.jp/0608/2018/11/03/456004.html",
+      "published": "2018-11-03",
+      "accessed_at": "2026-12-15",
+      "license": "報道記事。転載不可、リンクのみ",
+      "kind": "secondary",
+      "citation": "タウンニュース（2018年11月3日）"
+    },
+    {
+      "slug": "townnews-459016",
+      "title": "風祭や入生田も戦地に 150年前の「戦争」にスポット",
+      "publisher": "タウンニュース 小田原・箱根・湯河原・真鶴版",
+      "url": "https://www.townnews.co.jp/0607/2018/11/24/459016.html",
+      "published": "2018-11-24",
+      "accessed_at": "2026-12-15",
+      "license": "報道記事。転載不可、リンクのみ",
+      "kind": "secondary",
+      "citation": "タウンニュース（2018年11月24日）"
+    },
+    {
+      "slug": "kazusa-yugeki-hayashi",
+      "title": "遊撃隊戦士墓-請西藩士顕彰碑（林忠崇と箱根戦争のまとめ）",
+      "publisher": "個人サイト（kazusa.jpn.org）",
+      "url": "https://kazusa.jpn.org/b/archives/3162",
+      "published": "年不詳",
+      "accessed_at": "2026-12-15",
+      "license": "未確認。日付の根拠には使わない（候補探し用）",
+      "kind": "secondary",
+      "citation": "遊撃隊戦士墓-請西藩士顕彰碑（林忠崇と箱根戦争のまとめ）"
+    },
+    {
+      "slug": "edo-rekishi-sagami-chronology",
+      "title": "慶応年間 相模の年表",
+      "publisher": "個人サイト（biglobe）",
+      "url": "https://www7b.biglobe.ne.jp/~edorekisi-64syu/keio/tiiki/kanto/sagami/keio-sagami.html",
+      "published": "年不詳",
+      "accessed_at": "2026-12-15",
+      "license": "未確認。日付の根拠には使わない（候補探し用）",
+      "kind": "secondary",
+      "citation": "慶応年間 相模の年表"
+    },
+    {
+      "slug": "kotobank-nihon-rekishi-chimei-taikei",
+      "title": "湯坂路・湯坂城跡（日本歴史地名大系の項目）",
+      "publisher": "平凡社『日本歴史地名大系』（コトバンク掲載）",
+      "url": "https://kotobank.jp/word/%E6%B9%AF%E5%9D%82%E8%B7%AF-3046690",
+      "published": "年不詳（項目）",
+      "accessed_at": "2026-12-15",
+      "license": "コトバンクの転載。リンクのみ。項目の内容は自分の言葉で要約し、原典の頁は未確認",
+      "kind": "secondary",
+      "citation": "平凡社『日本歴史地名大系』「湯坂路」「湯坂城跡」（コトバンク経由）"
+    }
+  ],
+  "sites": [
+    {
+      "slug": "hakone-sekisho-ato",
+      "name": "箱根関跡（箱根関所）",
+      "site_type": "barrier",
+      "lon": 139.026512694,
+      "lat": 35.192643472,
+      "location_basis": "original_site",
+      "description": "江戸幕府が東海道に置いた関所の跡。公式の解説は、現在地への設置を元和5年（1619）頃と言われると書く。国史跡（1922年指定）。現在の建物は復元",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "hakone-toge",
+      "name": "箱根峠",
+      "site_type": "pass",
+      "lon": 139.014103558,
+      "lat": 35.182434823,
+      "location_basis": "estimated",
+      "description": "小田原側と三島側の分かれ目の峠。江戸時代の東海道は、ここを越えて西坂（三島側）に下る",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ashinoko",
+      "name": "芦ノ湖",
+      "site_type": "lake",
+      "lon": 139.002453635,
+      "lat": 35.210422098,
+      "location_basis": "estimated",
+      "description": "箱根の火山地形にできた湖。箱根関所は湖の南東岸にある",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ashigara-toge",
+      "name": "足柄峠",
+      "site_type": "pass",
+      "lon": 139.012097942,
+      "lat": 35.319742683,
+      "location_basis": "estimated",
+      "description": "神奈川県と静岡県の境の峠。古代から東海道の足柄道が越えたとされる（解説による）。足柄道の線の位置は不明",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yamanaka-castle-ato",
+      "name": "山中城跡",
+      "site_type": "castle",
+      "lon": 138.992952836,
+      "lat": 35.157761022,
+      "location_basis": "original_site",
+      "description": "後北条氏が小田原の西の守りに築いた山城。天正18年（1590）、豊臣方の攻撃を受けて落城した。国史跡",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "fukasawa-castle-ato",
+      "name": "深沢城跡",
+      "site_type": "castle",
+      "lon": 138.956546901,
+      "lat": 35.324597588,
+      "location_basis": "original_site",
+      "description": "駿河・甲斐・相模の境にあった城。永禄12年（1569）に後北条氏が築いた可能性が高く、元亀2年（1571）正月に武田信玄に包囲されて開城したと伝わる。静岡県史跡",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ishibashiyama-kosenjo",
+      "name": "石橋山古戦場",
+      "site_type": "battlefield",
+      "lon": 139.139812222,
+      "lat": 35.220826889,
+      "location_basis": "estimated",
+      "description": "治承4年（1180）8月23日、頼朝が平家方の大庭景親らと戦って敗れたと『吾妻鏡』が記す場所。点は現在の地図上の代表点",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "takenoshita",
+      "name": "竹之下",
+      "site_type": "place",
+      "lon": 138.996541714,
+      "lat": 35.326024185,
+      "location_basis": "estimated",
+      "description": "『梅松論』『太平記』が足利尊氏の軍の戦場として記す「竹の下」の地名。現在の静岡県小山町竹之下。点は地名の代表点で、戦闘の位置ではない",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "hakone-jinja",
+      "name": "箱根神社（箱根権現）",
+      "site_type": "shrine",
+      "lon": 139.02555104,
+      "lat": 35.204648992,
+      "location_basis": "estimated",
+      "description": "中世に箱根権現とよばれた社。『吾妻鏡』は治承4年8月に別当行実らが頼朝を助けたと記す。中世の社地が現在地と同じかは未確認。点は現在の社の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "shojin-ike",
+      "name": "精進池（元箱根石仏群の周辺）",
+      "site_type": "pond",
+      "lon": 139.035544915,
+      "lat": 35.214339069,
+      "location_basis": "estimated",
+      "description": "鎌倉時代から室町時代前期に造られた石仏・石塔群が池の周辺に残る。国史跡「元箱根石仏群」。湯坂道沿いの地獄のような風景として旅人が地蔵を建てたと箱根町は説明する。点は池の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yumoto",
+      "name": "湯本（箱根湯本）",
+      "site_type": "place",
+      "lon": 139.10518892,
+      "lat": 35.232289724,
+      "location_basis": "estimated",
+      "description": "湯坂道の登り口、江戸の東海道の東坂の起点にあたる集落。箱根町は、山のふもとの湯本が宿場町としてもにぎわったと説明する。点は地名の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "sanmai-bashi",
+      "name": "湯本三枚橋",
+      "site_type": "place",
+      "lon": 139.1102944,
+      "lat": 35.23417222,
+      "location_basis": "estimated",
+      "description": "戊辰箱根戦争で戦場の一つになったと報じられた橋の地名。東坂の起点に使う候補",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "hakone-shuku",
+      "name": "箱根宿",
+      "site_type": "post_station",
+      "lon": 139.026355,
+      "lat": 35.1904464,
+      "location_basis": "estimated",
+      "description": "小田原と三島の間の東海道の宿場。関所の東側にある",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "mishima-shuku",
+      "name": "三島宿",
+      "site_type": "post_station",
+      "lon": 138.9145094,
+      "lat": 35.1194394,
+      "location_basis": "estimated",
+      "description": "西坂の終点にあたる宿場",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "mishima-taisha",
+      "name": "三嶋大社",
+      "site_type": "shrine",
+      "lon": 138.916543861,
+      "lat": 35.122397972,
+      "location_basis": "estimated",
+      "description": "『十六夜日記』の阿仏尼や頼朝の三所詣と結びつけて語られる三島の社。三島市は、箱根路の起点にあたる社として示す（B 西側の起点候補）。点は現在の社の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "odawara-castle-ato",
+      "name": "小田原城跡",
+      "site_type": "castle",
+      "lon": 139.154093722,
+      "lat": 35.251333667,
+      "location_basis": "estimated",
+      "description": "後北条氏の本城。天正18年（1590）4月3日から囲まれ、7月5日に氏直が開城した",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ishigakiyama",
+      "name": "石垣山（石垣山一夜城）",
+      "site_type": "castle",
+      "lon": 139.127076415,
+      "lat": 35.235004004,
+      "location_basis": "estimated",
+      "description": "小田原市は、秀吉が小田原全体を見下ろせる笠懸山に対の城を築かせ本陣にしたと説明し、写真の説明に「石垣山一夜城歴史公園」とある。笠懸山＝石垣山であることは同ページの写真説明による（名称の一致は未確認）",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "soun-ji",
+      "name": "早雲寺",
+      "site_type": "temple",
+      "lon": 139.10396252,
+      "lat": 35.231687381,
+      "location_basis": "estimated",
+      "description": "箱根町は、小田原攻めのとき秀吉が湯本の早雲寺に本陣を構えたと説明する",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yamazaki-kosenjo",
+      "name": "山崎（山崎古戦場）",
+      "site_type": "battlefield",
+      "lon": 139.1176556,
+      "lat": 35.23678333,
+      "location_basis": "estimated",
+      "description": "小田原と箱根の境にあり、戊辰戦争で遊撃隊と小田原藩の激しい戦闘があった場所と文化遺産オンラインの絵葉書の解説が書く",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "asama-yama",
+      "name": "浅間山（湯坂道沿い）",
+      "site_type": "mountain",
+      "lon": 139.059573136,
+      "lat": 35.233445724,
+      "location_basis": "estimated",
+      "description": "湯坂道が通るとされる箱根外輪山の峰の一つ。城郭遺構があると日本歴史地名大系は書く。点は山の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "takanosu-yama",
+      "name": "鷹巣山（湯坂道沿い）",
+      "site_type": "mountain",
+      "lon": 139.054184084,
+      "lat": 35.226834748,
+      "location_basis": "estimated",
+      "description": "湯坂道が通るとされる箱根外輪山の峰の一つ。城郭遺構があると日本歴史地名大系は書く。点は山の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ashinoyu",
+      "name": "芦之湯",
+      "site_type": "place",
+      "lon": 139.043486845,
+      "lat": 35.219775599,
+      "location_basis": "estimated",
+      "description": "湯坂道が尾根から下りる温泉地。江戸の東海道は通らない（線から約1.7 km）。点は地名の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "gangoji-ishidatami",
+      "name": "箱根旧街道 願合寺地区（石畳の発掘地点）",
+      "site_type": "ruins",
+      "lon": 138.996611,
+      "lat": 35.157611,
+      "location_basis": "original_site",
+      "description": "三島市の石畳整備事業で調査された旧街道の地点。主な遺構は旧街道と石橋、時代は近世から近代。発掘地点の経緯度の分解能は約30 m。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "motoyamanaka",
+      "name": "元山中",
+      "site_type": "place",
+      "lon": 138.9629194,
+      "lat": 35.15459444,
+      "location_basis": "estimated",
+      "description": "三島市が書く古道に名前が出る地名。点は地名検索「元山中」の代表点で、道の正確な位置ではありません。三島市が書く古道の発掘地とは別の点で、発掘地点の座標は未確認。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ozawa-mishima",
+      "name": "小沢（三島市）",
+      "site_type": "place",
+      "lon": 138.9470861,
+      "lat": 35.14651111,
+      "location_basis": "estimated",
+      "description": "三島市が書く古道に名前が出る地名。点は地名検索「小沢」の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "unotaira",
+      "name": "海ノ平",
+      "site_type": "place",
+      "lon": 139.007997528,
+      "lat": 35.184392826,
+      "location_basis": "estimated",
+      "description": "三島市が書く古道に名前が出る地名。点は地名検索「海ノ平」の代表点で、道の正確な位置ではありません。",
+      "publish_status": "draft"
+    }
+  ],
+  "events": [
+    {
+      "slug": "ashigara-road-closed-802",
+      "title": "富士山の噴出物で足柄路が使えなくなり、箱根路が開かれる",
+      "start_date": "0802",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "延暦21年（五月甲戌条。干支からの逆算で5月19日）",
+      "site_slug": "ashigara-toge",
+      "summary": "『日本紀略』は、相模国の足柄路を廃し、箱荷途を開いたと記す。富士山の焼けた砕石が道をふさいだためという。翌年に足柄路を戻す記事（OCR確認のみ）がある。日本歴史地名大系は同じ文を四月十九日条と書く",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "ishibashiyama-1180",
+      "title": "石橋山の戦い（頼朝が敗れる）",
+      "start_date": "1180",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "治承4年8月23日",
+      "site_slug": "ishibashiyama-kosenjo",
+      "summary": "頼朝は三百騎ほどで石橋山に陣を取り、大庭景親ら三千余騎と戦って敗れ、山中に逃れた。翌24日には北条時政父子が箱根の湯坂を経て甲斐へ向かおうとし、箱根山別当の弟僧が食糧を届けたと『吾妻鏡』は記す",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "jokyu-defense-plan-1221",
+      "title": "鎌倉で、足柄・箱根を固める案が出る（実際の戦闘ではない）",
+      "start_date": "1221",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "承久3年5月19日",
+      "site_slug": null,
+      "summary": "京から後鳥羽院の追討の動きが知らされた日の評議で、足柄・箱根の道を固めて待つ案が出た。しかし同じ条で、政子（二品）は上洛を命じ、諸国へ飛脚が出されたと『吾妻鏡』は記す。当地で戦闘があった記事は本調査では見ていない",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "hakone-takenoshita-1335",
+      "title": "箱根・竹之下の戦い（足利尊氏と新田義貞）",
+      "start_date": "1335",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "建武2年12月",
+      "site_slug": "takenoshita",
+      "summary": "『梅松論』は、足利方が箱根に籠もった後、将軍（尊氏）が箱根山を越えて竹の下道へ出て新田・脇屋方と戦い勝ったと書く。『太平記』は、直義が箱根路を、尊氏が竹下を受け持ったとする。両書で日付・経過が違うため、日付は disputed",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "fukasawa-castle-1569-1571",
+      "title": "深沢城をめぐる後北条氏と武田氏の攻防",
+      "start_date": "1569",
+      "end_date": "1571",
+      "date_precision": "year",
+      "japanese_date": "永禄12年（築城の記事）〜元亀2年正月（開城）",
+      "site_slug": "fukasawa-castle-ato",
+      "summary": "御殿場市は、永禄12年に後北条氏が築いた可能性が高く、元亀2年正月に武田信玄に囲まれた城主北条綱成が矢文を受けて開城したと説明する",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "yamanaka-castle-fall-1590",
+      "title": "山中城が豊臣方の攻撃を受けて落城する",
+      "start_date": "1590",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "天正18年3月29日",
+      "site_slug": "yamanaka-castle-ato",
+      "summary": "三島市は、6万7千の豊臣軍の総攻撃を受け、4千の北条勢が半日で落城したと「伝えられています」と書く。数字・時間は伝承の形",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "odawara-siege-1590",
+      "title": "小田原城の包囲と開城",
+      "start_date": "1590",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "天正18年4月3日〜7月5日",
+      "site_slug": "odawara-castle-ato",
+      "summary": "小田原市の解説は、包囲が4月3日に始まり、7月5日に氏直が開城して降伏したと書く",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "hakone-sekisho-1619",
+      "title": "箱根関所が現在地に設置されたとされる",
+      "start_date": "1619",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "元和5年頃",
+      "site_slug": "hakone-sekisho-ato",
+      "summary": "箱根町の公式サイトは、現在の場所に設置されたのは元和5年（1619）頃と言われると書き、それ以前に別の古い関所があったことを伝える史料もあるとする",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "hakone-sekisho-fuda-1711",
+      "title": "道中奉行が箱根関所に5項目の取り調べを定める",
+      "start_date": "1711",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "正徳元年",
+      "site_slug": "hakone-sekisho-ato",
+      "summary": "関所内の高札に、笠・頭巾を取らせて顔を確かめること、乗物の扉を開けさせること、出女を証文と照合することなど5項目が書かれている（公式サイトの解説）",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "tokaido-route-change-by-1604",
+      "title": "箱根越えの本道が尾根の湯坂路から谷沿いの箱根八里に変わる",
+      "start_date": "1604",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "遅くとも慶長9年（1604）には変わっていたと思われる",
+      "site_slug": null,
+      "summary": "国交省の解説は、中世の湯坂路が箱根山越えの主要道で、江戸時代に箱根八里へ変更されたが、時期・意図は確証がなく、慶長9年の一里塚・並木整備の頃には変わっていたと思われると書く。estimated",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "boshin-hakone-1868",
+      "title": "戊辰箱根戦争（遊撃隊と小田原藩の戦い）",
+      "start_date": "1868",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "慶応4年5月（5月19日の箱根関所、26日の山崎は日付未確認）",
+      "site_slug": "yamazaki-kosenjo",
+      "summary": "新聞記事は、館山から真鶴へ上陸した旧幕府の遊撃隊が、箱根関所で小田原藩と銃撃戦になり、翌日に小田原藩が和睦して小田原城下に入ったが、新政府側が攻める構えを見せて藩論が戻り、山崎の高台に砲台を築くなどして再び戦いになったと報じる。箱根で40人ほどの死者・行方不明者が出たとされる",
+      "publish_status": "draft"
+    }
+  ],
+  "roads": [
+    {
+      "slug": "hakone-tokaido-higashizaka",
+      "name": "江戸の東海道 東坂（湯本〜箱根関所）",
+      "road_type": "edo_highway",
+      "period_label": "江戸時代",
+      "valid_from_year": null,
+      "valid_to_year": null,
+      "description": "この線は ROIS-DS『江戸主要街道データセット』による江戸時代の東海道の推定線です。位置の精度は公表されていません。標高は現代の国土地理院 DEM（高さ精度約5 m）による計測で、江戸時代の地形ではありません。東坂は湯本（三枚橋付近）から箱根関所跡付近までの区間で、関所〜箱根峠の約2 kmは含みません。",
+      "publish_status": "draft",
+      "segments": [
+        {
+          "id": "main",
+          "certainty": "estimated",
+          "coordinates": [
+            [
+              139.02637,
+              35.19313
+            ],
+            [
+              139.02676,
+              35.19372
+            ],
+            [
+              139.02704,
+              35.19361
+            ],
+            [
+              139.02891,
+              35.19615
+            ],
+            [
+              139.02907,
+              35.19735
+            ],
+            [
+              139.02964,
+              35.19811
+            ],
+            [
+              139.02979,
+              35.19913
+            ],
+            [
+              139.03089,
+              35.20095
+            ],
+            [
+              139.03158,
+              35.20116
+            ],
+            [
+              139.03224,
+              35.20222
+            ],
+            [
+              139.03403,
+              35.20374
+            ],
+            [
+              139.0345,
+              35.20369
+            ],
+            [
+              139.0358,
+              35.20405
+            ],
+            [
+              139.03746,
+              35.20426
+            ],
+            [
+              139.03836,
+              35.2039
+            ],
+            [
+              139.03906,
+              35.20405
+            ],
+            [
+              139.03991,
+              35.20375
+            ],
+            [
+              139.04043,
+              35.2039
+            ],
+            [
+              139.04074,
+              35.20374
+            ],
+            [
+              139.0415,
+              35.20375
+            ],
+            [
+              139.04191,
+              35.20384
+            ],
+            [
+              139.04204,
+              35.20412
+            ],
+            [
+              139.04282,
+              35.20365
+            ],
+            [
+              139.04377,
+              35.20375
+            ],
+            [
+              139.04542,
+              35.20285
+            ],
+            [
+              139.04852,
+              35.20231
+            ],
+            [
+              139.05145,
+              35.2027
+            ],
+            [
+              139.05338,
+              35.20374
+            ],
+            [
+              139.0556,
+              35.20565
+            ],
+            [
+              139.05633,
+              35.20685
+            ],
+            [
+              139.05714,
+              35.20777
+            ],
+            [
+              139.05736,
+              35.20882
+            ],
+            [
+              139.05847,
+              35.20875
+            ],
+            [
+              139.05907,
+              35.20888
+            ],
+            [
+              139.05915,
+              35.20958
+            ],
+            [
+              139.0598,
+              35.20981
+            ],
+            [
+              139.06044,
+              35.20949
+            ],
+            [
+              139.06155,
+              35.21045
+            ],
+            [
+              139.06188,
+              35.211
+            ],
+            [
+              139.06226,
+              35.21119
+            ],
+            [
+              139.06255,
+              35.2119
+            ],
+            [
+              139.06328,
+              35.21254
+            ],
+            [
+              139.06384,
+              35.21332
+            ],
+            [
+              139.06606,
+              35.21383
+            ],
+            [
+              139.06601,
+              35.21417
+            ],
+            [
+              139.06634,
+              35.21447
+            ],
+            [
+              139.06566,
+              35.21471
+            ],
+            [
+              139.06615,
+              35.21575
+            ],
+            [
+              139.06619,
+              35.21615
+            ],
+            [
+              139.06646,
+              35.21641
+            ],
+            [
+              139.06917,
+              35.21746
+            ],
+            [
+              139.07095,
+              35.21868
+            ],
+            [
+              139.07156,
+              35.21931
+            ],
+            [
+              139.07224,
+              35.21959
+            ],
+            [
+              139.07325,
+              35.2195
+            ],
+            [
+              139.07384,
+              35.22006
+            ],
+            [
+              139.07408,
+              35.2206
+            ],
+            [
+              139.0747,
+              35.22105
+            ],
+            [
+              139.07635,
+              35.22086
+            ],
+            [
+              139.07802,
+              35.22146
+            ],
+            [
+              139.07868,
+              35.22132
+            ],
+            [
+              139.08021,
+              35.22194
+            ],
+            [
+              139.08113,
+              35.22195
+            ],
+            [
+              139.08262,
+              35.22239
+            ],
+            [
+              139.08343,
+              35.22236
+            ],
+            [
+              139.08387,
+              35.22274
+            ],
+            [
+              139.0844,
+              35.22287
+            ],
+            [
+              139.08563,
+              35.22275
+            ],
+            [
+              139.08647,
+              35.22299
+            ],
+            [
+              139.08689,
+              35.22359
+            ],
+            [
+              139.08794,
+              35.22376
+            ],
+            [
+              139.09057,
+              35.22495
+            ],
+            [
+              139.09207,
+              35.22475
+            ],
+            [
+              139.09274,
+              35.22481
+            ],
+            [
+              139.09326,
+              35.22651
+            ],
+            [
+              139.09388,
+              35.22716
+            ],
+            [
+              139.09477,
+              35.22725
+            ],
+            [
+              139.09485,
+              35.22785
+            ],
+            [
+              139.09526,
+              35.22811
+            ],
+            [
+              139.0968,
+              35.22812
+            ],
+            [
+              139.0974,
+              35.22829
+            ],
+            [
+              139.09802,
+              35.22806
+            ],
+            [
+              139.09884,
+              35.22815
+            ],
+            [
+              139.10029,
+              35.22878
+            ],
+            [
+              139.10245,
+              35.22904
+            ],
+            [
+              139.10575,
+              35.22981
+            ],
+            [
+              139.10856,
+              35.23229
+            ],
+            [
+              139.10872,
+              35.23263
+            ],
+            [
+              139.10855,
+              35.23312
+            ],
+            [
+              139.10883,
+              35.23379
+            ],
+            [
+              139.11012,
+              35.23367
+            ]
+          ],
+          "origin": {
+            "kind": "dataset_extract",
+            "dataset": "rois-edo-road-v4",
+            "feature": "R001",
+            "vertex_range": [
+              1741,
+              1831
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "hakone-tokaido-nishizaka",
+      "name": "江戸の東海道 西坂（箱根峠〜三島）",
+      "road_type": "edo_highway",
+      "period_label": "江戸時代",
+      "valid_from_year": null,
+      "valid_to_year": null,
+      "description": "この線は ROIS-DS『江戸主要街道データセット』による江戸時代の東海道の推定線です。位置の精度は公表されていません。標高は現代の国土地理院 DEM（高さ精度約5 m）による計測で、江戸時代の地形ではありません。西坂は箱根峠付近から三島までの区間で、関所〜箱根峠の約2 kmは含みません。",
+      "publish_status": "draft",
+      "segments": [
+        {
+          "id": "main",
+          "certainty": "estimated",
+          "coordinates": [
+            [
+              138.9148,
+              35.11945
+            ],
+            [
+              138.92359,
+              35.12077
+            ],
+            [
+              138.92928,
+              35.12263
+            ],
+            [
+              138.93073,
+              35.12326
+            ],
+            [
+              138.93113,
+              35.12326
+            ],
+            [
+              138.93223,
+              35.12377
+            ],
+            [
+              138.93309,
+              35.124
+            ],
+            [
+              138.93391,
+              35.12379
+            ],
+            [
+              138.93481,
+              35.12407
+            ],
+            [
+              138.93505,
+              35.12396
+            ],
+            [
+              138.9359,
+              35.1243
+            ],
+            [
+              138.9406,
+              35.1275
+            ],
+            [
+              138.94246,
+              35.12941
+            ],
+            [
+              138.94324,
+              35.13087
+            ],
+            [
+              138.94377,
+              35.13142
+            ],
+            [
+              138.94392,
+              35.13185
+            ],
+            [
+              138.94444,
+              35.13231
+            ],
+            [
+              138.9489,
+              35.13405
+            ],
+            [
+              138.95204,
+              35.13635
+            ],
+            [
+              138.95271,
+              35.13665
+            ],
+            [
+              138.95375,
+              35.13657
+            ],
+            [
+              138.95493,
+              35.13606
+            ],
+            [
+              138.95532,
+              35.13619
+            ],
+            [
+              138.95606,
+              35.13689
+            ],
+            [
+              138.95827,
+              35.13779
+            ],
+            [
+              138.95907,
+              35.1378
+            ],
+            [
+              138.96042,
+              35.13754
+            ],
+            [
+              138.96106,
+              35.13721
+            ],
+            [
+              138.96258,
+              35.13803
+            ],
+            [
+              138.96634,
+              35.13952
+            ],
+            [
+              138.96688,
+              35.14013
+            ],
+            [
+              138.96792,
+              35.14047
+            ],
+            [
+              138.96966,
+              35.14166
+            ],
+            [
+              138.97122,
+              35.14331
+            ],
+            [
+              138.97271,
+              35.14456
+            ],
+            [
+              138.97356,
+              35.14496
+            ],
+            [
+              138.97402,
+              35.14556
+            ],
+            [
+              138.9752,
+              35.14619
+            ],
+            [
+              138.97629,
+              35.14612
+            ],
+            [
+              138.97858,
+              35.14688
+            ],
+            [
+              138.98175,
+              35.14869
+            ],
+            [
+              138.98254,
+              35.1489
+            ],
+            [
+              138.9845,
+              35.15031
+            ],
+            [
+              138.98543,
+              35.15041
+            ],
+            [
+              138.98571,
+              35.15031
+            ],
+            [
+              138.98618,
+              35.15064
+            ],
+            [
+              138.98673,
+              35.1502
+            ],
+            [
+              138.98828,
+              35.15024
+            ],
+            [
+              138.98909,
+              35.1508
+            ],
+            [
+              138.99045,
+              35.15103
+            ],
+            [
+              138.99148,
+              35.15156
+            ],
+            [
+              138.99196,
+              35.15203
+            ],
+            [
+              138.99264,
+              35.15231
+            ],
+            [
+              138.99428,
+              35.15378
+            ],
+            [
+              138.99479,
+              35.15485
+            ],
+            [
+              138.99588,
+              35.15649
+            ],
+            [
+              138.99591,
+              35.15749
+            ],
+            [
+              138.99621,
+              35.15763
+            ],
+            [
+              138.99658,
+              35.15756
+            ],
+            [
+              138.9973,
+              35.15845
+            ],
+            [
+              138.99755,
+              35.1593
+            ],
+            [
+              138.99867,
+              35.16075
+            ],
+            [
+              138.99999,
+              35.16177
+            ],
+            [
+              139.00222,
+              35.16397
+            ],
+            [
+              139.00203,
+              35.16464
+            ],
+            [
+              139.0025,
+              35.16607
+            ],
+            [
+              139.00315,
+              35.16655
+            ],
+            [
+              139.00307,
+              35.16715
+            ],
+            [
+              139.00321,
+              35.1674
+            ],
+            [
+              139.003,
+              35.16776
+            ],
+            [
+              139.00357,
+              35.16892
+            ],
+            [
+              139.00488,
+              35.16996
+            ],
+            [
+              139.00484,
+              35.17015
+            ],
+            [
+              139.00608,
+              35.17142
+            ],
+            [
+              139.00705,
+              35.17202
+            ],
+            [
+              139.00709,
+              35.17265
+            ],
+            [
+              139.00778,
+              35.1729
+            ],
+            [
+              139.00863,
+              35.17396
+            ],
+            [
+              139.00902,
+              35.17556
+            ],
+            [
+              139.00927,
+              35.17579
+            ],
+            [
+              139.00959,
+              35.17582
+            ],
+            [
+              139.00959,
+              35.1761
+            ],
+            [
+              139.01061,
+              35.1769
+            ],
+            [
+              139.01074,
+              35.17729
+            ],
+            [
+              139.01105,
+              35.17757
+            ],
+            [
+              139.01142,
+              35.1776
+            ],
+            [
+              139.01208,
+              35.17801
+            ],
+            [
+              139.01302,
+              35.17908
+            ],
+            [
+              139.0136,
+              35.17943
+            ],
+            [
+              139.01393,
+              35.18189
+            ],
+            [
+              139.01454,
+              35.18282
+            ]
+          ],
+          "origin": {
+            "kind": "dataset_extract",
+            "dataset": "rois-edo-road-v4",
+            "feature": "R001",
+            "vertex_range": [
+              1635,
+              1725
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "seq": 1,
+      "slug": "ashigara-road",
+      "event_slug": "ashigara-road-closed-802",
+      "display_year": 802,
+      "title": "足柄道と東西交通",
+      "question": "古代、人々は箱根をどう越えたのか。",
+      "narrative": {
+        "terrain": "足柄峠の代表点は標高約747 m、箱根峠は約849 m。どちらも現代の国土地理院の DEM（DEM10B、高さ精度約5 m）による値で、古代の地形ではない。足柄峠は神奈川県と静岡県の境の峠で、箱根峠の北約13 km にある。",
+        "evidence": "『日本紀略』延暦21年（802）の条に、相模国の足柄路を廃して箱荷途（箱根路）を開いたとある。富士山の焼けた砕石が道をふさいだためと書く。箱根ジオパークは、足柄道が奈良・平安の官道で、富士山の噴火で通れなくなった間は箱根道が整備されて1年ほど使われたと説明する。",
+        "interpretation": "足柄道は、古代から関東の入口として使われた道とされる。一方、足柄路を廃した記事の月日は、国史大系（五月）と日本歴史地名大系（四月十九日）で食い違う。箱根路が後の湯坂道・東海道とどうつながるかは、本調査では確認できなかった。線は引かない。足柄峠と竹之下の点だけで示す。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "2d",
+      "profile_slugs": [],
+      "camera": {
+        "center": [
+          139.02,
+          35.27
+        ],
+        "zoom": 11,
+        "pitch": 0,
+        "bearing": 0
+      }
+    },
+    {
+      "seq": 2,
+      "slug": "ishibashiyama-1180",
+      "event_slug": "ishibashiyama-1180",
+      "display_year": 1180,
+      "title": "1180年 石橋山の戦いと頼朝",
+      "question": "頼朝は、なぜ箱根の山に逃れたのか。",
+      "narrative": {
+        "terrain": "石橋山古戦場の代表点は標高約61 m、箱根神社の代表点は約765 m。海に近い低地から箱根の外輪山へ、数 km で約700 m 上がる。現代の DEM（高さ精度約5 m）による値。",
+        "evidence": "『吾妻鏡』治承4年8月23日条は、頼朝が三百騎ほどで石橋山に陣を取り、大庭景親ら三千余騎と戦って敗れ、杉山の中へ逃れたと記す。24日条には、北条時政父子が箱根の湯坂を経て甲斐へ向かおうとした話と、箱根山別当行実の弟僧永実が食糧を届けた話が出る。",
+        "interpretation": "山中に逃れた頼朝を箱根権現の僧が助けたことは、後の箱根権現への信仰につながる話として伝えられる（この点は箱根町の解説）。24日条の「湯坂」は、日本歴史地名大系が湯坂路が平安末期には成立していた根拠にしている。ただし、条文だけでは湯坂がどの道筋かは決まらない。戦闘の位置・範囲は代表点でしか示せない。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "sites"
+      ],
+      "terrain_mode": "2d",
+      "profile_slugs": [],
+      "camera": {
+        "center": [
+          139.09,
+          35.22
+        ],
+        "zoom": 12,
+        "pitch": 0,
+        "bearing": 0
+      }
+    },
+    {
+      "seq": 3,
+      "slug": "jokyu-defense-plan-1221",
+      "event_slug": "jokyu-defense-plan-1221",
+      "display_year": 1221,
+      "title": "1221年 承久の乱 ― 足柄・箱根を固める案",
+      "question": "鎌倉の幕府は、京の軍を箱根・足柄で迎え撃とうとしたのか。",
+      "narrative": {
+        "terrain": "足柄峠の代表点は標高約747 m、箱根峠は約849 m。2つの峠は直線で約13 km 離れている。現代の DEM による値で、当時の地形ではない。",
+        "evidence": "『吾妻鏡』承久3年5月19日条は、京から後鳥羽院が人を集めているという知らせが届いた日の評議の様子を書く。幕府の中枢の人々が集まって意見が分かれ、足柄と箱根の両方の道を固めて待つという案が出たと記す。これに対し大官令（大江広元）は、関を守って日を重ねるのは敗北のもとだと述べ、早く軍勢を京へ出すべきだとした。政子（二品）は、安保実光ら武蔵の勢を待って速やかに上洛するよう命じた。",
+        "interpretation": "足柄・箱根を固める案は案として出ただけで、実際に当地で戦闘があった記録は、本調査では見ていない。この章は「防衛案」と「実際の戦闘」を区別して見せる。『吾妻鏡』は鎌倉幕府側が後に編んだ書で、評議の内容は編者の整理を経ている。点は峠の代表点で、防衛線の位置を示すものではない。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "sites"
+      ],
+      "terrain_mode": "2d",
+      "profile_slugs": [],
+      "camera": {
+        "center": [
+          139.02,
+          35.26
+        ],
+        "zoom": 11.5,
+        "pitch": 0,
+        "bearing": 0
+      }
+    },
+    {
+      "seq": 4,
+      "slug": "hakone-takenoshita-1335",
+      "event_slug": "hakone-takenoshita-1335",
+      "display_year": 1335,
+      "title": "1335年 箱根・竹之下の戦い",
+      "question": "尊氏は、なぜ箱根と竹之下の二手に分かれて戦ったのか。",
+      "narrative": {
+        "terrain": "竹之下の地名の点は標高約500 m、箱根峠の代表点は約849 m、足柄峠は約747 m。小田原〜芦ノ湖の断面（全長約15.2 km）は、38 m から約1,031 m まで上がる。現代の DEM（高さ精度約5 m）による計測で、当時の地形ではない。",
+        "evidence": "建武2年12月はユリウス暦では1336年1月にあたる。『梅松論』は、建武2年12月、足利方が箱根に籠もった後、将軍（尊氏）が8日に鎌倉を出て、10日の夜に竹の下道へ向かったと書く。足柄の明神の南の野で新田・脇屋の軍と戦い、坂の本の戦いに勝ち、藍沢原まで攻めたという。『太平記』は、12月11日に手分けして、直義が箱根路を、尊氏が竹下へ向かったとし、12日の午の刻に戦いが始まったと書く。竹下では中務卿親王の側が戦いに敗れ、これを聞いた箱根の軍も退いたとする。",
+        "interpretation": "両書とも軍記・史論で、足利方・新田方のどちらかの立場で書かれている。日付と経過が違うので、日付は日単位で示さない。この戦いの後、新田軍は京へ引き、尊氏は上洛して、南北朝の対立につながる。「箱根の関所が防衛線だった」という一般的な理解は、この章の史料からは確認できない。行軍経路や戦闘の手順は再現しない（点は地名と峠の代表点）。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [
+        "hakone-ew"
+      ],
+      "camera": {
+        "center": [
+          139.01,
+          35.26
+        ],
+        "zoom": 11.5,
+        "pitch": 55,
+        "bearing": 20
+      }
+    },
+    {
+      "seq": 5,
+      "slug": "fukasawa-takeda-hojo-1569",
+      "event_slug": "fukasawa-castle-1569-1571",
+      "display_year": 1569,
+      "title": "1569〜1571年 武田氏と後北条氏の攻防",
+      "question": "足柄の境目の城は、なぜ取り合いになったのか。",
+      "narrative": {
+        "terrain": "深沢城跡の代表点は標高約410 m、足柄峠は約747 m、竹之下は約500 m。現代の DEM（高さ精度約5 m）による値。",
+        "evidence": "御殿場市は、後北条氏の史料に永禄12年（1569）に「深沢と号す新地」という記述があり、同年に後北条氏が築城した可能性が高いと説明する。この城は、中世以前の東海道に面し、竹之下にも近い境目の城として、武田氏との間で攻防を繰り返した。元亀2年（1571）正月、武田信玄に包囲された城主北条綱成は、矢文を受けて開城した。",
+        "interpretation": "江戸時代の地誌は今川氏の築城とするが、市は確かな証拠はないと書く。この章で確認できたのは深沢城に関する市・県の解説までで、他の攻防（信玄の小田原への侵攻など）は本調査では確認していない。章に含めない。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [],
+      "camera": {
+        "center": [
+          138.98,
+          35.3
+        ],
+        "zoom": 12,
+        "pitch": 45,
+        "bearing": 0
+      }
+    },
+    {
+      "seq": 6,
+      "slug": "yamanaka-castle-1590",
+      "event_slug": "yamanaka-castle-fall-1590",
+      "display_year": 1590,
+      "title": "1590年 山中城と小田原征伐",
+      "question": "後北条氏は、なぜ箱根の西に山城を築いたのか。",
+      "narrative": {
+        "terrain": "山中城跡の代表点は標高約558 m（三島市は標高580 m と書く）、小田原城跡は約23 m、石垣山は約261 m、早雲寺は約120 m。小田原〜芦ノ湖の断面は、38 m から約1,031 m まで上がる。現代の DEM（高さ精度約5 m）による計測で、当時の地形ではない。",
+        "evidence": "三島市は、山中城が天文〜永禄年間に後北条氏が築いた番城で、小田原の西の防御の要だったと説明する。天正18年（1590）3月29日、6万7千の豊臣軍の総攻撃を受け、4千の北条勢が半日で落城したと「伝えられている」と書く。小田原市は、小田原城の包囲が4月3日に始まり、7月5日に氏直が開城したと説明し、秀吉が笠懸山に対の城を築かせて本陣にしたと書く。箱根町は、秀吉が湯本の早雲寺に本陣を構えたと説明する。",
+        "interpretation": "山中城の兵数・時間は伝承の形で、一次史料（『渡辺水庵覚書』など）は未確認。三島市は、北条氏が尾根道を城に取り込んだと書き、その道は江戸の東海道とほぼ重なる尾根道と説明する（鎌倉〜室町期に開かれた）。江戸の東海道の線（A2）と山中城跡は 271 m の近さにあるが、1590年の道筋と江戸の線は同一とは扱わない。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [
+        "hakone-ew"
+      ],
+      "camera": {
+        "center": [
+          139.05,
+          35.2
+        ],
+        "zoom": 11.5,
+        "pitch": 55,
+        "bearing": -20
+      }
+    },
+    {
+      "seq": 7,
+      "slug": "tokaido-hakone-sekisho",
+      "event_slug": "hakone-sekisho-1619",
+      "display_year": 1619,
+      "title": "江戸時代の東海道と箱根関所",
+      "question": "江戸幕府は、なぜ箱根の山と湖のほとりに関所を置いたのか。",
+      "narrative": {
+        "terrain": "東坂（湯本〜箱根関所）は約10.4 km で、標高約92 m から約736 m まで上がる。途中の最高点は約806 m。西坂（箱根峠〜三島）は約12.7 km で、約852 m から約21 m まで下る。平均勾配は東坂が約6.2%、西坂が約6.6%。関所は芦ノ湖の南東岸（約742 m）にある。現代の DEM（高さ精度約5 m）による計測で、江戸時代の地形ではない。東坂と西坂は起点・終点が違う区間の比較。",
+        "evidence": "箱根町の公式サイトは、関所が現在地に置かれたのは元和5年（1619）頃と言われ、それ以前に別の古い関所があったことを伝える史料もあると書く。関所の高札には、正徳元年（1711）の5項目の取り調べ内容があり、出女の厳しい検査などが定められていた。三島市の石畳整備事業の調査では、旧街道の遺構が、ROIS-DS の線から 1〜43 m の位置で確認されている。",
+        "interpretation": "国交省は、中世には尾根の湯坂路が主要道で、江戸時代に谷沿いの箱根八里へ変わったが、時期・意図は確証がなく、慶長9年（1604）には変わっていたと思われると書く。湯坂路の主要な点（芦之湯、浅間山など）は江戸の東海道の線から1.1〜1.9 km 離れている。異なる時代の道は別の道として示す。江戸時代の道筋のどの時点かは、ROIS-DS の線からは分からない。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "elevation-tint",
+        "sites",
+        "historical-roads"
+      ],
+      "terrain_mode": "3d",
+      "profile_slugs": [
+        "hakone-tokaido-higashizaka-profile",
+        "hakone-tokaido-nishizaka-profile"
+      ],
+      "camera": {
+        "center": [
+          139.03,
+          35.17
+        ],
+        "zoom": 11.5,
+        "pitch": 60,
+        "bearing": -30
+      },
+      "profile_view": "compare",
+      "road_slugs": [
+        "hakone-tokaido-higashizaka",
+        "hakone-tokaido-nishizaka"
+      ]
+    },
+    {
+      "seq": 8,
+      "slug": "boshin-hakone-1868",
+      "event_slug": "boshin-hakone-1868",
+      "display_year": 1868,
+      "title": "1868年 戊辰箱根戦争",
+      "question": "幕府がなくなった後の箱根で、なぜ戦いが起きたのか。",
+      "narrative": {
+        "terrain": "山崎の代表点は標高約63 m、湯本三枚橋は約114 m、箱根関跡は約742 m。湯本から関所まで、江戸の東海道の東坂で約10.4 km を約640 m 上がる。現代の DEM（高さ精度約5 m）による値。",
+        "evidence": "新聞は、箱根町郷土資料館の企画展を紹介し、1868年（慶応4年）、江戸城開城後に旧幕府軍を抜けた遊撃隊が、館山から海路で真鶴に上陸し、伊豆・御殿場を回って沼津から江戸へ進軍しようとしたと報じる。新政府側についた小田原藩は通過を断ったが失敗し、箱根関所で銃撃戦になった。翌日には小田原藩が和睦して遊撃隊は小田原城下に入ったが、新政府側が攻める構えを見せたため藩論が戻り、山崎の高台に砲台を築くなどして再び戦いになった。箱根で40人ほどの死者・行方不明者が出たと報じる。",
+        "interpretation": "本章の根拠は、新聞記事（二次）と文化遺産オンラインの絵葉書の解説にとどまる。『復古記』などの一次史料は開けなかったので、日付は「慶応4年5月」までとし、個人サイトにある5月19日・26日・27日は採らない。公開前に一次史料または小田原市史・箱根町の資料で確認する必要がある。"
+      },
+      "layer_ids": [
+        "hillshade",
+        "sites"
+      ],
+      "terrain_mode": "2d",
+      "profile_slugs": [],
+      "camera": {
+        "center": [
+          139.09,
+          35.22
+        ],
+        "zoom": 12,
+        "pitch": 45,
+        "bearing": 0
+      }
+    }
+  ],
+  "claims": [
+    {
+      "entity_type": "event",
+      "entity_slug": "ashigara-road-closed-802",
+      "claim_type": "historical_fact",
+      "source_slug": "nihon-kiryaku-kokushitaikei-5",
+      "locator": "前篇十三 桓武天皇 延暦21年、五月甲戌条、387頁（コマ202）",
+      "assertion": "相模国の足柄路を廃し、箱荷途（箱根路）を開いた。富士山の焼けた砕石が道をふさいだためと書く",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ashigara-road-closed-802",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "延暦21年5月の日の干支",
+      "assertion": "延暦21年5月19日の日の干支は甲戌（ユリウス暦 802-06-22）。5月5日が庚申、5月1日が丙辰。条文の「庚申」「甲戌」はこれで5月5日・19日に当たる。条文に日の数字は無く、干支からの逆算",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ashigara-road-closed-802",
+      "claim_type": "interpretation",
+      "source_slug": "kotobank-nihon-rekishi-chimei-taikei",
+      "locator": "「湯坂路」の項目",
+      "assertion": "日本歴史地名大系は同じ記事を「延暦21年四月十九日条」と書く。国史大系の五月甲戌条と月が食い違う",
+      "certainty": "disputed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ashigara-road-closed-802",
+      "claim_type": "interpretation",
+      "source_slug": "mishima-heian-kamakura-kodo",
+      "locator": "本文",
+      "assertion": "三島市は、延暦21年（802）正月に富士山が噴火し、足柄路が塞がり、代わりに箱根路が開かれ、翌年に足柄路は復旧したと説明する",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ashigara-road-closed-802",
+      "claim_type": "historical_fact",
+      "source_slug": "nihon-kiryaku-kokushitaikei-5",
+      "locator": "延暦22年条（コマ204付近）",
+      "assertion": "足柄の旧路を復した記事（OCR で「復足柄旧路」。頁は未確認）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ashigara-toge",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-geopark-ashigara",
+      "locator": "本文",
+      "assertion": "足柄道は奈良・平安の官道で、足柄峠は箱根峠より古くから交通の要衝。延暦の噴火で足柄道が通れなくなった間、迂回路の箱根道が1年ほど使われた",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ashigara-toge",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「足柄峠」",
+      "assertion": "峠の代表点の座標は 139.012097942, 35.319742683",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ashigara-toge",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "z14 テキストタイル、双一次補間",
+      "assertion": "足柄峠の代表点の標高は約747 m（高さ精度約5 m）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "jokyu-defense-plan-1221",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻25 承久3年5月19日条、804〜805頁（コマ406）",
+      "assertion": "京の院が人を集めているという知らせがあった日、評議の中で、足柄・箱根の両方の道を固めて待つ案が出た",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "jokyu-defense-plan-1221",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻25 承久3年5月19日条、804〜805頁（コマ406）",
+      "assertion": "大官令（覚阿）は、関を守って日を重ねるのは敗北の原因になるとして、早く軍勢を京へ出すよう述べ、政子（二品）は、武蔵の勢を待って速やかに上洛するよう命じた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "jokyu-defense-plan-1221",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻25 承久3年5月19日条の末尾（廿日条の前）、804〜805頁（コマ406）",
+      "assertion": "同じ条で、諸国へ飛脚を出して一族の上洛を命じたと書く",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "jokyu-defense-plan-1221",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "承久3年5月19日",
+      "assertion": "承久3年5月19日はユリウス暦 1221-06-10、日の干支は壬寅。『吾妻鏡』の「十九日壬寅」と一致",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "jokyu-defense-plan-1221",
+      "claim_type": "interpretation",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻25",
+      "assertion": "当地での戦闘の記事は見ていない。防衛案は案として出たにとどまる",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-toge",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「箱根峠」",
+      "assertion": "箱根峠の代表点の座標は 139.014103558, 35.182434823",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-toge",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "z14 テキストタイル、双一次補間",
+      "assertion": "箱根峠の代表点の標高は約849 m",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "jokyu-defense-plan-1221",
+      "claim_type": "interpretation",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻25 の編纂",
+      "assertion": "『吾妻鏡』は鎌倉幕府側が後に編んだ書で、評議の内容は編者の整理を経ている",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ishibashiyama-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻1 治承4年8月23日条、24〜25頁（コマ15。画像は未目視、前後のコマから推定）",
+      "assertion": "頼朝は三百騎ほどで石橋山に陣を取り、大庭景親ら三千余騎と戦って敗れ、杉山の中へ逃れた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ishibashiyama-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻1 治承4年8月24日条、26頁（コマ16）",
+      "assertion": "北条時政父子は箱根の湯坂を経て甲斐へ向かおうとした（「経筥根湯坂欲赴甲斐国」）。また箱根山別当行実が、弟の永実に食糧を持たせて頼朝を訪ねさせた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ishibashiyama-1180",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "治承4年8月23日・24日",
+      "assertion": "治承4年8月23日はユリウス暦 1180-09-14（癸卯）、24日は 09-15（甲辰）。『吾妻鏡』の干支と一致",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ishibashiyama-kosenjo",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「石橋山」",
+      "assertion": "「石橋山古戦場」の代表点の座標は 139.139812222, 35.220826889",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ishibashiyama-kosenjo",
+      "claim_type": "historical_fact",
+      "source_slug": "azuma-kokushitaikei-4",
+      "locator": "巻1 治承4年8月23日条",
+      "assertion": "戦場の位置を「相模国石橋山」と書く。範囲・地点は書かない",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "ishibashiyama-1180",
+      "claim_type": "interpretation",
+      "source_slug": "kotobank-nihon-rekishi-chimei-taikei",
+      "locator": "「湯坂路」の項目",
+      "assertion": "日本歴史地名大系は、24日条の記事を、湯坂路が平安末期には成立していた根拠とする",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-jinja",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「箱根神社」",
+      "assertion": "箱根神社の代表点の座標は 139.025551040, 35.204648992",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-jinja",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-town-yusaka-kids",
+      "locator": "本文",
+      "assertion": "湯坂道は源頼朝の箱根権現への参詣道として整備されたと箱根町は説明する",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "historical_fact",
+      "source_slug": "umematsuron-gunsho-13",
+      "locator": "群書類従第13輯 159頁（コマ84）",
+      "assertion": "建武2年12月、手越河原の戦いの後、足利方の「御所」は箱根に引き籠もり、水呑（地名）を堀切って要害とした。「御所」が誰を指すかの同定は本調査では確認していない（一般には直義とされるが未確認）。『梅松論』161頁にも「箱根の籠り」の語が出る",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "historical_fact",
+      "source_slug": "umematsuron-gunsho-13",
+      "locator": "160頁（コマ85）",
+      "assertion": "12月8日に鎌倉を出て、10日の夜に竹の下道へ向かい、足柄の明神の南の野で新田・脇屋の軍と対した。坂の本で戦い、藍沢原まで攻めたと書く",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "historical_fact",
+      "source_slug": "umematsuron-gunsho-13",
+      "locator": "160〜161頁（コマ85）",
+      "assertion": "13日、足利方は竹の下・佐野山・伊豆の国府の戦いに勝ち、足柄・箱根の両大将が一手になって進んだと書く（161頁）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-14-wikisource",
+      "locator": "巻第十四 108「箱根竹下合戦事」",
+      "assertion": "12月11日に手分けして、直義が箱根路を、尊氏が竹下へ向かい、12日午刻に開戦した。尊氏の勢は18万騎、直義は6万騎とあり、数字は軍記の誇張を含む",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-14-wikisource",
+      "locator": "巻第十四 109「官軍引退箱根事」",
+      "assertion": "竹下で敗れた知らせが箱根に届き、新田軍は箱根から退き、天竜川まで進んだと書く",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "建武2年12月8日〜12日",
+      "assertion": "建武2年12月8日はユリウス暦 1336-01-21、10日は 01-23、11日は 01-24、12日は 01-25。建武2年12月は西暦では1336年に入る",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-takenoshita-1335",
+      "claim_type": "interpretation",
+      "source_slug": "umematsuron-gunsho-13",
+      "locator": "160頁／『太平記』巻第十四",
+      "assertion": "開戦の日付が『梅松論』（10日の夜から）と『太平記』（12日午刻）で異なる。どちらの本文も後世の軍記・史論で、諸本差は未確認",
+      "certainty": "disputed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "takenoshita",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「竹之下」",
+      "assertion": "「竹之下」の地名の代表点の座標は 138.996541714, 35.326024185",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "takenoshita",
+      "claim_type": "historical_fact",
+      "source_slug": "umematsuron-gunsho-13",
+      "locator": "160頁",
+      "assertion": "戦いの地は「竹の下道」「足柄の明神の南の野」と書かれる。戦闘の位置を現在の地図の一点に特定する記述ではない",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "takenoshita",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "z14 テキストタイル、双一次補間",
+      "assertion": "竹之下の地名の点の標高は約500 m",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "gangoji-ishidatami",
+      "claim_type": "geographic_observation",
+      "source_slug": "nabunken-hakone-ishidatami-1999",
+      "locator": "遺跡抄録 本内順位2（願合寺地区）",
+      "assertion": "経緯度（世界測地系）は 138.996611, 35.157611（秒単位）。主な遺構は旧街道・石橋、時代は近世・近代、調査は1995年10月〜1996年1月",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "gangoji-ishidatami",
+      "claim_type": "geographic_observation",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "R001 頂点1693付近",
+      "assertion": "願合寺地区の経緯度から R001 の線分まで 0.8 m。笹原 9.5 m、腰巻 43 m、上長坂 10.7 m、浅間平 9.1 m",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-higashizaka",
+      "claim_type": "geographic_observation",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "R001 の頂点1741〜1831",
+      "assertion": "東坂区間（湯本〜箱根関所）の線の出どころ。91頂点、約10.4 km",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-nishizaka",
+      "claim_type": "geographic_observation",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "R001 の頂点1635〜1725",
+      "assertion": "西坂区間（箱根峠〜三島）の線の出どころ。91頂点、約12.7 km",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-sekisho-ato",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-sekisho-official",
+      "locator": "関所書庫「関所の設置」",
+      "assertion": "関所が現在の場所に設置されたのは元和5年（1619）頃と言われる。それ以前の関所を伝える史料もあり、移設が元和5年と考える説もある。6か所の関所の中で、東海道本道を監視する箱根関所の成立は他より遅れると書く",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-sekisho-ato",
+      "claim_type": "historical_fact",
+      "source_slug": "bunka-online-hakone-seki-ato",
+      "locator": "解説",
+      "assertion": "箱根関跡は国史跡（大正11年3月8日指定）。江戸幕府が最初の関所を設けた跡で、礎石・石垣が残る",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "hakone-sekisho-fuda-1711",
+      "claim_type": "historical_fact",
+      "source_slug": "hakone-sekisho-official",
+      "locator": "関所書庫「関所の役割」",
+      "assertion": "関所の高札に、正徳元年（1711）の道中奉行による5項目の取り調べが記されている（笠・頭巾を取る、乗物の扉を開ける、出女は証文と照合する、など）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-toge",
+      "claim_type": "geographic_observation",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "R001 の線分 1724〜1725",
+      "assertion": "箱根峠の代表点から R001 の線分まで 15 m",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ashinoko",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「芦ノ湖」",
+      "assertion": "湖の代表点の座標は 139.002453635, 35.210422098",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ashigara-toge",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「足柄峠」",
+      "assertion": "峠の代表点の座標は 139.012097942, 35.319742683",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "yamanaka-castle-fall-1590",
+      "claim_type": "tradition",
+      "source_slug": "mishima-yamanaka-castle",
+      "locator": "本文",
+      "assertion": "山中城は天文〜永禄年間に後北条氏が築いた番城。天正18年（1590）3月29日、6万7千の豊臣軍の総攻撃を受け、4千の北条勢が半日で落城したと「伝えられている」。国史跡（1934年指定）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "yamanaka-castle-fall-1590",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "天正18年3月29日",
+      "assertion": "天正18年3月29日はグレゴリオ暦 1590-05-03",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "odawara-siege-1590",
+      "claim_type": "historical_fact",
+      "source_slug": "odawara-city-odawara-gassen",
+      "locator": "本文",
+      "assertion": "小田原城包囲は天正18年4月3日に始まり、7月5日に氏直が開城した。秀吉は笠懸山に対の城を築かせ本陣にした",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yumoto",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-town-yusaka-kids",
+      "locator": "本文",
+      "assertion": "湯本は湯坂道の山のふもとで、宿場町としてもにぎわった",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "soun-ji",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-town-yusaka-kids",
+      "locator": "本文",
+      "assertion": "小田原攻めのとき、秀吉は湯本の早雲寺に本陣を構えた",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "interpretation",
+      "source_slug": "ktr-yokohama-tokaido-qa8",
+      "locator": "本文",
+      "assertion": "中世は湯坂路という尾根づたいの道が使われ、箱根峠を越え、芦ノ湖を経て、鷹巣山・浅間山・湯坂山の尾根をたどり湯本へ下るコースだった。阿仏尼『十六夜日記』に「湯坂」の語がある",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-28",
+      "locator": "概要欄",
+      "assertion": "湯坂道は主に中世（鎌倉〜室町）に用いられ、湯本から浅間山・鷹巣山などを通り、芦之湯から元箱根で箱根旧街道と合流する。沿道に国史跡「元箱根石仏群」がある",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "shojin-ike",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-town-yusaka-kids",
+      "locator": "本文",
+      "assertion": "湯坂道沿いの精進池のほとりに、旅人が救いを求めて多くの地蔵や石塔を建て、現在は国の文化財になっている",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "shojin-ike",
+      "claim_type": "historical_fact",
+      "source_slug": "hakone-town-bunkazai-list",
+      "locator": "一覧",
+      "assertion": "元箱根石仏群は国指定史跡（昭和16年10月3日）。箱根旧街道は国指定史跡（昭和35年9月22日）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "ashinoyu",
+      "claim_type": "geographic_observation",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "R001 の最近接",
+      "assertion": "芦之湯の代表点は R001 から約1.7 km（線分まで1,736 m）離れる。湯坂道（芦之湯を通る）と R001 は同じ道ではない",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "tokaido-route-change-by-1604",
+      "claim_type": "interpretation",
+      "source_slug": "ktr-yokohama-tokaido-qa8",
+      "locator": "本文",
+      "assertion": "箱根越えの本道が湯坂路から箱根八里に変わった時期・意図は確証がなく、遅くとも慶長9年（1604）には変わっていたと思われる",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "interpretation",
+      "source_slug": "mishima-heian-kamakura-kodo",
+      "locator": "本文",
+      "assertion": "平安・鎌倉古道（箱根路）は、三嶋大社から北へ向かい、願成寺、小沢、元山中を通って海の平から湖畔に出るルートと推定される。元山中では中世の古銭などが出土し古道が確認された（平成2年）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "interpretation",
+      "source_slug": "mishima-heian-kamakura-kodo",
+      "locator": "本文",
+      "assertion": "鎌倉〜室町期に、平安・鎌倉古道の南側に、江戸の東海道とほぼ重なる尾根道（三嶋大社〜川原ヶ谷〜市山〜山中新田〜箱根峠）が別に開かれたと推定する",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "interpretation",
+      "source_slug": "hakone-town-yusaka-kids",
+      "locator": "本文",
+      "assertion": "箱根町は、湯坂道が箱根権現を経て箱根峠を越え、三島へ下る道だと説明する（HC-56 と一致しない）",
+      "certainty": "disputed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語（湯本、浅間山、鷹巣山、芦之湯、精進池）",
+      "assertion": "5点の代表点の座標は、3章・4.4.2節の値",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "fukasawa-castle-1569-1571",
+      "claim_type": "historical_fact",
+      "source_slug": "gotemba-fukasawa",
+      "locator": "本文",
+      "assertion": "後北条氏の史料に永禄12年（1569）に「深沢と号す新地」の記述があり、同年に築城された可能性が高い。元亀2年（1571）正月、武田信玄に包囲された北条綱成は矢文を受けて開城した",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "fukasawa-castle-ato",
+      "claim_type": "historical_fact",
+      "source_slug": "shizuoka-bunkazai-fukasawa",
+      "locator": "本文",
+      "assertion": "深沢城跡は静岡県指定史跡（1960年2月23日）。抜川と馬伏川の合流点にある平城で、東西約300 m、南北約400 m",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "hakone-shuku",
+      "claim_type": "geographic_observation",
+      "source_slug": "rois-edo-post-v1-1",
+      "locator": "R001-011（箱根）、R001-012（三島）",
+      "assertion": "箱根宿の代表点は 139.026355, 35.1904464、三島宿は 138.9145094, 35.1194394",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-higashizaka",
+      "claim_type": "historical_fact",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "区間全体",
+      "assertion": "R001 の位置精度・作成方法は公表されていない。参考資料に旧版地形図、迅速測図、天保国絵図、各県の歴史の道調査報告書などが挙がるが、区間ごとの典拠は無い",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-higashizaka",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "断面計算",
+      "assertion": "東坂の標高は約92 m→736 m、距離約10.4 km、最高約806 m。西坂（HC-65）と合わせて断面にする",
+      "certainty": "confirmed",
+      "aspect": "location",
+      "profile_slug": "hakone-tokaido-higashizaka-profile"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-nishizaka",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem10b",
+      "locator": "断面計算",
+      "assertion": "西坂の標高は約852 m→21 m、距離約12.7 km、最高約854 m",
+      "certainty": "confirmed",
+      "aspect": "location",
+      "profile_slug": "hakone-tokaido-nishizaka-profile"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-higashizaka",
+      "claim_type": "interpretation",
+      "source_slug": "rois-edo-road-v4",
+      "locator": "全体",
+      "assertion": "線は江戸時代のどの時点かを特定していない（付け替えは表現されない）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-higashizaka",
+      "claim_type": "historical_fact",
+      "source_slug": "bunka-online-hakone-kyukaido",
+      "locator": "解説",
+      "assertion": "箱根旧街道は国史跡。石畳と並み木を伴う街道部分（箱根町）に、畑宿の石畳・一里塚、函南町、三島市の街道部分が追加指定された",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "road",
+      "entity_slug": "hakone-tokaido-higashizaka",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-28",
+      "locator": "概要欄",
+      "assertion": "箱根旧街道は近世に開かれた道で、湯本から須雲川沿いの谷筋を通り芦ノ湖畔に至る。中世までは別ルートの足柄道が主に利用され、江戸時代にこの道筋が東海道として整備された",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "boshin-hakone-1868",
+      "claim_type": "historical_fact",
+      "source_slug": "townnews-458052",
+      "locator": "本文",
+      "assertion": "1868年（慶応4年）、館山から真鶴に上陸した遊撃隊が、箱根関所で小田原藩と銃撃戦になり、翌日小田原藩が和睦して、のち新政府側に戻り、山崎などで再び戦った。箱根で40人ほどの死者・行方不明者",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "boshin-hakone-1868",
+      "claim_type": "historical_fact",
+      "source_slug": "townnews-456004",
+      "locator": "本文",
+      "assertion": "戊辰箱根戦争は1868年5月に起きた。企画展は当時の地図、砲弾、写真、古文書で振り返る",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "boshin-hakone-1868",
+      "claim_type": "historical_fact",
+      "source_slug": "townnews-459016",
+      "locator": "本文",
+      "assertion": "風祭や入生田も戦地になった。箱根関所での銃撃戦の翌日に小田原藩は藩論を佐幕に変えて和睦した",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "boshin-hakone-1868",
+      "claim_type": "historical_fact",
+      "source_slug": "edo-rekishi-sagami-chronology",
+      "locator": "年表（慶応4年）",
+      "assertion": "年表は「5月19日 遊撃隊と箱根関所を警護する小田原藩兵が戦闘」と書く。個人サイトで、一次史料の確認はできていない",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "boshin-hakone-1868",
+      "claim_type": "historical_fact",
+      "source_slug": "kazusa-yugeki-hayashi",
+      "locator": "本文",
+      "assertion": "26日の山崎の戦いの後、27日に箱根宿で掃討があったと書く。個人サイトで、一次史料の確認はできていない",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yamazaki-kosenjo",
+      "claim_type": "historical_fact",
+      "source_slug": "bunka-online-yamazaki-postcard",
+      "locator": "解説",
+      "assertion": "山崎は小田原と箱根の境にあり、戊辰戦争のとき遊撃隊と小田原藩の激しい戦闘があった場所",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "yamazaki-kosenjo",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「山崎」",
+      "assertion": "山崎の地名の代表点の座標は 139.1176556, 35.23678333（箱根町）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "sanmai-bashi",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-address-search",
+      "locator": "検索語「三枚橋」",
+      "assertion": "三枚橋の地名の代表点の座標は 139.1102944, 35.23417222（箱根町）",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "boshin-hakone-1868",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "慶応4年5月19日・26日・27日",
+      "assertion": "慶応4年5月19日はグレゴリオ暦 1868-07-08、26日は 07-15、27日は 07-16（暦の換算値。出来事の日付そのものは未確認）",
+      "certainty": "confirmed",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "tokaido-hakone-sekisho",
+      "claim_type": "historical_fact",
+      "source_slug": "hakone-town-sekibutsu",
+      "locator": "本文",
+      "assertion": "精進池周辺に、鎌倉から室町時代前期にかけて多くの石仏・石塔が造られ、国の重要文化財・史跡になっている。箱根町は「頼朝信仰の道コース・中世の湯坂路」の地図PDFを公開している（地図は使わない）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    }
+  ]
+}

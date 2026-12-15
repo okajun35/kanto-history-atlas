@@ -37,15 +37,15 @@ export interface ClaimBriefMatchResult {
   unmatchedBriefClaims: BriefClaim[];
 }
 
-function cleanCell(value: string): string {
+export function cleanCell(value: string): string {
   return value.trim().replaceAll("**", "").replaceAll("`", "").trim();
 }
 
-function baseEntitySlug(value: string): string {
+export function baseEntitySlug(value: string): string {
   return value.replace(/（.*$/u, "").trim();
 }
 
-function flagsFor(claim: Omit<BriefClaim, "flags">): string[] {
+export function flagsFor(claim: Omit<BriefClaim, "flags">): string[] {
   const flags: string[] = [];
   if (claim.certainty === "estimated") flags.push("estimated");
   if (claim.certainty === "disputed") flags.push("disputed");
@@ -53,19 +53,21 @@ function flagsFor(claim: Omit<BriefClaim, "flags">): string[] {
   const text = `${claim.locator}\n${claim.assertion}\n${claim.confirmation}`;
   if (/OCR(?:確認|のみ)/u.test(text)) flags.push("OCRのみ");
   if (/判読に不安/u.test(text)) flags.push("判読に不安");
-  if (/未確認/u.test(text)) flags.push("未確認");
+  if (/(?:未確認|確認はできていない|確認できていない)/u.test(text)) flags.push("未確認");
   return flags;
 }
 
-function expandClaimIds(spec: string): string[] {
+export function expandClaimIds(spec: string, prefix = "KC"): string[] {
   const ids: string[] = [];
+  const rangePattern = new RegExp(`^${prefix}-(\\d+)〜${prefix}-(\\d+)$`, "u");
+  const idPattern = new RegExp(`^${prefix}-\\d+$`, "u");
   for (const token of spec.split("、").map((part) => part.trim())) {
-    const range = /^KC-(\d+)〜KC-(\d+)$/u.exec(token);
+    const range = rangePattern.exec(token);
     if (range) {
       for (let number = Number(range[1]); number <= Number(range[2]); number += 1) {
-        ids.push(`KC-${number}`);
+        ids.push(`${prefix}-${String(number).padStart(range[1].length, "0")}`);
       }
-    } else if (/^KC-\d+$/u.test(token)) {
+    } else if (idPattern.test(token)) {
       ids.push(token);
     }
   }
@@ -156,19 +158,24 @@ export function matchClaimsToBriefClaims(
   claims: readonly ClaimSeed[],
   briefClaims: readonly BriefClaim[],
 ): ClaimBriefMatchResult {
-  const briefByAssertion = new Map<string, BriefClaim>();
+  const briefsByAssertion = new Map<string, BriefClaim[]>();
   for (const briefClaim of briefClaims) {
-    if (!briefByAssertion.has(briefClaim.assertion)) briefByAssertion.set(briefClaim.assertion, briefClaim);
+    const candidates = briefsByAssertion.get(briefClaim.assertion) ?? [];
+    candidates.push(briefClaim);
+    briefsByAssertion.set(briefClaim.assertion, candidates);
   }
 
-  const entries = claims.map((claim) => ({
-    claim,
-    briefClaim: briefByAssertion.get(claim.assertion) ?? null,
-  }));
-  const matchedIds = new Set(entries.flatMap((entry) => (entry.briefClaim === null ? [] : [entry.briefClaim.id])));
+  const usedBriefClaims = new Set<BriefClaim>();
+  const entries = claims.map((claim) => {
+    const candidates = briefsByAssertion.get(claim.assertion) ?? [];
+    const briefClaim = candidates.find((candidate) => !usedBriefClaims.has(candidate)) ?? candidates[0] ?? null;
+    if (briefClaim) usedBriefClaims.add(briefClaim);
+    return { claim, briefClaim };
+  });
+  const matchedBriefClaims = new Set(entries.flatMap((entry) => (entry.briefClaim === null ? [] : [entry.briefClaim])));
   return {
     entries,
     unmatchedClaims: entries.filter((entry) => entry.briefClaim === null).map((entry) => entry.claim),
-    unmatchedBriefClaims: briefClaims.filter((briefClaim) => !matchedIds.has(briefClaim.id)),
+    unmatchedBriefClaims: briefClaims.filter((briefClaim) => !matchedBriefClaims.has(briefClaim)),
   };
 }
