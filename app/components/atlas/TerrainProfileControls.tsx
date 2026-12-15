@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 
-import type { PublicTerrainProfileSummary } from "@/lib/history/publicRegistry";
+import type { PublicRadialSectionSummary, PublicTerrainProfileSummary } from "@/lib/history/publicRegistry";
 
 interface TerrainProfileControlsProps {
   profiles: readonly PublicTerrainProfileSummary[];
+  radialSections: readonly PublicRadialSectionSummary[];
+  selectedRadialSlug: string | null;
   selectedProfileSlug: string | null;
   selectedComparisonSlugs: readonly string[];
   comparisonCheckedSlugs: readonly string[];
@@ -13,10 +15,13 @@ interface TerrainProfileControlsProps {
   onComparisonPickerOpenChange(open: boolean): void;
   onCompareProfiles(profileSlugs: readonly string[]): void;
   onClearComparison(): void;
+  onSelectRadialSection(radialSlug: string | null): void;
 }
 
 export default function TerrainProfileControls({
   profiles,
+  radialSections,
+  selectedRadialSlug,
   selectedProfileSlug,
   selectedComparisonSlugs,
   comparisonCheckedSlugs,
@@ -26,10 +31,11 @@ export default function TerrainProfileControls({
   onComparisonPickerOpenChange,
   onCompareProfiles,
   onClearComparison,
+  onSelectRadialSection,
 }: TerrainProfileControlsProps) {
   const routeProfiles = useMemo(() => profiles.filter((profile) => profile.mode === "route"), [profiles]);
 
-  if (profiles.length === 0) return null;
+  if (profiles.length === 0 && radialSections.length === 0) return null;
 
   return (
     <section className="terrain-profile-controls" aria-labelledby="terrain-profile-controls-title">
@@ -45,6 +51,20 @@ export default function TerrainProfileControls({
           ))}
         </select>
       </label>
+
+      {radialSections.length > 0 && (
+        <label>
+          全方位断面
+          <select value={selectedRadialSlug ?? ""} onChange={(event) => onSelectRadialSection(event.target.value || null)}>
+            <option value="">表示しない</option>
+            {radialSections.map((radial) => (
+              <option key={radial.slug} value={radial.slug}>
+                {radial.name.ja}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {routeProfiles.length >= 2 && (
         <details

@@ -6,7 +6,7 @@
     "copy:maplibre-worker": "node scripts/copy-maplibre-worker.mjs",
     "predev": "npm run copy:maplibre-worker",
     "dev": "next dev",
-    "prebuild": "npm run copy:maplibre-worker && npm run build:scenario-data",
+    "prebuild": "npm run copy:maplibre-worker && npm run build:scenario-data && tsx scripts/build-drafts-if-enabled.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -16,11 +16,13 @@
     "build:seed-sql": "tsx scripts/build-seed-sql.ts",
     "data:build": "tsx scripts/build-scenario-data.ts && tsx scripts/build-seed-sql.ts",
     "data:terrain": "tsx scripts/build-terrain-profiles.ts",
+    "data:radial": "tsx scripts/build-radial-sections.ts",
     "data:review": "tsx scripts/build-review-data.ts",
     "data:drafts": "tsx scripts/build-draft-data.ts",
     "roads:extract": "tsx scripts/extract-road-segment.ts",
     "roads:verify": "tsx scripts/verify-road-geometry.ts",
-    "terrain:verify": "tsx scripts/verify-terrain-profiles.ts"
+    "terrain:verify": "tsx scripts/verify-terrain-profiles.ts",
+    "build:preview-drafts": "NEXT_PUBLIC_SHOW_DRAFTS=1 npx @aws-amplifygen3/adapter-nextjs"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

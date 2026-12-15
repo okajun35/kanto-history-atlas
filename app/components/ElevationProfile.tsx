@@ -16,6 +16,9 @@ interface ElevationProfileProps {
   onChartHighlight(sampleIndex: number | null): void;
   onClose(): void;
   hasTimeline?: boolean;
+  embedded?: boolean;
+  noteLines?: readonly string[];
+  showCloseButton?: boolean;
 }
 
 function formatDistanceKm(distanceM: number | null): string {
@@ -45,6 +48,9 @@ export default function ElevationProfile({
   onChartHighlight,
   onClose,
   hasTimeline = false,
+  embedded = false,
+  noteLines,
+  showCloseButton = true,
 }: ElevationProfileProps) {
   const chart = useMemo(
     () => (profile ? buildProfileChartGeometry(profile.samples, 640, 220) : null),
@@ -90,7 +96,13 @@ export default function ElevationProfile({
 
   return (
     <section
-      className={hasTimeline ? "elevation-profile-panel has-timeline" : "elevation-profile-panel"}
+      className={
+        embedded
+          ? "elevation-profile-embedded"
+          : hasTimeline
+            ? "elevation-profile-panel has-timeline"
+            : "elevation-profile-panel"
+      }
       data-state={loadState}
       aria-labelledby="elevation-profile-title"
     >
@@ -99,9 +111,11 @@ export default function ElevationProfile({
           <p className="panel-eyebrow">地形断面図</p>
           <h2 id="elevation-profile-title">{profile?.name.ja ?? "断面データ"}</h2>
         </div>
-        <button type="button" className="small-button" onClick={onClose}>
-          閉じる
-        </button>
+        {showCloseButton && (
+          <button type="button" className="small-button" onClick={onClose}>
+            閉じる
+          </button>
+        )}
       </div>
 
       {loadState === "loading" && <p className="loading">断面データを読み込んでいます…</p>}
@@ -247,7 +261,9 @@ export default function ElevationProfile({
           </details>
 
           <div className="profile-notes">
-            {profile.mode === "route" && profile.road ? (
+            {noteLines ? (
+              noteLines.map((line) => <p key={line}>{line}</p>)
+            ) : profile.mode === "route" && profile.road ? (
               <>
                 <p>街道に沿った断面です。計測は現代の DEM によるもので、当時の地形ではありません。</p>
                 <p>{routeCertaintyNote(profile.road.segment_certainty)}</p>

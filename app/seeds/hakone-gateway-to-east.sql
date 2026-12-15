@@ -1,6 +1,6 @@
 begin;
 
-insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, publish_status)
+insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, intro, publish_status)
 values (
   'hakone-gateway-to-east',
   'hakone',
@@ -9,6 +9,7 @@ values (
   802,
   1868,
   '{"center":[139.03,35.23],"zoom":11.5}'::jsonb,
+  cast(null as jsonb),
   'draft'
 )
 on conflict (slug) do update set
@@ -18,6 +19,7 @@ on conflict (slug) do update set
   start_year = excluded.start_year,
   end_year = excluded.end_year,
   default_camera = excluded.default_camera,
+  intro = excluded.intro,
   publish_status = excluded.publish_status;
 
 insert into public.historical_sites (slug, name, site_type, geom, description, location_basis, publish_status)

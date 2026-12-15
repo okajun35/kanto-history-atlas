@@ -9,7 +9,7 @@ import {
 
 describe("layerCatalog", () => {
   it("レイヤー ID のカタログを持ち、各地図レイヤーへ対応づける", () => {
-    expect(LAYER_IDS).toEqual(["hillshade", "elevation-tint", "edo-coast", "edo-roads", "historical-roads", "sites"]);
+    expect(LAYER_IDS).toEqual(["hillshade", "elevation-tint", "edo-coast", "edo-roads", "historical-roads", "profile-lines", "sites"]);
     expect(MAP_LAYER_IDS["edo-roads"]).toContain("edo-roads-line");
     expect(MAP_LAYER_IDS.sites).toContain("sites-hit");
     expect(MAP_LAYER_IDS["historical-roads"]).toContain("historical-roads-line-estimated");
@@ -52,6 +52,35 @@ describe("layerCatalog", () => {
     expect(estimated.paint?.["line-dasharray" as never]).toBeDefined();
     expect(disputed.paint?.["line-dasharray" as never]).toBeDefined();
     expect(style.layers.some((layer) => layer.id === "historical-roads-label")).toBe(true);
+  });
+
+
+  it("断面の線レイヤーは細線・強調線・A/B と断面名のラベル・クリック用レイヤーを持つ", () => {
+    const style = createMapStyle(["hillshade", "profile-lines", "sites"]);
+    expect(style.sources["profile-lines"]).toMatchObject({ type: "geojson" });
+    for (const layerId of [
+      "profile-lines-hit",
+      "profile-lines-line",
+      "profile-lines-selected",
+      "profile-lines-endpoints",
+      "profile-lines-endpoint-labels",
+      "profile-lines-name-labels",
+    ]) {
+      expect(style.layers.some((layer) => layer.id === layerId)).toBe(true);
+    }
+    const hit = style.layers.find((layer) => layer.id === "profile-lines-hit");
+    if (hit?.type !== "line") throw new Error("profile-lines-hit must be a line layer");
+    expect(hit.paint?.["line-width" as never]).toBe(18);
+  });
+
+  it("切通の記号は史跡の symbol 属性を使い、切通ラベル専用レイヤーはズーム制限を付けない", () => {
+    const style = createMapStyle(["sites"]);
+    const shape = style.layers.find((layer) => layer.id === "sites-shape");
+    if (shape?.type !== "symbol") throw new Error("sites-shape must be a symbol layer");
+    expect(shape.layout?.["text-field" as never]).toEqual(["get", "symbol"]);
+    const kiridoshiLabel = style.layers.find((layer) => layer.id === "sites-kiridoshi-label");
+    expect(kiridoshiLabel).toBeDefined();
+    expect(kiridoshiLabel && "minzoom" in kiridoshiLabel ? kiridoshiLabel.minzoom : undefined).toBeUndefined();
   });
 
   it("地域で使うレイヤーの出典だけを返し、地理院タイルは常に含める", () => {

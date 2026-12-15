@@ -1,5 +1,6 @@
 import terrainProfilesJson from "../../data/terrain/profiles.json";
-import { validateSeedData, type SeedTerrainProfileReference } from "../seed/validate";
+import radialsJson from "../../data/terrain/radials.json";
+import { validateSeedData, type SeedRadialSectionReference, type SeedTerrainProfileReference } from "../seed/validate";
 import { scenarioDataUrl } from "./draftData";
 import type { SeedData } from "../seed/schema";
 import type { PublicRegistry } from "./publicRegistry";
@@ -29,6 +30,20 @@ export function terrainProfileReferencesForScenarioValidation(
   return [...terrainProfilesBySlug.values()];
 }
 
+
+export function radialSectionReferencesForScenarioValidation(
+  registry: PublicRegistry,
+  definitions: readonly { slug: string; region_slug: string }[] = radialsJson.radials,
+): SeedRadialSectionReference[] {
+  const radialSectionsBySlug = new Map(
+    definitions.map((radial) => [radial.slug, { slug: radial.slug, region_slug: radial.region_slug }]),
+  );
+  for (const radial of registry.radial_sections) {
+    radialSectionsBySlug.set(radial.slug, { slug: radial.slug, region_slug: radial.region_slug });
+  }
+  return [...radialSectionsBySlug.values()];
+}
+
 function validationMessage(errors: readonly { path: string; message: string }[]): string {
   return errors.map((error) => `${error.path}: ${error.message}`).join("; ");
 }
@@ -45,7 +60,10 @@ export async function fetchScenarioData(
   const validation = validateSeedData(
     json,
     { regions: registry.regions },
-    { terrainProfiles: terrainProfileReferencesForScenarioValidation(registry) },
+    {
+      terrainProfiles: terrainProfileReferencesForScenarioValidation(registry),
+      radialSections: radialSectionReferencesForScenarioValidation(registry),
+    },
   );
   if (!validation.ok) {
     throw new Error(`scenario validation failed: ${validationMessage(validation.errors)}`);

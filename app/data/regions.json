@@ -65,10 +65,12 @@
         "hillshade",
         "elevation-tint",
         "historical-roads",
+        "profile-lines",
         "sites"
       ],
       "default_layer_ids": [
         "hillshade",
+        "profile-lines",
         "sites"
       ],
       "elevation_ramp": {
@@ -157,10 +159,12 @@
         "hillshade",
         "elevation-tint",
         "historical-roads",
+        "profile-lines",
         "sites"
       ],
       "default_layer_ids": [
         "hillshade",
+        "profile-lines",
         "sites"
       ],
       "elevation_ramp": {
@@ -249,11 +253,13 @@
         "hillshade",
         "elevation-tint",
         "historical-roads",
+        "profile-lines",
         "sites"
       ],
       "default_layer_ids": [
         "hillshade",
         "historical-roads",
+        "profile-lines",
         "sites"
       ],
       "elevation_ramp": {

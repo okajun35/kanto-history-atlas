@@ -19,8 +19,14 @@ export type SeedTerrainProfileReference = {
   mode?: "cross_section" | "route";
 };
 
+export type SeedRadialSectionReference = {
+  slug: string;
+  region_slug: string;
+};
+
 export type SeedValidationOptions = {
   terrainProfiles?: readonly SeedTerrainProfileReference[];
+  radialSections?: readonly SeedRadialSectionReference[];
 };
 
 export type ValidationResult =
@@ -206,6 +212,7 @@ export function validateSeedData(
   const eventBySlug = new Map(data.events.map((event) => [event.slug, event]));
   const sourceBySlug = new Map(data.sources.map((source) => [source.slug, source]));
   const terrainProfilesBySlug = new Map((options.terrainProfiles ?? []).map((profile) => [profile.slug, profile]));
+  const radialSectionsBySlug = new Map((options.radialSections ?? []).map((radial) => [radial.slug, radial]));
 
   data.events.forEach((event, index) => {
     const path = `events[${index}]`;
@@ -337,6 +344,15 @@ export function validateSeedData(
           add(profilePath, `断面 "${profileSlug}" は route 断面ではありません。profile_view が compare の章には route 断面を指定してください`);
         }
       });
+    }
+
+    if (step.radial_slug !== undefined) {
+      const radial = radialSectionsBySlug.get(step.radial_slug);
+      if (!radial) {
+        add(`${path}.radial_slug`, `放射断面 "${step.radial_slug}" は放射断面定義に登録されていません`);
+      } else if (radial.region_slug !== data.scenario.region_slug) {
+        add(`${path}.radial_slug`, `放射断面 "${step.radial_slug}" は地域 "${data.scenario.region_slug}" に登録されていません`);
+      }
     }
 
     if ((step.profile_view ?? "single") === "compare") {

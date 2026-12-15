@@ -54,11 +54,12 @@ export function parseAtlasUrlSelection(search: string, registry: PublicRegistry)
 export function serializeAtlasUrlSelection(
   regionSlug: string,
   scenarioSlug: string | null,
-  options: { draftData?: boolean } = {},
+  options: { draftData?: boolean; draftOptOut?: boolean } = {},
 ): string {
   const params = new URLSearchParams();
   params.set("region", regionSlug);
   if (scenarioSlug !== null) params.set("scenario", scenarioSlug);
   if (options.draftData === true) params.set("drafts", "1");
+  else if (options.draftOptOut === true) params.set("drafts", "0");
   return `?${params.toString()}`;
 }

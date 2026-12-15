@@ -15,6 +15,10 @@ const kamakuraProfiles = [
   { slug: "kamakura-ew", region_slug: "kamakura", generated: true },
   { slug: "kamakura-ns", region_slug: "kamakura", generated: true },
 ];
+const kamakuraRadials = [
+  { slug: "kamakura-radial-tsurugaoka", region_slug: "kamakura" },
+  { slug: "kamakura-radial-okura", region_slug: "kamakura" },
+];
 
 function loadKamakuraSeed(): SeedDataInput {
   return JSON.parse(readFileSync(path.resolve(__dirname, "../../../data/seed/kamakura.json"), "utf8")) as SeedDataInput;
@@ -49,7 +53,7 @@ const coordinateExpectations: Array<[string, string, number]> = [
 
 describe("data/seed/kamakura.json", () => {
   it("鎌倉地域の検証を通る draft シナリオである", () => {
-    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles });
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     expect(result).toMatchObject({ ok: true, errors: [] });
     if (!result.ok) throw new Error("kamakura seed must validate");
 
@@ -66,7 +70,7 @@ describe("data/seed/kamakura.json", () => {
   });
 
   it("章 K01〜K06、決定済みの display_year と event_slug を持つ", () => {
-    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles });
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
 
     expect(result.data.steps.map((step) => [step.slug, step.display_year, step.event_slug])).toEqual([
@@ -80,7 +84,7 @@ describe("data/seed/kamakura.json", () => {
   });
 
   it("史跡座標が鎌倉なびマップ GeoJSON の対応する地物と一致する", () => {
-    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles });
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
     const sitesBySlug = new Map(result.data.sites.map((site) => [site.slug, site]));
 
@@ -94,7 +98,7 @@ describe("data/seed/kamakura.json", () => {
   });
 
   it("碑の点は monument、代表点は estimated とし、範囲を示さない説明にする", () => {
-    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles });
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
     const sitesBySlug = new Map(result.data.sites.map((site) => [site.slug, site]));
 
@@ -114,7 +118,7 @@ describe("data/seed/kamakura.json", () => {
   });
 
   it("日付は year 精度で、和暦の月日は japanese_date に入れ、換算は claim に留める", () => {
-    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles });
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
 
     expect(result.data.events.every((event) => event.date_precision === "year")).toBe(true);

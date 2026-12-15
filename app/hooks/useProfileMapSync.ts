@@ -22,6 +22,7 @@ interface UseProfileMapSyncOptions {
   mapReady: boolean;
   profile: TerrainProfileOutput | null;
   highlight: ProfileHighlightState | null;
+  enabled?: boolean;
   onMapHighlight(profileSlug: string, sampleIndex: number | null): void;
 }
 
@@ -131,6 +132,7 @@ export function useProfileMapSync({
   mapReady,
   profile,
   highlight,
+  enabled = true,
   onMapHighlight,
 }: UseProfileMapSyncOptions): void {
   const lastMapIndexRef = useRef<number | null>(null);
@@ -142,7 +144,7 @@ export function useProfileMapSync({
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
-    if (!profile) {
+    if (!profile || !enabled) {
       const lineSource = map.getSource(PROFILE_LINE_SOURCE_ID) as GeoJSONSource | undefined;
       lineSource?.setData(emptyFeatureCollection());
       const cursorSource = map.getSource(PROFILE_CURSOR_SOURCE_ID) as GeoJSONSource | undefined;
@@ -152,21 +154,21 @@ export function useProfileMapSync({
     ensureProfileLayers(map);
     const source = map.getSource(PROFILE_LINE_SOURCE_ID) as GeoJSONSource | undefined;
     source?.setData(buildProfileLineFeatureCollection(profile));
-  }, [mapReady, mapRef, profile]);
+  }, [enabled, mapReady, mapRef, profile]);
 
   const highlightedSample =
     profile && highlight?.profileSlug === profile.slug ? (profile.samples[highlight.sampleIndex] ?? null) : null;
   useEffect(() => {
     const map = mapRef.current;
-    if (!mapReady || !map || !profile) return;
+    if (!mapReady || !map || !profile || !enabled) return;
     ensureProfileLayers(map);
     const source = map.getSource(PROFILE_CURSOR_SOURCE_ID) as GeoJSONSource | undefined;
     source?.setData(buildProfileCursorFeatureCollection(highlightedSample));
-  }, [highlightedSample, mapReady, mapRef, profile]);
+  }, [enabled, highlightedSample, mapReady, mapRef, profile]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!mapReady || !map || !profile) return;
+    if (!mapReady || !map || !profile || !enabled) return;
 
     const publish = (sampleIndex: number | null) => {
       if (lastMapIndexRef.current === sampleIndex) return;
@@ -190,5 +192,5 @@ export function useProfileMapSync({
       map.off("mousemove", handleMouseMove);
       map.getCanvas().removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [mapReady, mapRef, onMapHighlight, profile]);
+  }, [enabled, mapReady, mapRef, onMapHighlight, profile]);
 }

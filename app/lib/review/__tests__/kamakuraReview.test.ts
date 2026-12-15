@@ -25,6 +25,10 @@ function loadValidatedKamakura() {
       { slug: "kamakura-ew", region_slug: "kamakura", generated: true },
       { slug: "kamakura-ns", region_slug: "kamakura", generated: true },
     ],
+    radialSections: [
+      { slug: "kamakura-radial-tsurugaoka", region_slug: "kamakura" },
+      { slug: "kamakura-radial-okura", region_slug: "kamakura" },
+    ],
   });
   if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
   return result.data;

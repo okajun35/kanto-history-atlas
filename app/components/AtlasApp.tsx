@@ -13,6 +13,7 @@ import TerrainControls from "@/components/atlas/TerrainControls";
 import TerrainModeBadge from "@/components/atlas/TerrainModeBadge";
 import TerrainProfileControls from "@/components/atlas/TerrainProfileControls";
 import ElevationProfile from "@/components/ElevationProfile";
+import RadialSection from "@/components/RadialSection";
 import RoadComparison from "@/components/RoadComparison";
 import ScenarioPanel from "@/components/ScenarioPanel";
 import Timeline from "@/components/Timeline";
@@ -21,7 +22,10 @@ import { useAtlasMap } from "@/hooks/useAtlasMap";
 import { useChapterDisplay } from "@/hooks/useChapterDisplay";
 import { useAtlasRegistry } from "@/hooks/useAtlasRegistry";
 import { useElevationProfile, useElevationProfiles } from "@/hooks/useElevationProfile";
+import { useProfileLinesMapSync } from "@/hooks/useProfileLinesMapSync";
 import { useProfileMapSync, type ProfileHighlightState } from "@/hooks/useProfileMapSync";
+import { useRadialMapSync } from "@/hooks/useRadialMapSync";
+import { useRadialSection } from "@/hooks/useRadialSection";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
@@ -89,13 +93,23 @@ export default function AtlasApp() {
     () => registry?.terrain_profiles.filter((profile) => profile.region_slug === region?.slug) ?? [],
     [registry, region?.slug],
   );
+  const radialSectionsForRegion = useMemo(
+    () => registry?.radial_sections.filter((radial) => radial.region_slug === region?.slug) ?? [],
+    [registry, region?.slug],
+  );
   const [profileSelection, setProfileSelection] = useState<{ regionSlug: string; profileSlug: string } | null>(null);
+  const [radialSelection, setRadialSelection] = useState<{ regionSlug: string; radialSlug: string } | null>(null);
+  const [radialAzimuthSelection, setRadialAzimuthSelection] = useState<{ radialSlug: string; azimuthDeg: number } | null>(null);
   const [comparisonSelection, setComparisonSelection] = useState<{ regionSlug: string; profileSlugs: string[] } | null>(null);
   const [comparisonPickerSelection, setComparisonPickerSelection] = useState<{ regionSlug: string; profileSlugs: string[] } | null>(null);
   const [comparisonPickerOpen, setComparisonPickerOpen] = useState(false);
   const requestedProfileSlug = profileSelection && region && profileSelection.regionSlug === region.slug ? profileSelection.profileSlug : null;
   const activeProfileSlug = profilesForRegion.some((profile) => profile.slug === requestedProfileSlug)
     ? requestedProfileSlug
+    : null;
+  const requestedRadialSlug = radialSelection && region && radialSelection.regionSlug === region.slug ? radialSelection.radialSlug : null;
+  const activeRadialSlug = radialSectionsForRegion.some((radial) => radial.slug === requestedRadialSlug)
+    ? requestedRadialSlug
     : null;
   const requestedComparisonSlugs =
     comparisonSelection && region && comparisonSelection.regionSlug === region.slug ? comparisonSelection.profileSlugs : null;
@@ -120,8 +134,21 @@ export default function AtlasApp() {
     [comparisonPickerSelection, region, routeProfileSlugs],
   );
 
+  const applyRadialSectionSelection = useCallback(
+    (radialSlug: string | null) => {
+      if (!region || !radialSlug) {
+        setRadialSelection(null);
+        return;
+      }
+      setRadialSelection({ regionSlug: region.slug, radialSlug });
+      setProfileSelection(null);
+      setComparisonSelection(null);
+    },
+    [region],
+  );
   const applyElevationProfileSelection = useCallback(
     (profileSlug: string | null) => {
+      setRadialSelection(null);
       if (!region || !profileSlug) {
         setProfileSelection(null);
         setComparisonSelection(null);
@@ -134,6 +161,7 @@ export default function AtlasApp() {
   );
   const applyElevationComparisonSelection = useCallback(
     (profileSlugs: readonly string[]) => {
+      setRadialSelection(null);
       if (!region || profileSlugs.length < 2) {
         setComparisonSelection(null);
         return;
@@ -152,6 +180,13 @@ export default function AtlasApp() {
       applyElevationProfileSelection(profileSlug);
     },
     [applyElevationProfileSelection, pauseForFreeExploration],
+  );
+  const selectRadialSection = useCallback(
+    (radialSlug: string | null) => {
+      pauseForFreeExploration();
+      applyRadialSectionSelection(radialSlug);
+    },
+    [applyRadialSectionSelection, pauseForFreeExploration],
   );
   const selectRoadComparison = useCallback(
     (profileSlugs: readonly string[]) => {
@@ -194,7 +229,7 @@ export default function AtlasApp() {
   );
 
   const includeDemAttribution =
-    terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null || activeComparisonSlugs !== null;
+    terrainMode === "3d" || layers?.["elevation-tint"] === true || activeProfileSlug !== null || activeComparisonSlugs !== null || activeRadialSlug !== null;
   const includeHistoricalRoadDatasetAttribution = layers?.["historical-roads"] === true && usesRoisEdoRoadDataset(visibleRoads);
 
   const { mapRef, mapReady } = useAtlasMap({
@@ -251,13 +286,37 @@ export default function AtlasApp() {
     setTerrainMode: applyTerrainMode,
     showElevationProfile: applyElevationProfileSelection,
     showElevationComparison: applyElevationComparisonSelection,
+    showRadialSection: applyRadialSectionSelection,
   });
+
+  const {
+    radial: radialSection,
+    loadState: radialSectionLoadState,
+    errorMessage: radialSectionError,
+  } = useRadialSection(activeRadialSlug);
+
+  const activeRadialAzimuthDeg =
+    radialSection && radialSection.rays.length > 0
+      ? radialAzimuthSelection?.radialSlug === radialSection.slug &&
+          radialSection.rays.some((ray) => Math.abs(ray.azimuth_deg - radialAzimuthSelection.azimuthDeg) < 1e-6)
+        ? radialAzimuthSelection.azimuthDeg
+        : radialSection.rays[0].azimuth_deg
+      : null;
+  const selectRadialAzimuth = useCallback(
+    (azimuthDeg: number) => {
+      if (!activeRadialSlug) return;
+      setRadialAzimuthSelection({ radialSlug: activeRadialSlug, azimuthDeg });
+    },
+    [activeRadialSlug],
+  );
 
   const {
     profile: elevationProfile,
     loadState: elevationProfileLoadState,
     errorMessage: elevationProfileError,
   } = useElevationProfile(activeProfileSlug);
+  const profileLineSlugs = useMemo(() => profilesForRegion.map((profile) => profile.slug), [profilesForRegion]);
+  const { profiles: profileLineProfiles } = useElevationProfiles(profileLineSlugs);
   const comparisonProfileSlugs = useMemo(() => activeComparisonSlugs ?? [], [activeComparisonSlugs]);
   const {
     profiles: comparisonProfiles,
@@ -301,15 +360,34 @@ export default function AtlasApp() {
     mapReady,
     profile: activeComparisonSlugs ? null : elevationProfile,
     highlight: profileHighlight,
+    enabled: layers?.["profile-lines"] === true,
     onMapHighlight: handleMapProfileHighlight,
   });
 
   useComparisonMapSync({
     mapRef,
     mapReady,
-    profiles: activeComparisonSlugs && comparisonLoadState === "ready" ? comparisonProfiles : [],
+    profiles: activeComparisonSlugs && comparisonLoadState === "ready" && layers?.["profile-lines"] === true ? comparisonProfiles : [],
     highlight: profileHighlight,
     onMapHighlight: handleMapProfileHighlight,
+  });
+
+  useProfileLinesMapSync({
+    mapRef,
+    mapReady,
+    profiles: profileLineProfiles,
+    selectedProfileSlug: activeProfileSlug,
+    enabled: layers?.["profile-lines"] === true,
+    onSelectProfile: selectElevationProfile,
+  });
+
+  useRadialMapSync({
+    mapRef,
+    mapReady,
+    radial: radialSection,
+    selectedAzimuthDeg: activeRadialAzimuthDeg,
+    enabled: layers?.["profile-lines"] === true,
+    onSelectAzimuth: selectRadialAzimuth,
   });
 
   const {
@@ -349,7 +427,7 @@ export default function AtlasApp() {
     <main className="atlas-shell">
       {selection?.draftData === true && (
         <div className="draft-banner" role="status">
-          下書きを表示しています（公開前）
+          下書き（確認前）
         </div>
       )}
       <div ref={containerRef} className="map-container" aria-label={`${region?.name.ja ?? "地域"}の歴史地図`} />
@@ -397,6 +475,8 @@ export default function AtlasApp() {
         {region && (
           <TerrainProfileControls
             profiles={profilesForRegion}
+            radialSections={radialSectionsForRegion}
+            selectedRadialSlug={activeRadialSlug}
             selectedProfileSlug={activeProfileSlug}
             selectedComparisonSlugs={activeComparisonSlugs ?? []}
             comparisonCheckedSlugs={comparisonPickerSlugs}
@@ -406,9 +486,10 @@ export default function AtlasApp() {
             onComparisonPickerOpenChange={setComparisonPickerOpen}
             onCompareProfiles={selectRoadComparison}
             onClearComparison={clearRoadComparison}
+            onSelectRadialSection={selectRadialSection}
           />
         )}
-        {region?.layer_ids.includes("sites") && <SiteLegend />}
+        {region?.layer_ids.includes("sites") && <SiteLegend sites={scenario?.sites ?? []} />}
         {region?.layer_ids.includes("historical-roads") && <RoadLegend />}
 
         <CommandForm
@@ -426,7 +507,17 @@ export default function AtlasApp() {
         {registryLoadState === "ready" && !mapReady && <p className="loading">地図を読み込んでいます…</p>}
       </section>
 
-      {activeComparisonSlugs ? (
+      {activeRadialSlug ? (
+        <RadialSection
+          radial={radialSection}
+          loadState={radialSectionLoadState}
+          errorMessage={radialSectionError}
+          selectedAzimuthDeg={activeRadialAzimuthDeg}
+          onSelectAzimuth={selectRadialAzimuth}
+          onClose={() => selectRadialSection(null)}
+          hasTimeline={Boolean(playback)}
+        />
+      ) : activeComparisonSlugs ? (
         <RoadComparison
           profiles={comparisonProfiles}
           loadState={comparisonLoadState}
@@ -455,10 +546,13 @@ export default function AtlasApp() {
       )}
       {scenario && playback && (
         <ScenarioPanel
+          key={scenario.scenario.slug}
           scenario={scenario}
           playback={playback}
           onClearSiteSelection={playbackControls.clearSiteSelection}
           onShowProfile={selectElevationProfile}
+          radialSections={radialSectionsForRegion}
+          onShowRadialSection={selectRadialSection}
           selectedRoadSlug={selectedRoadSlug}
           onClearRoadSelection={clearRoadSelection}
         />

@@ -48,6 +48,7 @@ function stepChapterJson(step: StepSeed): Record<string, unknown> {
   if (step.terrain_mode !== undefined) chapter.terrain_mode = step.terrain_mode;
   if (step.profile_slugs !== undefined) chapter.profile_slugs = step.profile_slugs;
   if (step.profile_view !== undefined) chapter.profile_view = step.profile_view;
+  if (step.radial_slug !== undefined) chapter.radial_slug = step.radial_slug;
   if (step.road_slugs !== undefined) chapter.road_slugs = step.road_slugs;
   return chapter;
 }
@@ -106,7 +107,7 @@ export function buildSeedSql(seed: SeedData): string {
       compareText(left.profile_slug ?? "", right.profile_slug ?? ""),
   );
 
-  sections.push(`insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, publish_status)
+  sections.push(`insert into public.scenarios (slug, region_slug, title, summary, start_year, end_year, default_camera, intro, publish_status)
 values (
   ${escapeSqlString(seed.scenario.slug)},
   ${escapeSqlString(seed.scenario.region_slug)},
@@ -115,6 +116,7 @@ values (
   ${sqlNumber(seed.scenario.start_year)},
   ${sqlNumber(seed.scenario.end_year)},
   ${sqlJsonb(seed.scenario.default_camera)},
+  ${seed.scenario.intro === undefined ? "cast(null as jsonb)" : sqlJsonb(seed.scenario.intro)},
   ${escapeSqlString(seed.scenario.publish_status ?? "published")}
 )
 on conflict (slug) do update set
@@ -124,6 +126,7 @@ on conflict (slug) do update set
   start_year = excluded.start_year,
   end_year = excluded.end_year,
   default_camera = excluded.default_camera,
+  intro = excluded.intro,
   publish_status = excluded.publish_status;`);
 
   if (sortedSites.length > 0) {
