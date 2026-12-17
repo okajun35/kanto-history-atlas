@@ -28,6 +28,42 @@
         "semi_major_axis_m": 6378137,
         "inverse_flattening": 298.257222101
       }
+    },
+    {
+      "id": "gsi-dem5a",
+      "provider": "gsi",
+      "name": {
+        "ja": "国土地理院 DEM5A（基盤地図情報 数値標高モデル 5mメッシュ・航空レーザ測量）",
+        "en": "GSI DEM5A (Fundamental Geospatial Data DEM, 5 m mesh, airborne laser survey)"
+      },
+      "resolution_m": 5,
+      "survey_period": {
+        "ja": "地域により異なります",
+        "en": "Varies by area"
+      },
+      "measurement_method": {
+        "ja": "航空レーザ測量",
+        "en": "Airborne laser survey"
+      },
+      "vertical_accuracy": {
+        "ja": "標準偏差0.3 m以内（格子内に航空レーザ計測点がない場合は2.0 m以内）",
+        "en": "Standard deviation within 0.3 m (within 2.0 m where the cell has no airborne laser measurement point)"
+      },
+      "attribution": "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成",
+      "license_url": "https://maps.gsi.go.jp/development/ichiran.html",
+      "tile_urls": {
+        "png": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png"
+      },
+      "png_zoom_range": {
+        "min": 1,
+        "max": 15
+      },
+      "text_zoom": 15,
+      "ellipsoid": {
+        "name": "GRS80",
+        "semi_major_axis_m": 6378137,
+        "inverse_flattening": 298.257222101
+      }
     }
   ]
 }

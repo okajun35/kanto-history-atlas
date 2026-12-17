@@ -62,6 +62,7 @@ function scenarioWithChapter(): SeedData {
         date_precision: "year",
         japanese_date: null,
         site_slug: "test-site",
+        parent_event_slug: null,
         summary: "出来事の説明",
         publish_status: "published",
       },
@@ -282,4 +283,50 @@ describe("ScenarioPanel の章と根拠分類", () => {
     const html = renderPanel(scenarioWithChapter());
     expect(html).not.toContain("選択中の歴史街道");
   });
+
+  it("下位の出来事とその claim を表示し、章で強調された史跡にはラベルを表示する", () => {
+    const scenario = scenarioWithChapter();
+    scenario.events.push({
+      slug: "child-event",
+      title: "下位の攻防",
+      start_date: "1200",
+      end_date: null,
+      date_precision: "year",
+      japanese_date: "例元年1月",
+      site_slug: "test-site",
+      parent_event_slug: "test-event",
+      summary: "下位の出来事の説明",
+      publish_status: "published",
+    });
+    scenario.claims.push({
+      entity_type: "event",
+      entity_slug: "child-event",
+      claim_type: "tradition",
+      source_slug: "test-source",
+      locator: "軍記",
+      assertion: "下位の出来事は軍記の記述である。",
+      certainty: "estimated",
+      aspect: "content",
+    });
+    const eventChapter = scenario.steps.find((step) => step.slug === "event-chapter");
+    if (!eventChapter) throw new Error("fixture event chapter is missing");
+    eventChapter.highlighted_sites = [{ site_slug: "test-site", label: "1月\n検証用の攻め手" }];
+
+    const player = new ScenarioPlayer(scenario);
+    player.next();
+    player.selectSite("test-site");
+    const html = renderToStaticMarkup(
+      createElement(ScenarioPanel, {
+        scenario,
+        playback: player.getState(),
+        onClearSiteSelection: () => undefined,
+        onShowProfile: () => undefined,
+      }),
+    );
+    expect(html).toContain("下位の攻防");
+    expect(html).toContain("下位の出来事の説明");
+    expect(html).toContain("下位の出来事は軍記の記述である。");
+    expect(html).toContain("検証用の攻め手");
+  });
+
 });

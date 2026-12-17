@@ -3,8 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { formatRegionErrors, loadRegionRegistryFile } from "../lib/history/loadRegions";
+import { createCurlFallbackBinaryFetcher } from "../lib/terrain/curlBinaryFetch";
 import { createCurlFallbackTextFetcher } from "../lib/terrain/curlTextFetch";
-import { createCachedGsiTextTileFetcher, readCachedGsiTileAccessedAt } from "../lib/terrain/demTileCache";
+import { createCachedGsiDemTileFetcher, readCachedGsiTileAccessedAt } from "../lib/terrain/demTileCache";
 import { writeGeneratedJsonFilesAtomically } from "../lib/terrain/generatedFiles";
 import { buildTerrainProfileOutputs } from "../lib/terrain/profileBuild";
 import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
@@ -43,21 +44,28 @@ async function main(): Promise<void> {
   }
 
   const usedDatasetIds = new Set(profiles.data.profiles.map((profile) => profile.dataset_id));
-  if (usedDatasetIds.size !== 1) {
-    throw new Error("build-terrain-profiles は現時点では 1 つのデータセットに統一した断面だけを生成できます");
-  }
-  const datasetId = [...usedDatasetIds][0];
-  const dataset = datasets.data.datasets.find((candidate) => candidate.id === datasetId);
-  if (!dataset) throw new Error(`dataset not found: ${datasetId}`);
-
-  const fetchTile = createCachedGsiTextTileFetcher({ cacheDir, dataset, fetchText: createCurlFallbackTextFetcher() });
+  const usedDatasets = datasets.data.datasets.filter((dataset) => usedDatasetIds.has(dataset.id));
+  if (usedDatasets.length !== usedDatasetIds.size) throw new Error("断面が参照する地形データセットが見つかりません");
+  const cacheDirForDataset = (datasetId: string) => (datasetId === "gsi-dem10b" ? cacheDir : path.join(cacheDir, datasetId));
+  const fetchText = createCurlFallbackTextFetcher();
+  const fetchBinary = createCurlFallbackBinaryFetcher();
+  const fetchers = new Map(
+    usedDatasets.map((dataset) => [
+      dataset.id,
+      createCachedGsiDemTileFetcher({ cacheDir: cacheDirForDataset(dataset.id), dataset, fetchText, fetchBinary }),
+    ]),
+  );
   const accessedAt = new Date().toISOString().slice(0, 10);
   const outputs = await buildTerrainProfileOutputs({
     definitions: profiles.data.profiles,
     datasets: datasets.data.datasets,
-    fetchTile,
+    fetchTileForDataset: (dataset, coord) => {
+      const fetcher = fetchers.get(dataset.id);
+      if (!fetcher) throw new Error(`dataset not found: ${dataset.id}`);
+      return fetcher(coord);
+    },
     accessedAt,
-    tileAccessedAt: (coord) => readCachedGsiTileAccessedAt(cacheDir, coord),
+    tileAccessedAtForDataset: (dataset, coord) => readCachedGsiTileAccessedAt(cacheDirForDataset(dataset.id), coord),
     concurrency: 2,
     retries: 1,
     routeSegments,

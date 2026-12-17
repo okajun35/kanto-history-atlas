@@ -8,7 +8,7 @@ import { loadGeneratedRadialSectionData } from "../lib/terrain/generatedRadialDa
 import { loadGeneratedTerrainProfileData } from "../lib/terrain/generatedProfileData";
 import { loadRadialMarkerCatalogFromSeedFiles } from "../lib/terrain/radialMarkers";
 import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
-import { matchClaimsToBriefClaims, parseKamakuraBrief } from "../lib/review/kamakuraBrief";
+import { KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS, matchClaimsToBriefClaims, parseKamakuraBrief, requireBriefClaims } from "../lib/review/kamakuraBrief";
 import { parseHakoneBrief } from "../lib/review/hakoneBrief";
 import { renderScenarioReviewHtml } from "../lib/review/reviewHtml";
 
@@ -17,6 +17,8 @@ const seedDir = path.join(appRoot, "data", "seed");
 const regionsPath = path.join(appRoot, "data", "regions.json");
 const outputDir = path.resolve(appRoot, "..", "tmp", "review");
 const kamakuraBriefPath = path.resolve(appRoot, "..", "tmp", "kamakura-input", "kamakura-brief.md");
+const kamakuraBrief2Path = path.resolve(appRoot, "..", "tmp", "kamakura-input", "kamakura-brief-2.md");
+const kamakuraK3BriefPath = path.resolve(appRoot, "..", "tmp", "k3-supplemental-claims.md");
 const hakoneBriefPath = path.resolve(appRoot, "..", "tmp", "hakone-input", "hakone-brief.md");
 const terrainDatasetsPath = path.join(appRoot, "data", "terrain", "datasets.json");
 const terrainProfilesPath = path.join(appRoot, "data", "terrain", "profiles.json");
@@ -71,7 +73,22 @@ function main(): void {
     return;
   }
 
-  const kamakuraBrief = existsSync(kamakuraBriefPath) ? parseKamakuraBrief(readFileSync(kamakuraBriefPath, "utf8")) : undefined;
+  const kamakuraBaseBrief = existsSync(kamakuraBriefPath) ? parseKamakuraBrief(readFileSync(kamakuraBriefPath, "utf8")) : undefined;
+  const kamakuraBrief2 = existsSync(kamakuraBrief2Path)
+    ? requireBriefClaims(parseKamakuraBrief(readFileSync(kamakuraBrief2Path, "utf8"), { required: false }), KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS)
+    : undefined;
+  const kamakuraK3Brief = existsSync(kamakuraK3BriefPath) ? parseKamakuraBrief(readFileSync(kamakuraK3BriefPath, "utf8")) : undefined;
+  const kamakuraBrief =
+    kamakuraBaseBrief || kamakuraBrief2 || kamakuraK3Brief
+      ? {
+          claims: [
+            ...(kamakuraBaseBrief?.claims ?? []),
+            ...(kamakuraBrief2?.claims ?? []),
+            ...(kamakuraK3Brief?.claims ?? []),
+          ],
+          chapters: kamakuraBaseBrief?.chapters ?? [],
+        }
+      : undefined;
   const hakoneBrief = existsSync(hakoneBriefPath) ? parseHakoneBrief(readFileSync(hakoneBriefPath, "utf8")) : undefined;
   mkdirSync(outputDir, { recursive: true });
   for (const seed of result.seeds) {
@@ -88,7 +105,7 @@ function main(): void {
     if (brief) {
       const matches = matchClaimsToBriefClaims(seed.data.claims, brief.claims);
       console.log(
-        `${seed.data.scenario.slug}: claims ${seed.data.claims.length}, brief claims ${brief.claims.length}, unmatched seed ${matches.unmatchedClaims.length}, unmatched brief ${matches.unmatchedBriefClaims.length}`,
+        `${seed.data.scenario.slug}: claims ${seed.data.claims.length}, brief claims ${brief.claims.length}, unmatched seed ${matches.unmatchedClaims.length}, unmatched required brief ${matches.unmatchedBriefClaims.length}`,
       );
       if (matches.unmatchedClaims.length > 0 || matches.unmatchedBriefClaims.length > 0) process.exitCode = 1;
     }

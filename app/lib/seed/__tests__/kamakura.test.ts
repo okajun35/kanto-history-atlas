@@ -14,6 +14,12 @@ if (!regionValidation.ok) throw new Error("regions.json must be valid for kamaku
 const kamakuraProfiles = [
   { slug: "kamakura-ew", region_slug: "kamakura", generated: true },
   { slug: "kamakura-ns", region_slug: "kamakura", generated: true },
+  { slug: "kiridoshi-kobukurozaka-cross-section", region_slug: "kamakura", generated: true },
+  { slug: "kiridoshi-asaina-cross-section", region_slug: "kamakura", generated: true },
+  { slug: "kiridoshi-kamegayatsu-cross-section", region_slug: "kamakura", generated: true },
+  { slug: "kiridoshi-kewaizaka-cross-section", region_slug: "kamakura", generated: true },
+  { slug: "kiridoshi-daibutsu-cross-section", region_slug: "kamakura", generated: true },
+  { slug: "kiridoshi-gokurakuji-cross-section", region_slug: "kamakura", generated: true },
 ];
 const kamakuraRadials = [
   { slug: "kamakura-radial-tsurugaoka", region_slug: "kamakura" },
@@ -30,6 +36,24 @@ function loadGeoJsonFeature(fileName: string, featureIndex: number) {
     features: Array<{ geometry: { coordinates: [number, number] }; properties: Record<string, unknown> }>;
   };
   return geojson.features[featureIndex];
+}
+
+
+
+function kiridoshiRoundedMeasurements(profileSlug: string): { center: number; diffs: [number, number] } {
+  const output = JSON.parse(
+    readFileSync(path.resolve(__dirname, `../../../public/data/terrain/profiles/${profileSlug}.json`), "utf8"),
+  ) as {
+    samples: Array<{ d_m: number; elev_m: number | null }>;
+  };
+  const validSamples = output.samples.filter((sample) => sample.elev_m !== null) as Array<{ d_m: number; elev_m: number }>;
+  const center = validSamples.reduce((nearest, sample) =>
+    Math.abs(sample.d_m - 150) < Math.abs(nearest.d_m - 150) ? sample : nearest,
+  );
+  const startSide = validSamples.filter((sample) => sample.d_m < center.d_m);
+  const endSide = validSamples.filter((sample) => sample.d_m > center.d_m);
+  const diffs = [startSide, endSide].map((side) => Math.round(Math.max(...side.map((sample) => sample.elev_m)) - center.elev_m));
+  return { center: Math.round(center.elev_m), diffs: diffs.sort((left, right) => left - right) as [number, number] };
 }
 
 const coordinateExpectations: Array<[string, string, number]> = [
@@ -142,4 +166,89 @@ describe("data/seed/kamakura.json", () => {
     expect(seed.sources.some((source) => source.slug === "azuma-wikisource")).toBe(false);
     expect(seed.claims.some((claim) => claim.source_slug === "azuma-wikisource")).toBe(false);
   });
+
+  it("city-development に切通横断面と DEM5A の実測値を持ち、数値は生成済み断面と一致する", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "city-development");
+    expect(step?.profile_slugs).toEqual([
+      "kamakura-ns",
+      "kiridoshi-kobukurozaka-cross-section",
+      "kiridoshi-asaina-cross-section",
+      "kiridoshi-kamegayatsu-cross-section",
+      "kiridoshi-kewaizaka-cross-section",
+      "kiridoshi-daibutsu-cross-section",
+      "kiridoshi-gokurakuji-cross-section",
+    ]);
+    expect(step?.profile_slugs).not.toContain("kiridoshi-nagoe-cross-section");
+
+    const expectedMeasurements: Record<string, { center: number; diffs: [number, number] }> = {
+      "kiridoshi-kobukurozaka-cross-section": { center: 28, diffs: [21, 25] },
+      "kiridoshi-asaina-cross-section": { center: 65, diffs: [37, 57] },
+      "kiridoshi-kamegayatsu-cross-section": { center: 52, diffs: [18, 20] },
+      "kiridoshi-kewaizaka-cross-section": { center: 46, diffs: [23, 27] },
+      "kiridoshi-daibutsu-cross-section": { center: 55, diffs: [6, 18] },
+      "kiridoshi-gokurakuji-cross-section": { center: 13, diffs: [17, 42] },
+    };
+    for (const [slug, expected] of Object.entries(expectedMeasurements)) {
+      expect(kiridoshiRoundedMeasurements(slug), slug).toEqual(expected);
+      const claim = result.data.claims.find((candidate) => candidate.profile_slug === slug);
+      expect(claim?.assertion, slug).toContain(`標高は約${expected.center} m`);
+    }
+    expect(step?.narrative?.terrain).toContain("朝夷奈切通で約37 m・約57 m");
+    expect(step?.narrative?.terrain).toContain("巨福呂坂で約21 m・約25 m");
+    expect(step?.narrative?.terrain).toContain("亀ヶ谷坂で約18 m・約20 m");
+    expect(step?.narrative?.terrain).toContain("仮粧坂で約23 m・約27 m");
+    expect(step?.narrative?.terrain).toContain("大仏切通で約6 m・約18 m");
+    expect(step?.narrative?.terrain).toContain("極楽寺切通で約17 m・約42 m");
+    expect(step?.narrative?.terrain).toContain("名越切通の点は中心に近い両側がそろって高くならず");
+    expect(step?.narrative?.terrain).not.toContain("切通に沿った断面は今回作っていない");
+  });
+
+  it("fall-1333 に三方の口の下位出来事・横断面・4地点の強調ラベルを持つ", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const eventsBySlug = new Map(result.data.events.map((event) => [event.slug, event]));
+    for (const slug of ["gokuraku-front-1333", "kobukurozaka-front-1333", "kewaizaka-front-1333"]) {
+      expect(eventsBySlug.get(slug)).toMatchObject({
+        start_date: "1333",
+        date_precision: "year",
+        publish_status: "draft",
+        parent_event_slug: "nitta-attack-1333",
+      });
+    }
+    expect(eventsBySlug.get("gokuraku-front-1333")?.site_slug).toBe("kiridoshi-gokurakuji");
+    expect(eventsBySlug.get("kobukurozaka-front-1333")?.site_slug).toBe("kiridoshi-kobukurozaka");
+    expect(eventsBySlug.get("kewaizaka-front-1333")?.site_slug).toBe("kiridoshi-kewaizaka");
+
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+    expect(step?.profile_slugs).toEqual([
+      "kiridoshi-gokurakuji-cross-section",
+      "kiridoshi-kobukurozaka-cross-section",
+      "kiridoshi-kewaizaka-cross-section",
+    ]);
+    expect(step?.highlighted_sites).toEqual([
+      { site_slug: "kiridoshi-gokurakuji", label: "5月18〜21日\n大館宗氏・江田行義（太平記）" },
+      { site_slug: "kiridoshi-kobukurozaka", label: "5月18〜22日\n太平記：堀口貞満・大島守之\n碑：州崎口" },
+      { site_slug: "kiridoshi-kewaizaka", label: "5月18〜22日\n義貞・義助（太平記）" },
+      { site_slug: "inamuragasaki-monument", label: "義貞の徒渉（伝承）\n18日〈梅松論〉／21日夜〈太平記〉" },
+    ]);
+    expect(step?.narrative?.terrain).toContain("極楽寺切通は150 m以内の両側に約17 m・約42 m");
+    expect(step?.narrative?.terrain).toContain("巨福呂坂は約21 m・約25 m");
+    expect(step?.narrative?.terrain).toContain("仮粧坂は約23 m・約27 m");
+    expect(step?.narrative?.evidence).toContain("堀口貞満・大島守之を巨福呂坂");
+    expect(step?.narrative?.evidence).toContain("州崎口から攻めた");
+    expect(step?.narrative?.interpretation).toContain("行軍経路は描かない");
+  });
+
+  it("切通の構造と三方の口の根拠 claim を持つ", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const assertions = new Set(result.data.claims.map((claim) => claim.assertion));
+    expect(assertions).toContain("平成12年度の発掘で、切通周辺の山稜部から中世の平場・堀切・切岸、生産活動を示す石切場、祭祀・葬送に関わるやぐらが多数見つかった");
+    expect(assertions).toContain("『吾妻鏡』に出る切通・坂の記事は、警固する道筋（1233）、坂の山上での商い（1251）、土石で埋まった道の修理（1250）で、防衛の戦闘の記事は無い。攻防の場としての切通は、14世紀の軍記（1333年）に出る");
+    expect(assertions).toContain("関戸で軍勢を三手に分け、大館宗氏・江田行義が極楽寺の切通、堀口貞満・大島守之が巨福呂坂、義貞・義助が粧坂から向かったと書く（軍記の記述。既存 KC-90 は5月18日の三方からの攻めを書く）");
+    expect(assertions).toContain("昭和31年（1956）3月建立の碑は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃って戦闘60数度の末に自刃したと書く。『太平記』（KC2-94）が堀口・大島を巨福呂坂に向かわせたとするのと、攻め口が食い違う。位置は寺分448付近");
+  });
+
 });

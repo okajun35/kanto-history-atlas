@@ -56,6 +56,8 @@ function resolveComputationDefinition(
 }
 
 export type TileAccessedAtLookup = (coord: TileCoord) => Promise<string | null>;
+export type DatasetTileGridFetcher = (dataset: TerrainDataset, coord: TileCoord) => ReturnType<TileGridFetcher>;
+export type DatasetTileAccessedAtLookup = (dataset: TerrainDataset, coord: TileCoord) => Promise<string | null>;
 
 function dateOnly(value: string): string | null {
   const time = Date.parse(value);
@@ -76,9 +78,11 @@ export function oldestAccessedAtDate(accessedAts: readonly string[], fallbackAcc
 export async function buildTerrainProfileOutputs(options: {
   definitions: readonly TerrainProfileDefinition[];
   datasets: readonly TerrainDataset[];
-  fetchTile: TileGridFetcher;
+  fetchTile?: TileGridFetcher;
+  fetchTileForDataset?: DatasetTileGridFetcher;
   accessedAt: string;
   tileAccessedAt?: TileAccessedAtLookup;
+  tileAccessedAtForDataset?: DatasetTileAccessedAtLookup;
   concurrency?: number;
   retries?: number;
   routeSegments?: readonly RouteSegmentCatalogEntry[];
@@ -96,31 +100,61 @@ export async function buildTerrainProfileOutputs(options: {
     return { definition: computationDefinition, dataset, provider, coords };
   });
 
-  const allCoords = plans.flatMap((plan) => plan.coords);
-  const tileGrids = await fetchTileGrids(allCoords, options.fetchTile, {
-    concurrency: options.concurrency ?? 2,
-    retries: options.retries ?? 1,
+  const plansByDataset = new Map<string, Array<{ plan: (typeof plans)[number]; index: number }>>();
+  plans.forEach((plan, index) => {
+    const group = plansByDataset.get(plan.dataset.id) ?? [];
+    group.push({ plan, index });
+    plansByDataset.set(plan.dataset.id, group);
   });
 
-  return Promise.all(
-    plans.map(async (plan) => {
-      const getTile = (z: number, x: number, y: number) => {
-        const key = tileKey({ z, x, y });
-        return tileGrids.has(key) ? (tileGrids.get(key) ?? null) : null;
-      };
-      const uniqueCoords = [...new Map(plan.coords.map((coord) => [tileKey(coord), coord])).values()];
-      const tileAccessedAts = options.tileAccessedAt
-        ? (await Promise.all(uniqueCoords.map((coord) => options.tileAccessedAt?.(coord)))).flatMap((value) =>
-            value ? [value] : [],
-          )
-        : [];
-      const accessedAt = oldestAccessedAtDate(tileAccessedAts, options.accessedAt);
-      return computeTerrainProfile(
-        plan.definition,
-        plan.dataset,
-        (lon, lat) => bilinearElevationAtLonLat(lon, lat, plan.dataset.text_zoom, plan.provider.tileSizePx, getTile),
-        accessedAt,
-      );
-    }),
-  );
+  const outputsByIndex = new Map<number, TerrainProfileOutput>();
+  for (const [datasetId, datasetPlans] of plansByDataset) {
+    const presentPlans = datasetPlans;
+    const dataset = presentPlans[0]?.plan.dataset;
+    if (!dataset) throw new Error(`dataset not found: ${datasetId}`);
+    const fetchTile = options.fetchTileForDataset
+      ? (coord: TileCoord) => options.fetchTileForDataset?.(dataset, coord) ?? Promise.resolve(null)
+      : options.fetchTile;
+    if (!fetchTile) throw new Error("fetchTile または fetchTileForDataset が必要です");
+    const allCoords = presentPlans.flatMap(({ plan }) => plan.coords);
+    const tileGrids = await fetchTileGrids(allCoords, fetchTile, {
+      concurrency: options.concurrency ?? 2,
+      retries: options.retries ?? 1,
+    });
+
+    await Promise.all(
+      presentPlans.map(async ({ plan, index }) => {
+        const getTile = (z: number, x: number, y: number) => {
+          const key = tileKey({ z, x, y });
+          return tileGrids.has(key) ? (tileGrids.get(key) ?? null) : null;
+        };
+        const uniqueCoords = [...new Map(plan.coords.map((coord) => [tileKey(coord), coord])).values()];
+        const tileAccessedAts = options.tileAccessedAtForDataset
+          ? (await Promise.all(uniqueCoords.map((coord) => options.tileAccessedAtForDataset?.(plan.dataset, coord)))).flatMap((value) =>
+              value ? [value] : [],
+            )
+          : options.tileAccessedAt
+            ? (await Promise.all(uniqueCoords.map((coord) => options.tileAccessedAt?.(coord)))).flatMap((value) =>
+                value ? [value] : [],
+              )
+            : [];
+        const accessedAt = oldestAccessedAtDate(tileAccessedAts, options.accessedAt);
+        outputsByIndex.set(
+          index,
+          computeTerrainProfile(
+            plan.definition,
+            plan.dataset,
+            (lon, lat) => bilinearElevationAtLonLat(lon, lat, plan.dataset.text_zoom, plan.provider.tileSizePx, getTile),
+            accessedAt,
+          ),
+        );
+      }),
+    );
+  }
+
+  return plans.map((_plan, index) => {
+    const output = outputsByIndex.get(index);
+    if (!output) throw new Error("断面出力の生成に失敗しました");
+    return output;
+  });
 }

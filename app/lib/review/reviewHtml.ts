@@ -1,3 +1,4 @@
+import { eventAndDescendantSlugs } from "../seed/eventHierarchy";
 import type { ClaimSeed, SeedData, SourceSeed } from "../seed/schema";
 import { matchClaimsToBriefClaims, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
 
@@ -38,6 +39,10 @@ function escapeHtml(value: unknown): string {
 
 function formatList(values: readonly string[] | undefined): string {
   return values && values.length > 0 ? values.join(", ") : "（なし）";
+}
+
+function formatHighlightedSites(step: SeedData["steps"][number]): string {
+  return formatList(step.highlighted_sites?.map((highlight) => `${highlight.site_slug}: ${highlight.label.replaceAll("\n", " / ")}`));
 }
 
 function formatNumber(value: number): string {
@@ -96,7 +101,7 @@ function selectChapterEntries(
   chapterSlug: string,
   chapter: { claimIds: readonly string[]; siteSlugs: readonly string[] },
   entries: readonly ClaimBriefMatch[],
-  eventSlug: string | null,
+  eventSlugs: ReadonlySet<string>,
 ): ClaimBriefMatch[] {
   const selected: ClaimBriefMatch[] = [];
   const seen = new Set<ClaimSeed>();
@@ -121,7 +126,7 @@ function selectChapterEntries(
   const chapterSiteSlugs = new Set(chapter.siteSlugs);
   for (const entry of entries) {
     if (entry.claim.entity_type === "step" && entry.claim.entity_slug === chapterSlug) add(entry);
-    else if (entry.claim.entity_type === "event" && eventSlug !== null && entry.claim.entity_slug === eventSlug) add(entry);
+    else if (entry.claim.entity_type === "event" && eventSlugs.has(entry.claim.entity_slug)) add(entry);
     else if (entry.claim.entity_type === "site" && chapterSiteSlugs.has(entry.claim.entity_slug)) add(entry);
   }
   return selected;
@@ -160,13 +165,14 @@ export function renderScenarioReviewHtml(seed: SeedData, options: { brief?: Kama
   const chapterSections = seed.steps
     .map((step) => {
       const chapter = options.brief?.chapters.find((candidate) => candidate.slug === step.slug);
+      const relatedEventSlugs = step.event_slug === null ? new Set<string>() : eventAndDescendantSlugs(seed.events, step.event_slug);
       const chapterEntries = chapter
-        ? selectChapterEntries(step.slug ?? "", chapter, entries, step.event_slug)
+        ? selectChapterEntries(step.slug ?? "", chapter, entries, relatedEventSlugs)
         : entries.filter((entry) =>
             (step.slug !== undefined && entry.claim.entity_type === "step" && entry.claim.entity_slug === step.slug) ||
-            (step.event_slug !== null && entry.claim.entity_type === "event" && entry.claim.entity_slug === step.event_slug),
+            (entry.claim.entity_type === "event" && relatedEventSlugs.has(entry.claim.entity_slug)),
           );
-      const event = step.event_slug === null ? null : seed.events.find((candidate) => candidate.slug === step.event_slug);
+      const relatedEvents = seed.events.filter((candidate) => relatedEventSlugs.has(candidate.slug));
       const narrative = (["terrain", "evidence", "interpretation"] as const)
         .map((key) => {
           const text = step.narrative?.[key];
@@ -188,10 +194,15 @@ ${renderDefinitionList([
   ["profile_slugs", escapeHtml(formatList(step.profile_slugs))],
   ["profile_view", escapeHtml(step.profile_view ?? "（指定なし）")],
   ["road_slugs", escapeHtml(formatList(step.road_slugs))],
+  ["highlighted_sites", escapeHtml(formatHighlightedSites(step))],
   ...(chapter ? [["表示する史跡", escapeHtml(formatList(chapter.siteSlugs))] as [string, string]] : []),
 ])}
 ${narrative}
-${event ? `<section class="event"><h3>関連する出来事</h3><p><strong>${escapeHtml(event.title)}</strong>（${escapeHtml(event.start_date)}、${escapeHtml(event.japanese_date ?? "和暦なし")}）</p><p>${escapeHtml(event.summary)}</p></section>` : ""}
+${relatedEvents.length > 0 ? `<section class="event"><h3>関連する出来事</h3>${relatedEvents
+        .map(
+          (event) => `<p><strong>${escapeHtml(event.title)}</strong>（${escapeHtml(event.start_date)}、${escapeHtml(event.japanese_date ?? "和暦なし")}${event.parent_event_slug ? `、上位: <code>${escapeHtml(event.parent_event_slug)}</code>` : ""}）</p><p>${escapeHtml(event.summary)}</p>`,
+        )
+        .join("")}</section>` : ""}
 <h3>この章に付く claim</h3>
 ${renderClaimRows(chapterEntries, sourcesBySlug, `chapter-${step.seq}`)}
 </section>`;
@@ -228,7 +239,7 @@ ${renderClaimRows(chapterEntries, sourcesBySlug, `chapter-${step.seq}`)}
     : "";
   const eventRows = seed.events
     .map(
-      (event) => `<tr><td><code>${escapeHtml(event.slug)}</code></td><td>${escapeHtml(event.title)}</td><td>${escapeHtml(event.start_date)}${event.end_date ? `〜${escapeHtml(event.end_date)}` : ""}（${escapeHtml(event.date_precision)}）</td><td>${escapeHtml(event.japanese_date ?? "")}</td><td>${event.site_slug ? `<code>${escapeHtml(event.site_slug)}</code>` : ""}</td><td>${escapeHtml(event.summary)}</td></tr>`,
+      (event) => `<tr><td><code>${escapeHtml(event.slug)}</code></td><td>${escapeHtml(event.title)}</td><td>${escapeHtml(event.start_date)}${event.end_date ? `〜${escapeHtml(event.end_date)}` : ""}（${escapeHtml(event.date_precision)}）</td><td>${escapeHtml(event.japanese_date ?? "")}</td><td>${event.site_slug ? `<code>${escapeHtml(event.site_slug)}</code>` : ""}</td><td>${event.parent_event_slug ? `<code>${escapeHtml(event.parent_event_slug)}</code>` : ""}</td><td>${escapeHtml(event.summary)}</td></tr>`,
     )
     .join("\n");
 
@@ -262,7 +273,7 @@ ${renderClaimRows(entries, sourcesBySlug, "all-claims")}
 ${roadsSection}
 <section class="panel">
 <h2>出来事の一覧</h2>
-<div class="table-wrap"><table><thead><tr><th>slug</th><th>title</th><th>start/end</th><th>和暦</th><th>site</th><th>summary</th></tr></thead><tbody>${eventRows}</tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>slug</th><th>title</th><th>start/end</th><th>和暦</th><th>site</th><th>parent_event_slug</th><th>summary</th></tr></thead><tbody>${eventRows}</tbody></table></div>
 </section>
 <section class="panel">
 <h2>史跡の一覧</h2>

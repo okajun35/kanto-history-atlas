@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { PublicRadialSectionSummary } from "@/lib/history/publicRegistry";
 import { isKiridoshiSiteType, siteSymbolText } from "@/lib/map/siteSymbols";
 import type { ScenarioPlaybackState } from "@/lib/scenarioPlayer";
+import { eventAndDescendantSlugs } from "@/lib/seed/eventHierarchy";
 import { GRS80, vincentyInverse } from "@/lib/terrain/geodesy";
 import {
   CERTAINTY_LABELS,
@@ -77,9 +78,12 @@ export default function ScenarioPanel({
   const site = playback.selectedSite;
   const road = selectedRoadSlug === null ? null : ((scenario.roads ?? []).find((candidate) => candidate.slug === selectedRoadSlug) ?? null);
   const sourcesBySlug = new Map(scenario.sources.map((source) => [source.slug, source]));
+  const relatedEventSlugs = event ? eventAndDescendantSlugs(scenario.events, event.slug) : new Set<string>();
+  const childEvents = scenario.events.filter((candidate) => candidate.slug !== event?.slug && relatedEventSlugs.has(candidate.slug));
   const entities: Array<{ entityType: ClaimSeed["entity_type"]; entitySlug: string; label: string }> = [
     ...(step.slug ? [{ entityType: "step" as const, entitySlug: step.slug, label: "章" }] : []),
     ...(event ? [{ entityType: "event" as const, entitySlug: event.slug, label: "出来事" }] : []),
+    ...childEvents.map((childEvent) => ({ entityType: "event" as const, entitySlug: childEvent.slug, label: "下位の出来事" })),
     ...(site ? [{ entityType: "site" as const, entitySlug: site.slug, label: "史跡" }] : []),
     ...(road ? [{ entityType: "road" as const, entitySlug: road.slug, label: "歴史街道" }] : []),
   ];
@@ -123,6 +127,7 @@ export default function ScenarioPanel({
       ? vincentyInverse([kiridoshiReference.lon, kiridoshiReference.lat], [site.lon, site.lat], GRS80)
       : null;
   const kiridoshiRadial = radialSections.find((radial) => radial.slug.includes("tsurugaoka")) ?? radialSections[0] ?? null;
+  const highlightedSite = site ? step.highlighted_sites?.find((highlight) => highlight.site_slug === site.slug) : undefined;
 
   return (
     <aside className="explanation-panel" aria-label="シナリオの解説">
@@ -189,6 +194,21 @@ export default function ScenarioPanel({
             {event.japanese_date && <span>（{event.japanese_date}）</span>}
           </p>
           <p className="event-summary">{event.summary}</p>
+          {childEvents.length > 0 && (
+            <section className="child-events" aria-label="下位の出来事">
+              <h3>下位の出来事</h3>
+              {childEvents.map((childEvent) => (
+                <article key={childEvent.slug}>
+                  <h4>{childEvent.title}</h4>
+                  <p className="event-meta">
+                    <time dateTime={childEvent.start_date}>{formatEventStartDate(childEvent)}</time>
+                    {childEvent.japanese_date && <span>（{childEvent.japanese_date}）</span>}
+                  </p>
+                  <p className="event-summary">{childEvent.summary}</p>
+                </article>
+              ))}
+            </section>
+          )}
         </section>
       )}
 
@@ -211,6 +231,13 @@ export default function ScenarioPanel({
               位置の扱い: {LOCATION_BASIS_LABELS[site.location_basis]}
             </p>
             <p className="site-description">{site.description}</p>
+            {highlightedSite && (
+              <p className="chapter-site-highlight-label">
+                {highlightedSite.label.split("\n").map((line, index) => (
+                  <span key={`${index}-${line}`} className="chapter-site-highlight-label-line">{line}</span>
+                ))}
+              </p>
+            )}
             {kiridoshiInverse && kiridoshiReference && (
               <div className="kiridoshi-radial-reference">
                 <dl>

@@ -24,7 +24,15 @@ export const MAP_LAYER_IDS: Record<LayerId, string[]> = {
     "profile-lines-endpoint-labels",
     "profile-lines-name-labels",
   ],
-  sites: ["sites-hit", "sites-selected", "sites-shape", "sites-label", "sites-kiridoshi-label"],
+  sites: [
+    "sites-hit",
+    "sites-selected",
+    "chapter-site-highlights-ring",
+    "sites-shape",
+    "sites-label",
+    "sites-kiridoshi-label",
+    "chapter-site-highlights-label",
+  ],
 };
 
 export const LAYER_LABELS: Record<LayerId, string> = {
@@ -357,6 +365,13 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
       },
       promoteId: "slug",
     };
+    sources["chapter-site-highlights"] = {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    };
     layers.push(
       {
         id: "sites-hit",
@@ -378,6 +393,18 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
           "circle-color": "rgba(255, 254, 250, 0.2)",
           "circle-stroke-color": "#c47f22",
           "circle-stroke-width": 3,
+          "circle-stroke-opacity": 0.95,
+        },
+      },
+      {
+        id: "chapter-site-highlights-ring",
+        type: "circle",
+        source: "chapter-site-highlights",
+        paint: {
+          "circle-radius": 19,
+          "circle-color": "rgba(255, 254, 250, 0.08)",
+          "circle-stroke-color": "#b43b2f",
+          "circle-stroke-width": 3.5,
           "circle-stroke-opacity": 0.95,
         },
       },
@@ -417,7 +444,7 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
         type: "symbol",
         source: "sites",
         minzoom: 9,
-        filter: ["!=", ["get", "symbol"], "∧"],
+        filter: ["all", ["!=", ["get", "symbol"], "∧"], ["!=", ["get", "chapter_highlighted"], true]],
         layout: {
           "text-field": ["get", "name"],
           "text-font": ["NotoSansCJKjp-Regular"],
@@ -436,7 +463,7 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
         id: "sites-kiridoshi-label",
         type: "symbol",
         source: "sites",
-        filter: ["==", ["get", "symbol"], "∧"],
+        filter: ["all", ["==", ["get", "symbol"], "∧"], ["!=", ["get", "chapter_highlighted"], true]],
         layout: {
           "text-field": ["get", "name"],
           "text-font": ["NotoSansCJKjp-Regular"],
@@ -450,6 +477,27 @@ export function createMapStyle(layerIds: readonly LayerId[]): StyleSpecification
           "text-color": "#24332f",
           "text-halo-color": "#fffefa",
           "text-halo-width": 1.5,
+        },
+      },
+      {
+        id: "chapter-site-highlights-label",
+        type: "symbol",
+        source: "chapter-site-highlights",
+        layout: {
+          "text-field": ["get", "display_label"],
+          "text-font": ["NotoSansCJKjp-Regular"],
+          "text-size": 11.5,
+          "text-anchor": ["get", "text_anchor"],
+          "text-offset": ["get", "text_offset"],
+          "text-justify": "auto",
+          "text-max-width": 10,
+          "text-allow-overlap": false,
+          "text-optional": false,
+        },
+        paint: {
+          "text-color": "#78221b",
+          "text-halo-color": "#fffefa",
+          "text-halo-width": 1.7,
         },
       },
     );

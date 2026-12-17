@@ -21,12 +21,14 @@ export const terrainDatasetSchema = z
     name: localizedRequiredSchema,
     resolution_m: z.number().finite().positive(),
     survey_period: localizedRequiredSchema,
+    measurement_method: localizedRequiredSchema.optional(),
+    vertical_accuracy: localizedRequiredSchema.optional(),
     attribution: z.string().min(1),
     license_url: z.string().regex(/^https:\/\//),
     tile_urls: z
       .object({
         png: tileTemplateSchema,
-        text: tileTemplateSchema,
+        text: tileTemplateSchema.optional(),
       })
       .strict(),
     png_zoom_range: z

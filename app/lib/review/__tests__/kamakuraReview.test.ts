@@ -7,11 +7,19 @@ import regionsJson from "../../../data/regions.json";
 import { validateRegionRegistry } from "../../history/regions";
 import type { SeedDataInput } from "../../seed/schema";
 import { validateSeedData } from "../../seed/validate";
-import { matchClaimsToBriefClaims, parseKamakuraBrief } from "../kamakuraBrief";
+import { KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS, matchClaimsToBriefClaims, parseKamakuraBrief, requireBriefClaims } from "../kamakuraBrief";
 import { renderScenarioReviewHtml } from "../reviewHtml";
 
 function loadBrief(): string {
   return readFileSync(path.resolve(__dirname, "../../../../tmp/kamakura-input/kamakura-brief.md"), "utf8");
+}
+
+function loadBrief2(): string {
+  return readFileSync(path.resolve(__dirname, "../../../../tmp/kamakura-input/kamakura-brief-2.md"), "utf8");
+}
+
+function loadK3SupplementalBrief(): string {
+  return readFileSync(path.resolve(__dirname, "../../../../tmp/k3-supplemental-claims.md"), "utf8");
 }
 
 function loadValidatedKamakura() {
@@ -24,6 +32,12 @@ function loadValidatedKamakura() {
     terrainProfiles: [
       { slug: "kamakura-ew", region_slug: "kamakura", generated: true },
       { slug: "kamakura-ns", region_slug: "kamakura", generated: true },
+      { slug: "kiridoshi-kobukurozaka-cross-section", region_slug: "kamakura", generated: true },
+      { slug: "kiridoshi-asaina-cross-section", region_slug: "kamakura", generated: true },
+      { slug: "kiridoshi-kamegayatsu-cross-section", region_slug: "kamakura", generated: true },
+      { slug: "kiridoshi-kewaizaka-cross-section", region_slug: "kamakura", generated: true },
+      { slug: "kiridoshi-daibutsu-cross-section", region_slug: "kamakura", generated: true },
+      { slug: "kiridoshi-gokurakuji-cross-section", region_slug: "kamakura", generated: true },
     ],
     radialSections: [
       { slug: "kamakura-radial-tsurugaoka", region_slug: "kamakura" },
@@ -54,6 +68,20 @@ describe("parseKamakuraBrief", () => {
     );
   });
 
+  it("KC2 の10列表を追加調査として読み、required=false にできる", () => {
+    const brief = parseKamakuraBrief(loadBrief2(), { required: false });
+
+    expect(brief.claims).toHaveLength(100);
+    expect(brief.claims.find((claim) => claim.id === "KC2-94")).toMatchObject({
+      entityType: "event",
+      certainty: "estimated",
+      claimType: "tradition",
+      aspect: "content",
+      required: false,
+    });
+    expect(brief.claims.find((claim) => claim.id === "KC2-94")?.assertion).toContain("大館宗氏・江田行義が極楽寺の切通");
+  });
+
   it("OCR のみ・判読に不安・伝承・estimated/disputed を目印として判定できる", () => {
     const brief = parseKamakuraBrief(loadBrief());
     const byId = new Map(brief.claims.map((claim) => [claim.id, claim]));
@@ -68,15 +96,35 @@ describe("parseKamakuraBrief", () => {
 });
 
 describe("matchClaimsToBriefClaims", () => {
-  it("鎌倉シードのすべての claim を assertion から KC 番号へ対応付ける", () => {
+  it("鎌倉シードのすべての claim を assertion から KC/KC2/KC3 番号へ対応付け、未採用の KC2 は警告にしない", () => {
     const seed = loadValidatedKamakura();
-    const brief = parseKamakuraBrief(loadBrief());
-    const result = matchClaimsToBriefClaims(seed.claims, brief.claims);
+    const baseBrief = parseKamakuraBrief(loadBrief());
+    const brief2 = requireBriefClaims(parseKamakuraBrief(loadBrief2(), { required: false }), KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS);
+    const k3Brief = parseKamakuraBrief(loadK3SupplementalBrief());
+    const briefClaims = [...baseBrief.claims, ...brief2.claims, ...k3Brief.claims];
+    const result = matchClaimsToBriefClaims(seed.claims, briefClaims);
 
     expect(result.unmatchedClaims).toEqual([]);
     expect(result.unmatchedBriefClaims).toEqual([]);
     expect(result.entries.length).toBe(seed.claims.length);
     expect(result.entries.every((entry) => entry.briefClaim !== null)).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KC2-94")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KC3-01")).toBe(true);
+    for (const id of KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS) {
+      const briefClaim = brief2.claims.find((claim) => claim.id === id);
+      expect(briefClaim, id).toBeDefined();
+      const matchingEntries = result.entries.filter((entry) => entry.briefClaim?.id === id);
+      expect(matchingEntries.length, id).toBeGreaterThan(0);
+      for (const entry of matchingEntries) {
+        expect(entry.claim, id).toMatchObject({
+          source_slug: briefClaim?.sourceSlug,
+          certainty: briefClaim?.certainty,
+          claim_type: briefClaim?.claimType,
+          aspect: briefClaim?.aspect,
+        });
+        expect(entry.claim.profile_slug, id).toBe(briefClaim?.profileSlug);
+      }
+    }
   });
 });
 
@@ -100,6 +148,25 @@ describe("renderScenarioReviewHtml", () => {
       expect(html).toContain(briefClaim.id);
     }
     expect(html).toContain("kiridoshi-kobukurozaka, kiridoshi-asaina, kiridoshi-nagoe");
+    expect(html).toContain("highlighted_sites");
+    expect(html).toContain("太平記：堀口貞満・大島守之");
+    expect(html).toContain("parent_event_slug");
+    expect(html).toContain("nitta-attack-1333");
+    const baseBrief = parseKamakuraBrief(loadBrief());
+    const combinedBrief = {
+      claims: [
+        ...baseBrief.claims,
+        ...parseKamakuraBrief(loadBrief2(), { required: false }).claims,
+        ...parseKamakuraBrief(loadK3SupplementalBrief()).claims,
+      ],
+      chapters: baseBrief.chapters,
+    };
+    const combinedHtml = renderScenarioReviewHtml(seed, { brief: combinedBrief });
+    const fallStart = combinedHtml.indexOf('id="chapter-fall-1333"');
+    const limitsStart = combinedHtml.indexOf('id="chapter-limits-of-terrain"');
+    const fallSection = combinedHtml.slice(fallStart, limitsStart);
+    expect(fallSection).toContain("KC2-94");
+    expect(fallSection).toContain("極楽寺切通の攻防（軍記・伝承）");
   });
 
   it("ブリーフの無いシナリオでは KC 対応づけの警告を出さない", () => {

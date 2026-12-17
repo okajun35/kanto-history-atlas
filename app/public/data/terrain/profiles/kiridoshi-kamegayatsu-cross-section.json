@@ -1,0 +1,466 @@
+{
+  "slug": "kiridoshi-kamegayatsu-cross-section",
+  "region_slug": "kamakura",
+  "mode": "cross_section",
+  "road_slug": null,
+  "name": {
+    "ja": "亀ヶ谷坂 横断断面",
+    "en": "Kamegayatsu-zaka cross-section"
+  },
+  "description": {
+    "ja": "亀ヶ谷坂の代表点を中心に、現代の DEM5A から機械的に決めた方位（105度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+    "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Kamegayatsu-zaka, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+  },
+  "keywords": [
+    "切通",
+    "横断面",
+    "鎌倉"
+  ],
+  "geometry": [
+    [
+      139.5484126,
+      35.3304467
+    ],
+    [
+      139.5515998,
+      35.3297468
+    ]
+  ],
+  "dataset_id": "gsi-dem5a",
+  "sampling_interval_m": 5,
+  "dataset": {
+    "id": "gsi-dem5a",
+    "provider": "gsi",
+    "name": {
+      "ja": "国土地理院 DEM5A（基盤地図情報 数値標高モデル 5mメッシュ・航空レーザ測量）",
+      "en": "GSI DEM5A (Fundamental Geospatial Data DEM, 5 m mesh, airborne laser survey)"
+    },
+    "resolution_m": 5,
+    "survey_period": {
+      "ja": "地域により異なります",
+      "en": "Varies by area"
+    },
+    "measurement_method": {
+      "ja": "航空レーザ測量",
+      "en": "Airborne laser survey"
+    },
+    "vertical_accuracy": {
+      "ja": "標準偏差0.3 m以内（格子内に航空レーザ計測点がない場合は2.0 m以内）",
+      "en": "Standard deviation within 0.3 m (within 2.0 m where the cell has no airborne laser measurement point)"
+    },
+    "attribution": "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成",
+    "license_url": "https://maps.gsi.go.jp/development/ichiran.html",
+    "tile_urls": {
+      "png": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png"
+    },
+    "png_zoom_range": {
+      "min": 1,
+      "max": 15
+    },
+    "text_zoom": 15,
+    "ellipsoid": {
+      "name": "GRS80",
+      "semi_major_axis_m": 6378137,
+      "inverse_flattening": 298.257222101
+    }
+  },
+  "accessed_at": "2026-12-17",
+  "algorithm_version": "profile-v1",
+  "interpolation": "bilinear",
+  "smoothing": "none",
+  "slope_window_m": 100,
+  "ellipsoid": {
+    "name": "GRS80",
+    "semi_major_axis_m": 6378137,
+    "inverse_flattening": 298.257222101
+  },
+  "samples": [
+    {
+      "d_m": 0,
+      "lon": 139.548413,
+      "lat": 35.330447,
+      "elev_m": 49.1
+    },
+    {
+      "d_m": 5,
+      "lon": 139.548466,
+      "lat": 35.330435,
+      "elev_m": 50
+    },
+    {
+      "d_m": 10,
+      "lon": 139.548519,
+      "lat": 35.330423,
+      "elev_m": 49.1
+    },
+    {
+      "d_m": 15,
+      "lon": 139.548572,
+      "lat": 35.330412,
+      "elev_m": 45.6
+    },
+    {
+      "d_m": 20,
+      "lon": 139.548625,
+      "lat": 35.3304,
+      "elev_m": 43.7
+    },
+    {
+      "d_m": 25,
+      "lon": 139.548678,
+      "lat": 35.330388,
+      "elev_m": 43.3
+    },
+    {
+      "d_m": 30,
+      "lon": 139.548731,
+      "lat": 35.330377,
+      "elev_m": 43.1
+    },
+    {
+      "d_m": 35,
+      "lon": 139.548784,
+      "lat": 35.330365,
+      "elev_m": 43
+    },
+    {
+      "d_m": 40,
+      "lon": 139.548838,
+      "lat": 35.330353,
+      "elev_m": 42.8
+    },
+    {
+      "d_m": 45,
+      "lon": 139.548891,
+      "lat": 35.330342,
+      "elev_m": 42.7
+    },
+    {
+      "d_m": 50,
+      "lon": 139.548944,
+      "lat": 35.33033,
+      "elev_m": 42.6
+    },
+    {
+      "d_m": 55,
+      "lon": 139.548997,
+      "lat": 35.330318,
+      "elev_m": 42.9
+    },
+    {
+      "d_m": 60,
+      "lon": 139.54905,
+      "lat": 35.330307,
+      "elev_m": 43.9
+    },
+    {
+      "d_m": 65,
+      "lon": 139.549103,
+      "lat": 35.330295,
+      "elev_m": 47.2
+    },
+    {
+      "d_m": 70,
+      "lon": 139.549156,
+      "lat": 35.330283,
+      "elev_m": 53.3
+    },
+    {
+      "d_m": 75,
+      "lon": 139.549209,
+      "lat": 35.330272,
+      "elev_m": 58.2
+    },
+    {
+      "d_m": 80,
+      "lon": 139.549263,
+      "lat": 35.33026,
+      "elev_m": 61.9
+    },
+    {
+      "d_m": 85,
+      "lon": 139.549316,
+      "lat": 35.330248,
+      "elev_m": 62.3
+    },
+    {
+      "d_m": 90,
+      "lon": 139.549369,
+      "lat": 35.330237,
+      "elev_m": 59.3
+    },
+    {
+      "d_m": 95,
+      "lon": 139.549422,
+      "lat": 35.330225,
+      "elev_m": 55.9
+    },
+    {
+      "d_m": 100,
+      "lon": 139.549475,
+      "lat": 35.330213,
+      "elev_m": 53.3
+    },
+    {
+      "d_m": 105,
+      "lon": 139.549528,
+      "lat": 35.330202,
+      "elev_m": 53.3
+    },
+    {
+      "d_m": 110,
+      "lon": 139.549581,
+      "lat": 35.33019,
+      "elev_m": 56.7
+    },
+    {
+      "d_m": 115,
+      "lon": 139.549634,
+      "lat": 35.330178,
+      "elev_m": 60
+    },
+    {
+      "d_m": 120,
+      "lon": 139.549687,
+      "lat": 35.330167,
+      "elev_m": 63.5
+    },
+    {
+      "d_m": 125,
+      "lon": 139.549741,
+      "lat": 35.330155,
+      "elev_m": 67
+    },
+    {
+      "d_m": 130,
+      "lon": 139.549794,
+      "lat": 35.330143,
+      "elev_m": 70.1
+    },
+    {
+      "d_m": 135,
+      "lon": 139.549847,
+      "lat": 35.330132,
+      "elev_m": 71.2
+    },
+    {
+      "d_m": 140,
+      "lon": 139.5499,
+      "lat": 35.33012,
+      "elev_m": 63.5
+    },
+    {
+      "d_m": 145,
+      "lon": 139.549953,
+      "lat": 35.330108,
+      "elev_m": 55.4
+    },
+    {
+      "d_m": 150,
+      "lon": 139.550006,
+      "lat": 35.330097,
+      "elev_m": 51.5
+    },
+    {
+      "d_m": 155,
+      "lon": 139.550059,
+      "lat": 35.330085,
+      "elev_m": 51.5
+    },
+    {
+      "d_m": 160,
+      "lon": 139.550112,
+      "lat": 35.330073,
+      "elev_m": 54.8
+    },
+    {
+      "d_m": 165,
+      "lon": 139.550166,
+      "lat": 35.330062,
+      "elev_m": 59.6
+    },
+    {
+      "d_m": 170,
+      "lon": 139.550219,
+      "lat": 35.33005,
+      "elev_m": 65.3
+    },
+    {
+      "d_m": 175,
+      "lon": 139.550272,
+      "lat": 35.330038,
+      "elev_m": 69.3
+    },
+    {
+      "d_m": 180,
+      "lon": 139.550325,
+      "lat": 35.330027,
+      "elev_m": 67
+    },
+    {
+      "d_m": 185,
+      "lon": 139.550378,
+      "lat": 35.330015,
+      "elev_m": 63.5
+    },
+    {
+      "d_m": 190,
+      "lon": 139.550431,
+      "lat": 35.330003,
+      "elev_m": 60.5
+    },
+    {
+      "d_m": 195,
+      "lon": 139.550484,
+      "lat": 35.329992,
+      "elev_m": 59.8
+    },
+    {
+      "d_m": 200,
+      "lon": 139.550537,
+      "lat": 35.32998,
+      "elev_m": 61.2
+    },
+    {
+      "d_m": 205,
+      "lon": 139.55059,
+      "lat": 35.329968,
+      "elev_m": 63.4
+    },
+    {
+      "d_m": 210,
+      "lon": 139.550644,
+      "lat": 35.329957,
+      "elev_m": 63.1
+    },
+    {
+      "d_m": 215,
+      "lon": 139.550697,
+      "lat": 35.329945,
+      "elev_m": 61.5
+    },
+    {
+      "d_m": 220,
+      "lon": 139.55075,
+      "lat": 35.329933,
+      "elev_m": 58.5
+    },
+    {
+      "d_m": 225,
+      "lon": 139.550803,
+      "lat": 35.329922,
+      "elev_m": 54.9
+    },
+    {
+      "d_m": 230,
+      "lon": 139.550856,
+      "lat": 35.32991,
+      "elev_m": 52.4
+    },
+    {
+      "d_m": 235,
+      "lon": 139.550909,
+      "lat": 35.329898,
+      "elev_m": 49.3
+    },
+    {
+      "d_m": 240,
+      "lon": 139.550962,
+      "lat": 35.329887,
+      "elev_m": 46.2
+    },
+    {
+      "d_m": 245,
+      "lon": 139.551015,
+      "lat": 35.329875,
+      "elev_m": 42
+    },
+    {
+      "d_m": 250,
+      "lon": 139.551069,
+      "lat": 35.329863,
+      "elev_m": 39.2
+    },
+    {
+      "d_m": 255,
+      "lon": 139.551122,
+      "lat": 35.329852,
+      "elev_m": 37.3
+    },
+    {
+      "d_m": 260,
+      "lon": 139.551175,
+      "lat": 35.32984,
+      "elev_m": 36.2
+    },
+    {
+      "d_m": 265,
+      "lon": 139.551228,
+      "lat": 35.329828,
+      "elev_m": 35.6
+    },
+    {
+      "d_m": 270,
+      "lon": 139.551281,
+      "lat": 35.329817,
+      "elev_m": 35
+    },
+    {
+      "d_m": 275,
+      "lon": 139.551334,
+      "lat": 35.329805,
+      "elev_m": 37.6
+    },
+    {
+      "d_m": 280,
+      "lon": 139.551387,
+      "lat": 35.329793,
+      "elev_m": 42.3
+    },
+    {
+      "d_m": 285,
+      "lon": 139.55144,
+      "lat": 35.329782,
+      "elev_m": 45.8
+    },
+    {
+      "d_m": 290,
+      "lon": 139.551494,
+      "lat": 35.32977,
+      "elev_m": 48.5
+    },
+    {
+      "d_m": 295,
+      "lon": 139.551547,
+      "lat": 35.329758,
+      "elev_m": 51.6
+    },
+    {
+      "d_m": 300,
+      "lon": 139.5516,
+      "lat": 35.329747,
+      "elev_m": 54.9
+    }
+  ],
+  "statistics": {
+    "total_length_m": 300,
+    "min_elevation_m": 35,
+    "min_elevation_d_m": 270,
+    "max_elevation_m": 71.2,
+    "max_elevation_d_m": 135,
+    "relief_m": 36.3,
+    "start_elevation_m": 49.1,
+    "end_elevation_m": 54.9,
+    "cumulative_ascent_m": 80,
+    "cumulative_descent_m": 74.2,
+    "max_slope": {
+      "percent": -31.7,
+      "absolute_percent": 31.7,
+      "direction": "downhill",
+      "start_d_m": 175,
+      "end_d_m": 275
+    },
+    "missing_sample_count": 0,
+    "missing_ranges": []
+  }
+}

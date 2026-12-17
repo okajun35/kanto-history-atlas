@@ -71,6 +71,7 @@ function chapterScenario(): SeedData {
         date_precision: "year",
         japanese_date: null,
         site_slug: "test-site",
+        parent_event_slug: null,
         summary: "説明",
         publish_status: "published",
       },
