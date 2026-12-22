@@ -20,6 +20,7 @@ export const gsiElevationProvider: ElevationProvider = {
     return expandTileTemplate(dataset.tile_urls.png, z, x, y);
   },
   textTileUrl(dataset, z, x, y) {
+    if (!dataset.tile_urls.text) throw new Error(`terrain dataset "${dataset.id}" does not have a text tile URL`);
     return expandTileTemplate(dataset.tile_urls.text, z, x, y);
   },
   parseTextTile(text) {

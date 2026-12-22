@@ -118,6 +118,37 @@ describe("buildTerrainProfileOutputs", () => {
     expect(output.accessed_at).toBe("2026-12-14");
   });
 
+  it("断面ごとのデータセットに対応するタイル取得関数と取得日を使い分ける", async () => {
+    const dem5aDataset: TerrainDataset = {
+      ...dataset,
+      id: "gsi-dem5a",
+      resolution_m: 5,
+      tile_urls: { png: "https://example.com/dem5a/{z}/{x}/{y}.png" },
+      png_zoom_range: { min: 1, max: 15 },
+      text_zoom: 15,
+    };
+    const dem5aDefinition = { ...definition("dem5a"), dataset_id: "gsi-dem5a", sampling_interval_m: 5 };
+    const calls: string[] = [];
+    const outputs = await buildTerrainProfileOutputs({
+      definitions: [definition("dem10b"), dem5aDefinition],
+      datasets: [dataset, dem5aDataset],
+      fetchTileForDataset: async (tileDataset, coord) => {
+        calls.push(`${tileDataset.id}:${coord.z}/${coord.x}/${coord.y}`);
+        return flatTile(tileDataset.id === "gsi-dem5a" ? 5 : 10);
+      },
+      accessedAt: "2026-12-14",
+      tileAccessedAtForDataset: async (tileDataset) => (tileDataset.id === "gsi-dem5a" ? "2021-01-02" : "2020-01-02"),
+    });
+
+    expect(outputs.map((output) => output.dataset_id)).toEqual(["gsi-dem10b", "gsi-dem5a"]);
+    expect(outputs[0].samples.every((sample) => sample.elev_m === 10)).toBe(true);
+    expect(outputs[1].samples.every((sample) => sample.elev_m === 5)).toBe(true);
+    expect(outputs[0].accessed_at).toBe("2020-01-02");
+    expect(outputs[1].accessed_at).toBe("2021-01-02");
+    expect(calls.some((call) => call.startsWith("gsi-dem10b:"))).toBe(true);
+    expect(calls.some((call) => call.startsWith("gsi-dem5a:"))).toBe(true);
+  });
+
   it("oldestAccessedAtDate は ISO 時刻を日付にそろえて最古を返す", () => {
     expect(
       oldestAccessedAtDate(["2024-05-06", "2020-01-02T03:04:05.000Z", "2021-02-03T23:59:59.000Z"], "2026-12-14"),

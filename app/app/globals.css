@@ -434,6 +434,18 @@ button:disabled {
 }
 
 .event-summary,
+.chapter-site-highlight-label {
+  border-left: 3px solid #b43b2f;
+  color: #78221b;
+  font-weight: 700;
+  margin: 10px 0;
+  padding-left: 10px;
+}
+
+.chapter-site-highlight-label-line {
+  display: block;
+}
+
 .site-description {
   margin: 0;
   font-size: 13px;

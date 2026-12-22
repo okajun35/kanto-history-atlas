@@ -12,6 +12,7 @@ export interface BriefClaim {
   aspect: NonNullable<ClaimSeed["aspect"]>;
   profileSlug?: string;
   confirmation: string;
+  required?: boolean;
   flags: string[];
 }
 
@@ -94,14 +95,43 @@ function expandSiteSlugs(spec: string): string[] {
     });
 }
 
-export function parseKamakuraBrief(markdown: string): KamakuraBrief {
+
+export const KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS = [
+  "KC2-82",
+  "KC2-88",
+  "KC2-89",
+  "KC2-90",
+  "KC2-94",
+  "KC2-95",
+  "KC2-96",
+  "KC2-97",
+  "KC2-98",
+  "KC2-99",
+  "KC2-100",
+  "KC2-102",
+  "KC2-105",
+] as const;
+
+export function requireBriefClaims(brief: KamakuraBrief, requiredIds: readonly string[]): KamakuraBrief {
+  const requiredIdSet = new Set(requiredIds);
+  return {
+    ...brief,
+    claims: brief.claims.map((claim) => (requiredIdSet.has(claim.id) ? { ...claim, required: true } : claim)),
+  };
+}
+
+export function parseKamakuraBrief(markdown: string, options: { required?: boolean } = {}): KamakuraBrief {
+  const required = options.required ?? true;
   const lines = markdown.split(/\r?\n/u);
   const claims: BriefClaim[] = [];
   for (const line of lines) {
-    if (!/^\|\s*KC-\d+/u.test(line)) continue;
+    if (!/^\|\s*KC\d*-\d+/u.test(line)) continue;
     const cells = line.trim().replace(/^\|/u, "").replace(/\|$/u, "").split("|").map(cleanCell);
-    if (cells.length !== 11) continue;
-    const [id, entityType, entitySlug, sourceSlug, locator, assertion, certainty, claimType, aspect, profileSlug, confirmation] = cells;
+    if (cells.length !== 11 && cells.length !== 10) continue;
+    const [id, entityType, entitySlug, sourceSlug, locator, assertion, certainty, claimType, aspect, profileOrConfirmation, maybeConfirmation] = cells;
+    const hasProfileColumn = cells.length === 11;
+    const profileSlug = hasProfileColumn ? profileOrConfirmation : "";
+    const confirmation = hasProfileColumn ? maybeConfirmation : profileOrConfirmation;
     const claimWithoutFlags = {
       id,
       entityType: entityType as ClaimSeed["entity_type"],
@@ -114,6 +144,7 @@ export function parseKamakuraBrief(markdown: string): KamakuraBrief {
       aspect: aspect as NonNullable<ClaimSeed["aspect"]>,
       ...(profileSlug === "–" || profileSlug === "-" || profileSlug === "" ? {} : { profileSlug }),
       confirmation,
+      required,
     };
     claims.push({ ...claimWithoutFlags, flags: flagsFor(claimWithoutFlags) });
   }
@@ -176,6 +207,6 @@ export function matchClaimsToBriefClaims(
   return {
     entries,
     unmatchedClaims: entries.filter((entry) => entry.briefClaim === null).map((entry) => entry.claim),
-    unmatchedBriefClaims: briefClaims.filter((briefClaim) => !matchedBriefClaims.has(briefClaim)),
+    unmatchedBriefClaims: briefClaims.filter((briefClaim) => briefClaim.required !== false && !matchedBriefClaims.has(briefClaim)),
   };
 }

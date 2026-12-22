@@ -49,6 +49,7 @@ function publicSeed(): SeedData {
         date_precision: "year",
         japanese_date: null,
         site_slug: "published-site",
+        parent_event_slug: null,
         summary: "",
         publish_status: "published",
       },

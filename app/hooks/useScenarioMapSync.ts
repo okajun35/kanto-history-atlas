@@ -9,7 +9,7 @@ import type { Region } from "@/lib/history/regions";
 import { MAP_LAYER_IDS } from "@/lib/map/layerCatalog";
 import type { LayerVisibility } from "@/lib/map/layerState";
 import { buildRoadsFeatureCollection, roadsForDisplay } from "@/lib/roadGeojson";
-import { buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
+import { buildChapterHighlightedSitesFeatureCollection, buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
 import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
 import type { SeedData } from "@/lib/seed/schema";
 
@@ -48,19 +48,26 @@ export function useScenarioMapSync({
     }
   }, [layers, mapReady, mapRef, region]);
 
+  const currentStep = playback?.currentStep ?? null;
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
     const source = map.getSource("sites") as GeoJSONSource | undefined;
-    source?.setData(buildSitesFeatureCollection(scenario?.sites ?? []));
-  }, [mapReady, mapRef, scenario]);
-
-  const currentStep = playback?.currentStep ?? null;
+    const highlightedSlugs = new Set((currentStep?.highlighted_sites ?? []).map((highlight) => highlight.site_slug));
+    source?.setData(buildSitesFeatureCollection(scenario?.sites ?? [], highlightedSlugs));
+  }, [currentStep, mapReady, mapRef, scenario]);
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
     const source = map.getSource("historical-roads") as GeoJSONSource | undefined;
     source?.setData(buildRoadsFeatureCollection(roadsForDisplay(scenario?.roads ?? [], currentStep)));
+  }, [currentStep, mapReady, mapRef, scenario]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const source = map.getSource("chapter-site-highlights") as GeoJSONSource | undefined;
+    source?.setData(buildChapterHighlightedSitesFeatureCollection(scenario?.sites ?? [], currentStep));
   }, [currentStep, mapReady, mapRef, scenario]);
 
   useEffect(() => {

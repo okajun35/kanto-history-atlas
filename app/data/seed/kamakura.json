@@ -245,14 +245,14 @@
     },
     {
       "slug": "kcn-sisekihi",
-      "title": "鎌倉史跡碑事典（大蔵幕府旧蹟・若宮大路幕府旧蹟・段葛・稲村崎・東勝寺旧蹟・元八幡）",
+      "title": "鎌倉史跡碑事典",
       "publisher": "片岡・服部／鎌倉シチズンネット",
       "url": "https://www.kcn-net.org/sisekihi/",
       "published": "2001",
       "accessed_at": "2026-12-15",
       "license": "各ページ「All rights reserved」（2026-12-15） → リンクのみ。碑の建立年と「位置」欄の事実だけを自分の言葉で使う",
       "kind": "secondary",
-      "citation": "鎌倉史跡碑事典「大蔵幕府旧蹟」ほか"
+      "citation": "鎌倉史跡碑事典（各碑ページ）"
     },
     {
       "slug": "gsi-dem10b",
@@ -341,6 +341,61 @@
       "license": "「鎌倉市オープンデータ利用規約」に準じ CC BY 4.0（データ一覧・データ利用ページ、2026-12-15）。改変時の表示書式は規約PDFに例あり（前回確認）。正確性は保証しない旨の免責あり",
       "kind": "dataset",
       "citation": "「この〔アプリ〕は以下の著作物を改変して利用しています。鎌倉なびマップ『遺跡』、NPO法人鎌倉シチズンネット・鎌倉市、クリエイティブ・コモンズ・ライセンス 表示 4.0 国際（https://creativecommons.org/licenses/by/4.0/deed.ja ）」"
+    },
+    {
+      "slug": "kunishitei-db",
+      "title": "国指定文化財等データベース",
+      "publisher": "文化庁",
+      "url": "https://kunishitei.bunka.go.jp/",
+      "published": "各史跡の指定年月日は個別ページ。ページの更新日は不明",
+      "accessed_at": "2026-12-15",
+      "license": "ページ末尾に「Copyright (c) 1997 Agency for Cultural Affairs, Government of Japan, All Rights Reserved」。利用規約ページは確認できなかったため、リンクのみ、指定年月日・名称などの事実だけを使う（ブリーフ2、2026-12-15）",
+      "kind": "secondary",
+      "citation": "文化庁「国指定文化財等データベース」史跡「〇〇」"
+    },
+    {
+      "slug": "bunka-online-nagoe",
+      "title": "名越切通",
+      "publisher": "文化庁 文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/138084",
+      "published": "指定 1966-04-11",
+      "accessed_at": "2026-12-15",
+      "license": "無断転用・引用・改変の禁止、リンクは自由（https://online.bunka.go.jp/about 、ブリーフ2で確認）→ リンクのみ",
+      "kind": "secondary",
+      "citation": "文化遺産オンライン「名越切通」"
+    },
+    {
+      "slug": "kamakura-city-keikan100",
+      "title": "かまくら景観百選「歴史」（切岸・朝夷奈切通・仮粧坂ほか）",
+      "publisher": "鎌倉市（都市調整部都市景観課）",
+      "url": "https://www.city.kamakura.kanagawa.jp/keikan/100sen/rekisi/20.html",
+      "published": "景観百選は平成11年選定。24名越切通のページ番号1174・更新2023-08-17、ほかのページの更新日は未確認",
+      "accessed_at": "2026-12-15",
+      "license": "鎌倉市「著作権・免責事項」: 私的使用・引用など法で認められる行為を除き無断転載不可、引用時は出所を明示、無断改変不可（ブリーフ2で再確認）→ リンクと要約",
+      "kind": "secondary",
+      "citation": "鎌倉市「かまくら景観百選 〇〇」"
+    },
+    {
+      "slug": "gsi-dem5a",
+      "title": "地理院タイル 標高タイル（基盤地図情報数値標高モデル）DEM5A",
+      "publisher": "国土地理院",
+      "url": "https://maps.gsi.go.jp/development/ichiran.html",
+      "published": "提供開始 平成27年11月（DEM5A の提供実験）。タイル一覧の記載",
+      "accessed_at": "2026-12-17",
+      "license": "国土地理院コンテンツ利用規約（令和7年11月20日改正、https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）: 公共データ利用規約第1.0版（PDL1.0）を適用。出典を記載し、加工した場合はその旨を記載",
+      "kind": "dataset",
+      "citation": "国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成（DEM5A、https://maps.gsi.go.jp/development/ichiran.html ）"
+    },
+    {
+      "slug": "gsi-dem5a-spec",
+      "title": "標高タイルの作成方法と地理院地図で表示される標高値について",
+      "publisher": "国土地理院",
+      "url": "https://cyberjapandata.gsi.go.jp/development/hyokochi.html",
+      "published": "公開日不明",
+      "accessed_at": "2026-12-17",
+      "license": "国土地理院コンテンツ利用規約（令和7年11月20日改正）: 公共データ利用規約第1.0版（PDL1.0）を適用",
+      "kind": "dataset",
+      "citation": "国土地理院「標高タイルの作成方法と地理院地図で表示される標高値について」（DEM5A の測量方法・標高精度の表）"
     }
   ],
   "sites": [
@@ -595,6 +650,42 @@
       "publish_status": "draft"
     },
     {
+      "slug": "gokuraku-front-1333",
+      "title": "極楽寺切通の攻防（軍記・伝承）",
+      "start_date": "1333",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "元弘3年5月18日〜21日",
+      "site_slug": "kiridoshi-gokurakuji",
+      "parent_event_slug": "nitta-attack-1333",
+      "summary": "『太平記』は、大館宗氏・江田行義の軍が極楽寺の切通に向かったと記す。碑事典の「十一人塚」の碑文は、宗氏が5月19日に討たれたとする。21日夜に義貞が極楽寺坂へ向かう話は稲村ヶ崎の伝承につながる。軍記と碑文の記述として扱う。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kobukurozaka-front-1333",
+      "title": "巨福呂坂（袋坂）の攻防（軍記・碑文で食い違い）",
+      "start_date": "1333",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "元弘3年5月18日〜22日",
+      "site_slug": "kiridoshi-kobukurozaka",
+      "parent_event_slug": "nitta-attack-1333",
+      "summary": "『太平記』は堀口貞満・大島守之を巨福呂坂へ向かわせたと書く一方、州崎古戦場の碑は同じ2人が州崎口から攻めたとする。『梅松論』は袋坂などの口で戦いが続いたと書く。攻め口の食い違いを両方示す。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "kewaizaka-front-1333",
+      "title": "仮粧坂（粧坂）の攻防（軍記・伝承）",
+      "start_date": "1333",
+      "end_date": null,
+      "date_precision": "year",
+      "japanese_date": "元弘3年5月18日〜22日",
+      "site_slug": "kiridoshi-kewaizaka",
+      "parent_event_slug": "nitta-attack-1333",
+      "summary": "『太平記』は義貞・義助の本隊を粧坂から寄せたと書き、普恩寺信忍が粧坂で5日間昼夜戦ったと記す。鎌倉市はここが主戦場になったと説明する。軍記と後世の解説による場面として扱う。",
+      "publish_status": "draft"
+    },
+    {
       "slug": "inamuragasaki-tide-1333",
       "title": "稲村ヶ崎の干潟（伝承）",
       "start_date": "1333",
@@ -720,9 +811,9 @@
       "title": "切通と港 ― 都市の発展",
       "question": "山と海に囲まれた鎌倉は、外の世界とどうつながったのか。",
       "narrative": {
-        "terrain": "南北断面は段葛碑の点の約50 m、鶴岡八幡宮の点の約50 mを通り、海側から約2.3 kmは標高15 m以下の低地にある。北端の丘陵は約130 mで、低地から外へ出る道は丘陵を越えなければならない。現代の DEM（DEM10B）による計測。切通に沿った断面は今回作っていない（P1の任意断面か、根拠のある線ができてから）。",
-        "evidence": "『吾妻鏡』は、寿永元年（養和2年）3月に鶴岡の社頭から由比浦まで道を造ったこと、貞永元年（1232）7〜8月に和賀江島を築いたこと、仁治元年10月に険しい山内道を造ったこと、同年11月に鎌倉と六浦津を結ぶ道を決めて翌年4月に着工し、北条泰時が現場に臨んだことを記す。建長2年（1250）6月には、山内や六浦の道が再び土石で埋まっているので元のように直せと命じている。",
-        "interpretation": "神奈川県の解説は、切通を外との円滑な連絡と防御の拠点を兼ねた道とし、和賀江嶋を船の着岸の安全のための築港とする。鎌倉市は朝夷奈切通を、東京湾側の外港だった六浦と鎌倉を結ぶ道とし、塩などが運ばれたと説明する。山と海は守りに役立つ一方、人と物を通すために道や港を造り、直し続ける必要があった。"
+        "terrain": "南北断面は段葛碑の点の約50 m、鶴岡八幡宮の点の約50 mを通り、海側から約2.3 kmは標高15 m以下の低地にある。北端の丘陵は約130 mで、低地から外へ出る道は丘陵を越えなければならない。七口の切通の代表点では、現代の DEM5A（5 mメッシュ、航空レーザ測量、高さ精度（標準偏差）は格子内に計測点がある場合0.3 m以内、ない場合2.0 m以内）から機械的に向きを決めた約300 mの横断面を6本見る。中心の点と150 m以内の両側の高まりの差は、朝夷奈切通で約37 m・約57 m、巨福呂坂で約21 m・約25 m、亀ヶ谷坂で約18 m・約20 m、仮粧坂で約23 m・約27 m、大仏切通で約6 m・約18 m、極楽寺切通で約17 m・約42 mである。名越切通の点は中心に近い両側がそろって高くならず、断面を作らなかった。いずれも現代の地形による暫定の分析線で、切通の道筋そのものや当時の地形ではない。",
+        "evidence": "『吾妻鏡』は、寿永元年（養和2年）3月に鶴岡の社頭から由比浦まで道を造ったこと、貞永元年（1232）7〜8月に和賀江島を築いたこと、仁治元年10月に険しい山内道を造ったこと、同年11月に鎌倉と六浦津を結ぶ道を決めて翌年4月に着工し、北条泰時が現場に臨んだことを記す。建長2年（1250）6月には、山内や六浦の道が再び土石で埋まっているので元のように直せと命じている。切通や坂に関する記事は、1233年に名越坂の道筋を警固したこと、1251年に坂の山上など7か所で商いを許したこと、1250年に土石で埋まった道の修理を命じたことに関わるもので、防衛の戦闘を記したものではない。名越切通の発掘では、周辺の山稜部から中世の平場・堀切・切岸に加え、石切場ややぐらも見つかっている。",
+        "interpretation": "神奈川県の解説は、切通を外との円滑な連絡と防御の拠点を兼ねた道とし、和賀江嶋を船の着岸の安全のための築港とする。鎌倉市は朝夷奈切通を、東京湾側の外港だった六浦と鎌倉を結ぶ、東国の物資を運んだ道とし、山腹を削った切岸を敵の侵入に備えた中世の防御施設と説明する。一方、名越切通の発掘で石切場ややぐらが見つかっていることは、切通の周辺が防御だけではない多様な性格の場だったことを示す。断面の数値は現代の地形で両側の高まりを示すにとどまり、「岩に囲まれていて入りにくい」と断定できるものではない。山と海は守りに役立つ一方、人と物を通すために道や港を造り、直し続ける必要があった。"
       },
       "layer_ids": [
         "hillshade",
@@ -731,7 +822,13 @@
       ],
       "terrain_mode": "3d",
       "profile_slugs": [
-        "kamakura-ns"
+        "kamakura-ns",
+        "kiridoshi-kobukurozaka-cross-section",
+        "kiridoshi-asaina-cross-section",
+        "kiridoshi-kamegayatsu-cross-section",
+        "kiridoshi-kewaizaka-cross-section",
+        "kiridoshi-daibutsu-cross-section",
+        "kiridoshi-gokurakuji-cross-section"
       ],
       "camera": {
         "center": [
@@ -751,16 +848,20 @@
       "title": "1333年 鎌倉攻め",
       "question": "1333年、鎌倉はどのように攻められたのか。史料と伝承はどう違うのか。",
       "narrative": {
-        "terrain": "稲村崎碑の点は極楽寺切通の点の南西約1 km、鶴岡八幡宮の点の西南西約3.6 kmにある。この章では断面を使わず、3D 表示で、切通の点と海に突き出た岬の位置関係を見る。点はどれも碑や代表点で、1333年の陣や進路を示すものではない。地形は現代のものである。",
-        "evidence": "『太平記』巻10は、5月18日に軍勢が極楽寺切通・巨福呂坂・粧坂の三方から攻め寄せ、21日夜に新田義貞が稲村崎で太刀を海に投じて祈ると潮が引き、干潟を渡って鎌倉に入ったと書く。『梅松論』は、18日に義貞の軍勢が稲村崎を経て前浜の家々を焼き、22日まで山内・袋坂・極楽寺切通などの口で戦いが続いたと書く。稲村崎の波打ち際が急に干潟になった話は「仏神の加護」と人々が言ったこととして出るが、太刀の話は無い。両書とも、5月22日に北条高時らが自害したと記す（場所は『太平記』が東勝寺、『梅松論』が葛西谷）。",
-        "interpretation": "『太平記』は14世紀後半成立とされる軍記物語、『梅松論』は足利方の立場から書かれた歴史書で、場面や日付は確定した事実として扱わない。稲村ヶ崎の徒渉は、史跡の名称（新田義貞徒渉伝説地）と指定時の解説でも伝承として扱われている。東勝寺跡では、発掘で元弘3年に存在したと推定される遺構と火災の痕跡が確認されている（文化遺産オンライン、鎌倉市）。詳しい進軍経路は描かない（仕様書02章）。"
+        "terrain": "稲村崎碑の点は極楽寺切通の点の南西約1 km、鶴岡八幡宮の点の西南西約3.6 kmにある。三方の口の代表点では、現代の DEM5A の横断面で、極楽寺切通は150 m以内の両側に約17 m・約42 m、巨福呂坂は約21 m・約25 m、仮粧坂は約23 m・約27 mの高まりがある。点は碑や代表点で、1333年の陣や進路を示すものではなく、断面も口の周辺の現代の起伏を見る暫定の分析線である。地形は現代のものである。",
+        "evidence": "『太平記』巻10は、5月18日に軍勢を三手に分け、大館宗氏・江田行義を極楽寺の切通、堀口貞満・大島守之を巨福呂坂、義貞・義助を粧坂に向かわせたと書く。一方、州崎古戦場の碑は、堀口貞満・大島守之が州崎口から攻めたとし、『太平記』と攻め口が食い違う。『太平記』は21日夜に新田義貞が稲村崎で太刀を海に投じて祈ると潮が引き、干潟を渡って鎌倉に入ったと書く。『梅松論』は、18日に義貞の軍勢が稲村崎を経て前浜の家々を焼き、22日まで山内・袋坂・極楽寺切通などの口で戦いが続いたと書く。稲村崎の波打ち際が急に干潟になった話は『梅松論』では「仏神の加護」と人々が言ったこととして出るが、『梅松論』に太刀の話は無い。両書とも、5月22日に北条高時らが自害したと記す（場所は『太平記』が東勝寺、『梅松論』が葛西谷）。",
+        "interpretation": "『太平記』は14世紀後半成立とされる軍記物語、『梅松論』は足利方の立場から書かれた歴史書で、場面や日付は確定した事実として扱わない。鎌倉市は仮粧坂を新田義貞の鎌倉攻めの主戦場になった所と説明するが、巨福呂坂の攻め口の食い違いも含め、いずれも軍記と後世の解説による場面である。稲村ヶ崎の徒渉は、史跡の名称（新田義貞徒渉伝説地）と指定時の解説でも伝承として扱われている。東勝寺跡では、発掘で元弘3年に存在したと推定される遺構と火災の痕跡が確認されている（文化遺産オンライン、鎌倉市）。口ごとの戦いの手順や行軍経路は描かない。"
       },
       "layer_ids": [
         "hillshade",
         "sites"
       ],
       "terrain_mode": "3d",
-      "profile_slugs": [],
+      "profile_slugs": [
+        "kiridoshi-gokurakuji-cross-section",
+        "kiridoshi-kobukurozaka-cross-section",
+        "kiridoshi-kewaizaka-cross-section"
+      ],
       "camera": {
         "center": [
           139.54,
@@ -769,7 +870,25 @@
         "zoom": 13.4,
         "pitch": 50.0,
         "bearing": 20.0
-      }
+      },
+      "highlighted_sites": [
+        {
+          "site_slug": "kiridoshi-gokurakuji",
+          "label": "5月18〜21日\n大館宗氏・江田行義（太平記）"
+        },
+        {
+          "site_slug": "kiridoshi-kobukurozaka",
+          "label": "5月18〜22日\n太平記：堀口貞満・大島守之\n碑：州崎口"
+        },
+        {
+          "site_slug": "kiridoshi-kewaizaka",
+          "label": "5月18〜22日\n義貞・義助（太平記）"
+        },
+        {
+          "site_slug": "inamuragasaki-monument",
+          "label": "義貞の徒渉（伝承）\n18日〈梅松論〉／21日夜〈太平記〉"
+        }
+      ]
     },
     {
       "seq": 6,
@@ -1926,6 +2045,242 @@
       "assertion": "山内・六浦などの道路は先年険阻を直したが、いままた土石が埋めているので元のように直すよう命じた",
       "certainty": "confirmed",
       "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-keikan100",
+      "locator": "20 切岸",
+      "assertion": "山腹を垂直に削って人工の崖にした切岸は、切通や掘割と同様、敵の侵入に備える中世の防御施設で、鎌倉は山や海の自然地形を利用してまち全体を城に見立てて造られたといわれる（市の説明）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-nagoe",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-online-nagoe",
+      "locator": "解説（追加指定の経緯）",
+      "assertion": "平成12年度の発掘で、切通周辺の山稜部から中世の平場・堀切・切岸、生産活動を示す石切場、祭祀・葬送に関わるやぐらが多数見つかった",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-asaina",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-keikan100",
+      "locator": "21 朝夷奈切通",
+      "assertion": "市の景観百選は、1240年に北条泰時が鎌倉と六浦を結ぶ道として開削したとし、東国の物資を鎌倉に運ぶ重要なルートで、周囲に平場などの防御施設が残るとする。同じ市の史跡解説（既存 KC-27）は仁治2〜3年（1241〜42）、文化庁は仁治2年4月から泰時の監督で、建長2年6月に補修とする（kunishitei-db 史跡「朝夷奈切通」）。1240年は和暦の仁治元年の議定を指すとみられ、事実の食い違いではない",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "interpretation",
+      "source_slug": "azuma-kokushitaikei-5",
+      "locator": "KC2-70、KC2-78 と既存 KC-84（建長2年6月3日条）",
+      "assertion": "『吾妻鏡』に出る切通・坂の記事は、警固する道筋（1233）、坂の山上での商い（1251）、土石で埋まった道の修理（1250）で、防衛の戦闘の記事は無い。攻防の場としての切通は、14世紀の軍記（1333年）に出る",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kewaizaka",
+      "claim_type": "interpretation",
+      "source_slug": "kunishitei-db",
+      "locator": "史跡「仮粧坂」、解説",
+      "assertion": "鎌倉中心部につながる幹線道路で、元弘3年の鎌倉攻めで新田義貞が幕府軍を破り（『太平記』）、以後もたびたび戦場になった。1995年と2000年度の調査で、山稜部にやぐら群・火葬遺構・切岸・堀切・削平地・石切場跡の遺構が確認された",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "kiridoshi-kewaizaka",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-keikan100",
+      "locator": "22 仮粧坂",
+      "assertion": "武蔵方面と鎌倉を結ぶ重要な出入口で、越えると武蔵大路で市街の中心部に直結するため防衛上特に重視され、新田義貞の鎌倉攻めの主戦場になったと、市は説明する",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "kiridoshi-kobukurozaka-cross-section.json samples",
+      "assertion": "巨福呂坂の代表点の標高は約28 mで、中心から150 m以内の両側の高まりはそれぞれ約21 m・約25 m。向きは現代の DEM5A から機械的に決めた暫定の分析線で、当時の地形ではない",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kiridoshi-kobukurozaka-cross-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "kiridoshi-asaina-cross-section.json samples",
+      "assertion": "朝夷奈切通の代表点の標高は約65 mで、中心から150 m以内の両側の高まりはそれぞれ約37 m・約57 m。向きは現代の DEM5A から機械的に決めた暫定の分析線で、当時の地形ではない",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kiridoshi-asaina-cross-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "kiridoshi-kamegayatsu-cross-section.json samples",
+      "assertion": "亀ヶ谷坂の代表点の標高は約52 mで、中心から150 m以内の両側の高まりはそれぞれ約18 m・約20 m。向きは現代の DEM5A から機械的に決めた暫定の分析線で、当時の地形ではない",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kiridoshi-kamegayatsu-cross-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "kiridoshi-kewaizaka-cross-section.json samples",
+      "assertion": "仮粧坂の代表点の標高は約46 mで、中心から150 m以内の両側の高まりはそれぞれ約23 m・約27 m。向きは現代の DEM5A から機械的に決めた暫定の分析線で、当時の地形ではない",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kiridoshi-kewaizaka-cross-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "kiridoshi-daibutsu-cross-section.json samples",
+      "assertion": "大仏切通の代表点の標高は約55 mで、中心から150 m以内の両側の高まりはそれぞれ約6 m・約18 m。向きは現代の DEM5A から機械的に決めた暫定の分析線で、当時の地形ではない",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kiridoshi-daibutsu-cross-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "kiridoshi-gokurakuji-cross-section.json samples",
+      "assertion": "極楽寺切通の代表点の標高は約13 mで、中心から150 m以内の両側の高まりはそれぞれ約17 m・約42 m。向きは現代の DEM5A から機械的に決めた暫定の分析線で、当時の地形ではない",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kiridoshi-gokurakuji-cross-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "scripts/probe-kiridoshi-cross-sections.ts による調査",
+      "assertion": "名越切通の代表点では、中心に近い両側がそろって高くなる15度方位が見つからず、横断面を作らなかった。点が切通の中心から外れている可能性がある",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "city-development",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a-spec",
+      "locator": "「標高タイルの作成方法と地理院地図で表示される標高値について」表1",
+      "assertion": "DEM5A は航空レーザ測量による5 mメッシュで、標高精度（標準偏差）は格子内に航空レーザ計測点がある場合0.3 m以内、無い場合2.0 m以内とされる",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "gokuraku-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "関戸で軍勢を三手に分け、大館宗氏・江田行義が極楽寺の切通、堀口貞満・大島守之が巨福呂坂、義貞・義助が粧坂から向かったと書く（軍記の記述。既存 KC-90 は5月18日の三方からの攻めを書く）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kobukurozaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "関戸で軍勢を三手に分け、大館宗氏・江田行義が極楽寺の切通、堀口貞満・大島守之が巨福呂坂、義貞・義助が粧坂から向かったと書く（軍記の記述。既存 KC-90 は5月18日の三方からの攻めを書く）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kewaizaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "関戸で軍勢を三手に分け、大館宗氏・江田行義が極楽寺の切通、堀口貞満・大島守之が巨福呂坂、義貞・義助が粧坂から向かったと書く（軍記の記述。既存 KC-90 は5月18日の三方からの攻めを書く）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kobukurozaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「72 赤橋相摸守自害事」",
+      "assertion": "赤橋守時は「州崎」に向かい、一日一夜に65度切り合って、残る兵が三百余騎になり、自害した（巨福呂坂とは書かない）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "gokuraku-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」「74 鎌倉兵火事」「75 大仏貞直並金沢貞将討死事」",
+      "assertion": "大館宗氏は極楽寺の切通へ向かい、本間に討たれたとの報があり、義貞は21日夜に極楽寺坂へ向かった。大仏貞直は「昨日まで二万余騎」で極楽寺の切通を支えて戦い、最後は浜での戦いで兵が減って討死した（軍記の記述。既存 KC-93、106 と同じ巻）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kewaizaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「76 信忍自害事」",
+      "assertion": "普恩寺信忍は粧坂に向かい、昼夜5日間戦って郎従がほとんど討死し、諸方の攻め口が破られたと聞いて自害した（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kobukurozaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "kcn-sisekihi",
+      "locator": "州崎古戦場（suzaki.htm）の建之・碑文・位置欄",
+      "assertion": "昭和31年（1956）3月建立の碑は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃って戦闘60数度の末に自刃したと書く。『太平記』（KC2-94）が堀口・大島を巨福呂坂に向かわせたとするのと、攻め口が食い違う。位置は寺分448付近",
+      "certainty": "disputed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "gokuraku-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "kcn-sisekihi",
+      "locator": "十一人塚（jyuichi.htm）の建之・碑文",
+      "assertion": "昭和6年（1931）建立の碑は、元弘3年5月19日に大館宗氏が極楽寺口で本間山城左衛門に切り込まれ、主従11人が戦死したと書く。『太平記』は日付を書かない",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "gokuraku-front-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "naoj-koyomi-caldb",
+      "locator": "NAOJ（b195, 3-5-21）、（3-5-22）",
+      "assertion": "元弘3年（正慶2年）5月21日＝ユリウス暦1333年7月3日（癸丑）、22日＝7月4日（甲寅）。『太平記』は21日夜と書く",
+      "certainty": "confirmed",
+      "aspect": "date"
     }
   ]
 }

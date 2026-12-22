@@ -405,6 +405,60 @@
       }
     },
     {
+      "slug": "kiridoshi-kobukurozaka-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "巨福呂坂 横断断面",
+        "en": "Kobukurozaka cross-section"
+      }
+    },
+    {
+      "slug": "kiridoshi-asaina-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "朝夷奈切通 横断断面",
+        "en": "Asaina Kiridoshi cross-section"
+      }
+    },
+    {
+      "slug": "kiridoshi-kamegayatsu-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "亀ヶ谷坂 横断断面",
+        "en": "Kamegayatsu-zaka cross-section"
+      }
+    },
+    {
+      "slug": "kiridoshi-kewaizaka-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "仮粧坂 横断断面",
+        "en": "Kewaizaka cross-section"
+      }
+    },
+    {
+      "slug": "kiridoshi-daibutsu-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "大仏切通 横断断面",
+        "en": "Daibutsu Kiridoshi cross-section"
+      }
+    },
+    {
+      "slug": "kiridoshi-gokurakuji-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "極楽寺切通 横断断面",
+        "en": "Gokurakuji Kiridoshi cross-section"
+      }
+    },
+    {
       "slug": "kyoto-ew",
       "region_slug": "kyoto",
       "mode": "cross_section",

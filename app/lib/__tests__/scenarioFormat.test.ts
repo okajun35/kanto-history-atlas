@@ -47,6 +47,7 @@ describe("timelineStepTitle", () => {
     date_precision: "year",
     japanese_date: null,
     site_slug: null,
+    parent_event_slug: null,
     summary: "",
     publish_status: "published",
   } as const satisfies EventSeed;

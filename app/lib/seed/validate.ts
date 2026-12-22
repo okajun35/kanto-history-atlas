@@ -219,6 +219,18 @@ export function validateSeedData(
     if (event.site_slug !== null && !siteSlugs.has(event.site_slug)) {
       add(`${path}.site_slug`, `参照先の史跡 "${event.site_slug}" が存在しません`);
     }
+    if (event.parent_event_slug !== null) {
+      if (!eventSlugs.has(event.parent_event_slug)) {
+        add(`${path}.parent_event_slug`, `参照先の親出来事 "${event.parent_event_slug}" が存在しません`);
+      } else if (event.parent_event_slug === event.slug) {
+        add(`${path}.parent_event_slug`, "出来事は自分自身を親にできません");
+      } else {
+        const parent = eventBySlug.get(event.parent_event_slug);
+        if (event.publish_status === "published" && parent && parent.publish_status !== "published") {
+          add(`${path}.parent_event_slug`, `published の出来事が参照する親出来事 "${event.parent_event_slug}" も published にしてください`);
+        }
+      }
+    }
 
     const precision = event.date_precision;
     const startIsValid = isValidDateForPrecision(event.start_date, precision);
@@ -266,6 +278,19 @@ export function validateSeedData(
       if (site && site.publish_status !== "published") {
         add(`${path}.site_slug`, `published の出来事が参照する史跡 "${event.site_slug}" も published にしてください`);
       }
+    }
+  });
+
+  data.events.forEach((event, index) => {
+    const seen = new Set<string>([event.slug]);
+    let parentSlug = event.parent_event_slug;
+    while (parentSlug !== null) {
+      if (seen.has(parentSlug)) {
+        add(`events[${index}].parent_event_slug`, `出来事 "${event.slug}" の親参照が循環しています`);
+        break;
+      }
+      seen.add(parentSlug);
+      parentSlug = eventBySlug.get(parentSlug)?.parent_event_slug ?? null;
     }
   });
 
@@ -362,6 +387,23 @@ export function validateSeedData(
       if (step.profile_slugs && step.profile_slugs.length > 4) {
         add(`${path}.profile_slugs`, "profile_view が compare の章に指定できる route 断面は 4 本までです");
       }
+    }
+
+    if (step.highlighted_sites) {
+      const seenHighlightedSites = new Set<string>();
+      step.highlighted_sites.forEach((highlightedSite, highlightIndex) => {
+        const highlightPath = `${path}.highlighted_sites[${highlightIndex}]`;
+        if (seenHighlightedSites.has(highlightedSite.site_slug)) {
+          add(`${highlightPath}.site_slug`, `強調する史跡 "${highlightedSite.site_slug}" が重複しています`);
+        }
+        seenHighlightedSites.add(highlightedSite.site_slug);
+        const site = siteBySlug.get(highlightedSite.site_slug);
+        if (!site) {
+          add(`${highlightPath}.site_slug`, `強調する史跡 "${highlightedSite.site_slug}" が存在しません`);
+        } else if ((data.scenario.publish_status ?? "published") === "published" && site.publish_status !== "published") {
+          add(`${highlightPath}.site_slug`, `published のシナリオでは、published の史跡だけを強調できます（"${highlightedSite.site_slug}" は ${site.publish_status}）`);
+        }
+      });
     }
 
     if (step.road_slugs) {

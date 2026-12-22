@@ -50,6 +50,7 @@ function stepChapterJson(step: StepSeed): Record<string, unknown> {
   if (step.profile_view !== undefined) chapter.profile_view = step.profile_view;
   if (step.radial_slug !== undefined) chapter.radial_slug = step.radial_slug;
   if (step.road_slugs !== undefined) chapter.road_slugs = step.road_slugs;
+  if (step.highlighted_sites !== undefined) chapter.highlighted_sites = step.highlighted_sites;
   return chapter;
 }
 
@@ -249,18 +250,33 @@ where hr.scenario_id = (select sc.id from public.scenarios as sc where sc.slug =
   );`);
 
   if (sortedEvents.length > 0) {
-    const rows = sortedEvents.map((event) => [
-      escapeSqlString(event.slug),
-      escapeSqlString(event.title),
-      escapeSqlString(event.start_date),
-      sqlNullableText(event.end_date),
-      escapeSqlString(event.date_precision),
-      sqlNullableText(event.japanese_date),
-      sqlNullableText(event.site_slug),
-      escapeSqlString(event.summary),
-      escapeSqlString(event.publish_status),
-    ]);
-    sections.push(`insert into public.historical_events (slug, scenario_id, title, start_date, end_date, date_precision, japanese_date, site_id, summary, publish_status)
+    const hasEventParents = sortedEvents.some((event) => event.parent_event_slug !== null);
+    const rows = sortedEvents.map((event) => {
+      const row = [
+        escapeSqlString(event.slug),
+        escapeSqlString(event.title),
+        escapeSqlString(event.start_date),
+        sqlNullableText(event.end_date),
+        escapeSqlString(event.date_precision),
+        sqlNullableText(event.japanese_date),
+        sqlNullableText(event.site_slug),
+        escapeSqlString(event.summary),
+        escapeSqlString(event.publish_status),
+      ];
+      if (hasEventParents) row.push(sqlNullableText(event.parent_event_slug));
+      return row;
+    });
+    const insertColumns = hasEventParents
+      ? "slug, scenario_id, title, start_date, end_date, date_precision, japanese_date, site_id, summary, publish_status, parent_event_id"
+      : "slug, scenario_id, title, start_date, end_date, date_precision, japanese_date, site_id, summary, publish_status";
+    const publishStatusSelect = hasEventParents ? "  input.publish_status,\n  cast(null as bigint)" : "  input.publish_status";
+    const inputAliases = hasEventParents
+      ? "slug, title, start_date, end_date, date_precision, japanese_date, site_slug, summary, publish_status, parent_event_slug"
+      : "slug, title, start_date, end_date, date_precision, japanese_date, site_slug, summary, publish_status";
+    const publishStatusUpdate = hasEventParents
+      ? "  publish_status = excluded.publish_status,\n  parent_event_id = excluded.parent_event_id"
+      : "  publish_status = excluded.publish_status";
+    sections.push(`insert into public.historical_events (${insertColumns})
 select
   input.slug,
   sc.id,
@@ -271,10 +287,10 @@ select
   input.japanese_date,
   hs.id,
   input.summary,
-  input.publish_status
+${publishStatusSelect}
 from (values
 ${valuesRows(rows)}
-) as input(slug, title, start_date, end_date, date_precision, japanese_date, site_slug, summary, publish_status)
+) as input(${inputAliases})
 join public.scenarios as sc on sc.slug = ${scenarioSlug}
 left join public.historical_sites as hs on hs.slug = input.site_slug
 on conflict (slug) do update set
@@ -286,7 +302,22 @@ on conflict (slug) do update set
   japanese_date = excluded.japanese_date,
   site_id = excluded.site_id,
   summary = excluded.summary,
-  publish_status = excluded.publish_status;`);
+${publishStatusUpdate};`);
+
+    if (hasEventParents) {
+      const parentRows = sortedEvents.map((event) => [escapeSqlString(event.slug), sqlNullableText(event.parent_event_slug)]);
+      sections.push(`with input(child_slug, parent_slug) as (values
+${valuesRows(parentRows)}
+)
+update public.historical_events as child
+set parent_event_id = parent.id
+from input
+left join public.historical_events as parent
+  on parent.slug = input.parent_slug
+where child.slug = input.child_slug
+  and child.scenario_id = (select sc.id from public.scenarios as sc where sc.slug = ${scenarioSlug})
+  and child.parent_event_id is distinct from parent.id;`);
+    }
   }
 
   sections.push(`with expected_event_slugs(slug) as (

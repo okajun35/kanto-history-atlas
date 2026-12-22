@@ -219,6 +219,7 @@
       "date_precision": "year",
       "japanese_date": "嘉永6年",
       "site_slug": "shinagawa-daiba-3",
+      "parent_event_slug": null,
       "summary": "ペリー来航を受け、幕府は江戸湾防備のため品川沖に台場（砲台）の築造を始めた。工事は翌年にかけて続いた。",
       "publish_status": "published"
     },
@@ -230,6 +231,7 @@
       "date_precision": "day",
       "japanese_date": "嘉永6年6月3日",
       "site_slug": null,
+      "parent_event_slug": null,
       "summary": "ペリーが率いるアメリカ艦隊4隻が浦賀沖に現れ、夕方に投錨した。",
       "publish_status": "published"
     },
@@ -241,6 +243,7 @@
       "date_precision": "day",
       "japanese_date": "嘉永6年6月9日",
       "site_slug": "perry-landing-monument",
+      "parent_event_slug": null,
       "summary": "ペリーが久里浜（記録では Gori-hama）に上陸し、浦賀奉行がアメリカ大統領の国書を受け取った。",
       "publish_status": "published"
     },
@@ -252,6 +255,7 @@
       "date_precision": "day",
       "japanese_date": null,
       "site_slug": null,
+      "parent_event_slug": null,
       "summary": "国書への返答を翌年に受け取ることにして、艦隊は江戸湾を離れた。",
       "publish_status": "published"
     },
@@ -263,6 +267,7 @@
       "date_precision": "day",
       "japanese_date": null,
       "site_slug": null,
+      "parent_event_slug": null,
       "summary": "国書への返答を受け取るため、ペリーの艦隊が再び江戸湾に入り、前回の来航時に「American Anchorage」と名付けた地点に停泊した。",
       "publish_status": "published"
     },
@@ -274,6 +279,7 @@
       "date_precision": "day",
       "japanese_date": null,
       "site_slug": "yokohama-treaty-site",
+      "parent_event_slug": null,
       "summary": "横浜村に設けられた応接所（記録では treaty house）で、ペリーと日本側の全権が条約に調印した。",
       "publish_status": "published"
     }

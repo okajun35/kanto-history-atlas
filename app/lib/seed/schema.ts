@@ -95,6 +95,7 @@ export const eventSchema = z
     date_precision: z.enum(["day", "month", "year"]),
     japanese_date: z.string().nullable().default(null),
     site_slug: slugSchema.nullable(),
+    parent_event_slug: slugSchema.nullable().default(null),
     summary: z.string(),
     publish_status: z.enum(["draft", "published"]),
   })
@@ -146,6 +147,13 @@ export const roadSchema = z
   })
   .strict();
 
+export const stepHighlightedSiteSchema = z
+  .object({
+    site_slug: slugSchema,
+    label: nonEmptyString,
+  })
+  .strict();
+
 export const stepNarrativeSchema = z
   .object({
     terrain: nonEmptyString.optional(),
@@ -169,6 +177,7 @@ export const stepSchema = z
     profile_view: z.enum(["single", "compare"], "profile_view は single または compare にしてください").optional(),
     radial_slug: slugSchema.optional(),
     road_slugs: z.array(slugSchema).optional(),
+    highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
     camera: cameraSchema,
   })
   .strict();

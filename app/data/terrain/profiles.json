@@ -43,6 +43,132 @@
       "sampling_interval_m": 10
     },
     {
+      "slug": "kiridoshi-kobukurozaka-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "巨福呂坂 横断断面",
+        "en": "Kobukurozaka cross-section"
+      },
+      "description": {
+        "ja": "巨福呂坂の代表点を中心に、現代の DEM5A から機械的に決めた方位（90度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+        "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Kobukurozaka, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+      },
+      "keywords": ["切通", "横断面", "鎌倉"],
+      "geometry": [
+        [139.5529031, 35.3275224],
+        [139.5562025, 35.3275224]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
+      "slug": "kiridoshi-asaina-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "朝夷奈切通 横断断面",
+        "en": "Asaina Kiridoshi cross-section"
+      },
+      "description": {
+        "ja": "朝夷奈切通の代表点を中心に、現代の DEM5A から機械的に決めた方位（165度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+        "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Asaina Kiridoshi, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+      },
+      "keywords": ["切通", "横断面", "鎌倉"],
+      "geometry": [
+        [139.5883868, 35.3279473],
+        [139.5892408, 35.3253355]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
+      "slug": "kiridoshi-kamegayatsu-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "亀ヶ谷坂 横断断面",
+        "en": "Kamegayatsu-zaka cross-section"
+      },
+      "description": {
+        "ja": "亀ヶ谷坂の代表点を中心に、現代の DEM5A から機械的に決めた方位（105度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+        "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Kamegayatsu-zaka, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+      },
+      "keywords": ["切通", "横断面", "鎌倉"],
+      "geometry": [
+        [139.5484126, 35.3304467],
+        [139.5515998, 35.3297468]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
+      "slug": "kiridoshi-kewaizaka-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "仮粧坂 横断断面",
+        "en": "Kewaizaka cross-section"
+      },
+      "description": {
+        "ja": "仮粧坂の代表点を中心に、現代の DEM5A から機械的に決めた方位（75度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+        "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Kewaizaka, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+      },
+      "keywords": ["切通", "横断面", "鎌倉"],
+      "geometry": [
+        [139.5434412, 35.325729],
+        [139.5466282, 35.3264289]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
+      "slug": "kiridoshi-daibutsu-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "大仏切通 横断断面",
+        "en": "Daibutsu Kiridoshi cross-section"
+      },
+      "description": {
+        "ja": "大仏切通の代表点を中心に、現代の DEM5A から機械的に決めた方位（150度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+        "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Daibutsu Kiridoshi, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+      },
+      "keywords": ["切通", "横断面", "鎌倉"],
+      "geometry": [
+        [139.5307762, 35.319769],
+        [139.5324258, 35.3174273]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
+      "slug": "kiridoshi-gokurakuji-cross-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "極楽寺切通 横断断面",
+        "en": "Gokurakuji Kiridoshi cross-section"
+      },
+      "description": {
+        "ja": "極楽寺切通の代表点を中心に、現代の DEM5A から機械的に決めた方位（15度）の両側約150 mを結ぶ暫定の分析線です。切通の道筋そのものや当時の地形を示すものではありません。地点の座標は代表点・推定点で、線の向きは現代の地形だけから決めています。",
+        "en": "A provisional analytical line extending about 150 m on both sides of the representative point for Gokurakuji Kiridoshi, with the direction mechanically selected from modern DEM5A. It is not the kiridoshi road itself and does not show the medieval terrain. The site coordinate is a representative or estimated point."
+      },
+      "keywords": ["切通", "横断面", "鎌倉"],
+      "geometry": [
+        [139.5318551, 35.3079363],
+        [139.5327089, 35.3105481]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
       "slug": "kyoto-ew",
       "region_slug": "kyoto",
       "mode": "cross_section",
