@@ -175,6 +175,48 @@ export const sceneBeatRevealSchema = z
   })
   .strict();
 
+export const SCENE_MAP_SIDES = ["attacker", "defender"] as const;
+export const SCENE_MAP_UNIT_STATES = ["advancing", "fighting", "holding", "defeated", "retreated"] as const;
+
+const sceneMapSideSchema = z.enum(SCENE_MAP_SIDES, "side は attacker・defender のいずれかにしてください");
+const sceneMapCoordinateSchema = z.tuple([longitudeSchema, latitudeSchema]);
+
+export const sceneMapMovementSchema = z
+  .object({
+    side: sceneMapSideSchema,
+    label: boundedNonEmptyString(24, "進路の label は 24 字以内にしてください"),
+    coordinates: z
+      .array(sceneMapCoordinateSchema)
+      .min(2, "進路の座標列は 2 点以上にしてください")
+      .max(20, "進路の座標列は 20 点以内にしてください"),
+  })
+  .strict();
+
+export const sceneMapUnitSchema = z
+  .object({
+    side: sceneMapSideSchema,
+    name: boundedNonEmptyString(20, "部隊の name は 20 字以内にしてください"),
+    strength: boundedNonEmptyString(16, "部隊の strength は 16 字以内にしてください").optional(),
+    state: z.enum(SCENE_MAP_UNIT_STATES, "state は advancing・fighting・holding・defeated・retreated のいずれかにしてください"),
+    coordinates: sceneMapCoordinateSchema,
+  })
+  .strict();
+
+export const sceneMapBattleSchema = z
+  .object({
+    coordinates: sceneMapCoordinateSchema,
+    label: boundedNonEmptyString(16, "戦闘の label は 16 字以内にしてください").optional(),
+  })
+  .strict();
+
+export const sceneBeatMapItemsSchema = z
+  .object({
+    movements: z.array(sceneMapMovementSchema).optional(),
+    units: z.array(sceneMapUnitSchema).optional(),
+    battles: z.array(sceneMapBattleSchema).optional(),
+  })
+  .strict();
+
 export const sceneBeatSchema = z
   .object({
     label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
@@ -183,6 +225,7 @@ export const sceneBeatSchema = z
     source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
     camera: cameraSchema,
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
+    map_items: sceneBeatMapItemsSchema.optional(),
     guess: sceneBeatGuessSchema.optional(),
     reveal: sceneBeatRevealSchema.optional(),
   })
@@ -263,6 +306,12 @@ export type StepNarrative = z.output<typeof stepNarrativeSchema>;
 export type StepHighlightedSite = z.output<typeof stepHighlightedSiteSchema>;
 export type SceneBeatGuess = z.output<typeof sceneBeatGuessSchema>;
 export type SceneBeatReveal = z.output<typeof sceneBeatRevealSchema>;
+export type SceneMapSide = z.output<typeof sceneMapSideSchema>;
+export type SceneMapUnitState = z.output<typeof sceneMapUnitSchema>["state"];
+export type SceneMapMovement = z.output<typeof sceneMapMovementSchema>;
+export type SceneMapUnit = z.output<typeof sceneMapUnitSchema>;
+export type SceneMapBattle = z.output<typeof sceneMapBattleSchema>;
+export type SceneBeatMapItems = z.output<typeof sceneBeatMapItemsSchema>;
 export type SceneBeat = z.output<typeof sceneBeatSchema>;
 export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;

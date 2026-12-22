@@ -22,6 +22,10 @@ function loadK3SupplementalBrief(): string {
   return readFileSync(path.resolve(__dirname, "../../../../tmp/k3-supplemental-claims.md"), "utf8");
 }
 
+function loadK4SceneBrief(): string {
+  return readFileSync(path.resolve(__dirname, "../../../../tmp/k4-scene-claims.md"), "utf8");
+}
+
 function loadValidatedKamakura() {
   const regionValidation = validateRegionRegistry(regionsJson);
   if (!regionValidation.ok) throw new Error("regions.json must be valid for kamakura review tests");
@@ -82,6 +86,26 @@ describe("parseKamakuraBrief", () => {
     expect(brief.claims.find((claim) => claim.id === "KC2-94")?.assertion).toContain("大館宗氏・江田行義が極楽寺の切通");
   });
 
+  it("KC4 の11列表を読み、兵数と州崎古戦場の claim を保持する", () => {
+    const brief = parseKamakuraBrief(loadK4SceneBrief());
+
+    expect(brief.claims).toHaveLength(13);
+    expect(brief.claims.find((claim) => claim.id === "KC4-01")).toMatchObject({
+      entityType: "site",
+      entitySlug: "suzaki-battlefield-monument",
+      certainty: "confirmed",
+      claimType: "geographic_observation",
+      aspect: "location",
+    });
+    expect(brief.claims.find((claim) => claim.id === "KC4-10")).toMatchObject({
+      entityType: "step",
+      entitySlug: "fall-1333",
+      certainty: "disputed",
+      claimType: "tradition",
+      aspect: "content",
+    });
+  });
+
   it("OCR のみ・判読に不安・伝承・estimated/disputed を目印として判定できる", () => {
     const brief = parseKamakuraBrief(loadBrief());
     const byId = new Map(brief.claims.map((claim) => [claim.id, claim]));
@@ -96,12 +120,13 @@ describe("parseKamakuraBrief", () => {
 });
 
 describe("matchClaimsToBriefClaims", () => {
-  it("鎌倉シードのすべての claim を assertion から KC/KC2/KC3 番号へ対応付け、未採用の KC2 は警告にしない", () => {
+  it("鎌倉シードのすべての claim を assertion から KC/KC2/KC3/KC4 番号へ対応付け、未採用の KC2 は警告にしない", () => {
     const seed = loadValidatedKamakura();
     const baseBrief = parseKamakuraBrief(loadBrief());
     const brief2 = requireBriefClaims(parseKamakuraBrief(loadBrief2(), { required: false }), KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS);
     const k3Brief = parseKamakuraBrief(loadK3SupplementalBrief());
-    const briefClaims = [...baseBrief.claims, ...brief2.claims, ...k3Brief.claims];
+    const k4Brief = parseKamakuraBrief(loadK4SceneBrief());
+    const briefClaims = [...baseBrief.claims, ...brief2.claims, ...k3Brief.claims, ...k4Brief.claims];
     const result = matchClaimsToBriefClaims(seed.claims, briefClaims);
 
     expect(result.unmatchedClaims).toEqual([]);
@@ -110,6 +135,8 @@ describe("matchClaimsToBriefClaims", () => {
     expect(result.entries.every((entry) => entry.briefClaim !== null)).toBe(true);
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KC2-94")).toBe(true);
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KC3-01")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KC4-01")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KC4-13")).toBe(true);
     for (const id of KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS) {
       const briefClaim = brief2.claims.find((claim) => claim.id === id);
       expect(briefClaim, id).toBeDefined();
@@ -158,6 +185,7 @@ describe("renderScenarioReviewHtml", () => {
         ...baseBrief.claims,
         ...parseKamakuraBrief(loadBrief2(), { required: false }).claims,
         ...parseKamakuraBrief(loadK3SupplementalBrief()).claims,
+        ...parseKamakuraBrief(loadK4SceneBrief()).claims,
       ],
       chapters: baseBrief.chapters,
     };
@@ -188,6 +216,9 @@ describe("renderScenarioReviewHtml", () => {
     expect(fallSection).toContain("大館宗氏・江田行義");
     expect(fallSection).toContain("『太平記』の三方");
     expect(fallSection).toContain("『梅松論』が挙げる口");
+    expect(fallSection).toContain("進路: 攻め手 大館・江田（5点）");
+    expect(fallSection).toContain("部隊: 攻め手 大館宗氏・江田行義 10万余騎 戦う");
+    expect(fallSection).toContain("州崎 [139.5211242, 35.33506365]");
   });
 
   it("ブリーフの無いシナリオでは KC 対応づけの警告を出さない", () => {

@@ -1,5 +1,6 @@
 import { currentSceneBeat, sceneRevealAnswer, type ChapterSceneState } from "@/lib/chapterScene";
 import { CLAIM_TYPE_LABELS } from "@/lib/scenarioFormat";
+import { buildSceneMapItemsA11yText } from "@/lib/sceneMapItems";
 import type { SiteSeed, SourceSeed, StepSeed } from "@/lib/seed/schema";
 
 interface SceneCaptionProps {
@@ -38,6 +39,8 @@ export default function SceneCaption({
   const isLast = state.beatIndex === scene.beats.length - 1;
   const answer = sceneRevealAnswer(step, state);
   const guessedSiteName = state.guessedSiteSlug === null ? null : siteName(state.guessedSiteSlug);
+  const mapItemsA11yText = buildSceneMapItemsA11yText(beat.map_items);
+  const hasUnitStrength = (beat.map_items?.units ?? []).some((unit) => unit.strength !== undefined);
 
   return (
     <aside className="scene-caption" aria-label="章のシーン">
@@ -47,7 +50,15 @@ export default function SceneCaption({
       <div className="scene-caption-text" aria-live="polite">
         <p className="scene-caption-label">{beat.label}</p>
         <p className="scene-caption-claim-type">{CLAIM_TYPE_LABELS[beat.claim_type]}</p>
+        {beat.map_items && (
+          <div className="scene-map-note">
+            <p className="scene-map-note-tag">想定図</p>
+            <p>進路と部隊の位置は、史料の記述をもとにした想定図です。実際の進路や位置ではありません。</p>
+            {hasUnitStrength && <p>兵の数は軍記物語の記述で、実数とは限りません。</p>}
+          </div>
+        )}
         <p className="scene-caption-body">{beat.caption}</p>
+        {mapItemsA11yText && <p className="sr-only">{mapItemsA11yText}</p>}
       </div>
       <p className="scene-caption-sources">出典: {sourceTitles}</p>
 

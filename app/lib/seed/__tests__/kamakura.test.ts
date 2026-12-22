@@ -73,6 +73,7 @@ const coordinateExpectations: Array<[string, string, number]> = [
   ["jufukuji", "kamakura-91-NamePlace.geojson", 35],
   ["wakaejima-monument", "kamakura-_95_monument.geojson", 81],
   ["toshoji-ato", "kamakura-94-Remains.geojson", 0],
+  ["suzaki-battlefield-monument", "kamakura-_95_monument.geojson", 34],
 ];
 
 describe("data/seed/kamakura.json", () => {
@@ -241,19 +242,23 @@ describe("data/seed/kamakura.json", () => {
     expect(step?.narrative?.interpretation).toContain("行軍経路は描かない");
   });
 
-  it("fall-1333 に 7 コマのシーンを持ち、第1コマの予想候補は 8 件である", () => {
+  it("fall-1333 に 11 コマのシーンを持ち、第1コマの予想候補は 8 件である", () => {
     const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
     const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
 
-    expect(step?.scene?.beats).toHaveLength(7);
+    expect(step?.scene?.beats).toHaveLength(11);
     expect(step?.scene?.beats.map((beat) => beat.label)).toEqual([
       "1333年5月",
-      "5月18日 『太平記』",
+      "関戸で三手に分かれる",
+      "5月18日 三方から",
       "5月18〜22日 『梅松論』",
-      "稲村ヶ崎の伝承",
+      "5月18〜19日",
+      "5月21日夜半 稲村ヶ崎",
+      "5月22日 浜の合戦",
       "峰から見下ろす",
-      "5月22日",
+      "5月22日 東勝寺",
+      "数を地形で確かめる",
       "なぜ守りきれなかったのか",
     ]);
     expect(step?.scene?.beats[0].guess?.candidate_site_slugs).toEqual([
@@ -266,8 +271,9 @@ describe("data/seed/kamakura.json", () => {
       "kiridoshi-gokurakuji",
       "inamuragasaki-monument",
     ]);
-    expect(step?.scene?.beats[1].reveal?.label).toBe("『太平記』の三方");
-    expect(step?.scene?.beats[2].reveal?.label).toBe("『梅松論』が挙げる口");
+    expect(step?.scene?.beats[2].reveal?.label).toBe("『太平記』の三方");
+    expect(step?.scene?.beats[3].reveal?.label).toBe("『梅松論』が挙げる口");
+    expect(step?.scene?.beats.filter((beat) => beat.map_items !== undefined)).toHaveLength(8);
   });
 
   it("切通の構造と三方の口の根拠 claim を持つ", () => {

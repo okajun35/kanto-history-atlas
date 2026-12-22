@@ -97,10 +97,10 @@ function testStep(): StepSeed {
   };
 }
 
-function renderCaption(state: ChapterSceneState): string {
+function renderCaption(state: ChapterSceneState, step: StepSeed = testStep()): string {
   return renderToStaticMarkup(
     createElement(SceneCaption, {
-      step: testStep(),
+      step,
       sites,
       sources,
       state,
@@ -149,6 +149,60 @@ describe("SceneCaption", () => {
 
     const noMatch = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: "candidate-b" });
     expect(noMatch).toContain("あなたの予想（第二の候補）は、史料が挙げる口に入っていません。");
+  });
+
+  it("map_items のあるコマでは想定図の札と注記、兵数の注記、読み上げ用一覧を出す", () => {
+    const step = testStep();
+    step.scene!.beats[1].map_items = {
+      movements: [
+        {
+          side: "attacker",
+          label: "検証の進路",
+          coordinates: [
+            [139.5, 35.3],
+            [139.55, 35.3],
+          ],
+        },
+      ],
+      units: [
+        {
+          side: "attacker",
+          name: "大館宗氏・江田行義",
+          strength: "10万余騎",
+          state: "fighting",
+          coordinates: [139.521, 35.3115],
+        },
+      ],
+      battles: [{ coordinates: [139.532, 35.309], label: "検証の戦闘" }],
+    };
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step);
+
+    expect(html).toContain("想定図");
+    expect(html).toContain("進路と部隊の位置は、史料の記述をもとにした想定図です。実際の進路や位置ではありません。");
+    expect(html).toContain("兵の数は軍記物語の記述で、実数とは限りません。");
+    expect(html).toContain("この図の部隊: 攻め手 大館宗氏・江田行義 10万余騎 戦う");
+    expect(html).toContain("sr-only");
+  });
+
+  it("strength の無い部隊だけのコマでは兵数の注記を出さず、map_items の無いコマでは想定図の注記を出さない", () => {
+    const step = testStep();
+    step.scene!.beats[1].map_items = {
+      units: [
+        {
+          side: "defender",
+          name: "検証の部隊",
+          state: "holding",
+          coordinates: [139.521, 35.3115],
+        },
+      ],
+    };
+    const withMapItems = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step);
+    expect(withMapItems).toContain("想定図");
+    expect(withMapItems).not.toContain("兵の数は軍記物語の記述で、実数とは限りません。");
+
+    const withoutMapItems = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null });
+    expect(withoutMapItems).not.toContain("進路と部隊の位置は、史料の記述をもとにした想定図です。実際の進路や位置ではありません。");
+    expect(withoutMapItems).not.toContain("この図の部隊:");
   });
 
   it("第1コマでは前へを無効にし、最後のコマでは次への代わりに解説を読むを出す", () => {

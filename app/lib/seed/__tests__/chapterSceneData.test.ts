@@ -27,6 +27,29 @@ function validScene(): SceneInput {
         camera: { center: [139.71, 35.21], zoom: 13, pitch: 55, bearing: 20 },
         highlighted_sites: [{ site_slug: "first-site", label: "史料の答え" }],
         reveal: { label: "史料が挙げる口" },
+        map_items: {
+          movements: [
+            {
+              side: "attacker",
+              label: "検証の進路",
+              coordinates: [
+                [139.69, 35.2],
+                [139.7, 35.21],
+                [139.71, 35.21],
+              ],
+            },
+          ],
+          units: [
+            {
+              side: "defender",
+              name: "検証の部隊",
+              strength: "2万→60余騎",
+              state: "fighting",
+              coordinates: [139.705, 35.205],
+            },
+          ],
+          battles: [{ coordinates: [139.706, 35.206], label: "検証の戦闘" }],
+        },
       },
       {
         label: "地形を見る",
@@ -264,6 +287,105 @@ describe("chapter scene data", () => {
     expect(
       messages.some((message) => message.startsWith("steps[0].scene.beats[0].guess.candidate_site_slugs[1]") && message.includes("重複")),
     ).toBe(true);
+  });
+
+  it("max_bounds 外の進路・部隊・戦闘の座標をそれぞれ拒否する", () => {
+    const movementInput = inputWithScene();
+    movementInput.steps[0].scene!.beats[1].map_items!.movements![0].coordinates[1] = [141, 35.2];
+    const movementMessages = validationMessages(movementInput);
+    expect(
+      movementMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].map_items.movements[0].coordinates[1]") && message.includes("地図範囲"),
+      ),
+    ).toBe(true);
+
+    const unitInput = inputWithScene();
+    unitInput.steps[0].scene!.beats[1].map_items!.units![0].coordinates = [141, 35.2];
+    const unitMessages = validationMessages(unitInput);
+    expect(
+      unitMessages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.units[0].coordinates") && message.includes("地図範囲")),
+    ).toBe(true);
+
+    const battleInput = inputWithScene();
+    battleInput.steps[0].scene!.beats[1].map_items!.battles![0].coordinates = [141, 35.2];
+    const battleMessages = validationMessages(battleInput);
+    expect(
+      battleMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].map_items.battles[0].coordinates") && message.includes("地図範囲"),
+      ),
+    ).toBe(true);
+  });
+
+  it("1 点だけの進路と 21 点の進路を拒否する", () => {
+    const onePointInput = inputWithScene();
+    onePointInput.steps[0].scene!.beats[1].map_items!.movements![0].coordinates = [[139.7, 35.2]];
+    const onePointMessages = validationMessages(onePointInput);
+    expect(
+      onePointMessages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.movements[0].coordinates") && message.includes("2 点以上")),
+    ).toBe(true);
+
+    const tooManyInput = inputWithScene();
+    tooManyInput.steps[0].scene!.beats[1].map_items!.movements![0].coordinates = Array.from({ length: 21 }, (_, index) => [
+      139.7 + index * 0.001,
+      35.2,
+    ]);
+    const tooManyMessages = validationMessages(tooManyInput);
+    expect(
+      tooManyMessages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.movements[0].coordinates") && message.includes("20 点以内")),
+    ).toBe(true);
+  });
+
+  it("進路の隣り合う同じ点を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].map_items!.movements![0].coordinates = [
+      [139.7, 35.2],
+      [139.7, 35.2],
+      [139.71, 35.21],
+    ];
+    const messages = validationMessages(input);
+    expect(
+      messages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].map_items.movements[0].coordinates[1]") && message.includes("隣接する座標"),
+      ),
+    ).toBe(true);
+  });
+
+  it("空の map_items を拒否する", () => {
+    const emptyObjectInput = inputWithScene();
+    emptyObjectInput.steps[0].scene!.beats[1].map_items = {};
+    const emptyObjectMessages = validationMessages(emptyObjectInput);
+    expect(
+      emptyObjectMessages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items") && message.includes("1 件以上")),
+    ).toBe(true);
+
+    const emptyArraysInput = inputWithScene();
+    emptyArraysInput.steps[0].scene!.beats[1].map_items = { movements: [], units: [], battles: [] };
+    const emptyArraysMessages = validationMessages(emptyArraysInput);
+    expect(
+      emptyArraysMessages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items") && message.includes("1 件以上")),
+    ).toBe(true);
+  });
+
+  it("長すぎる進路 label・部隊 name・strength・戦闘 label を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].map_items!.movements![0].label = "あ".repeat(25);
+    input.steps[0].scene!.beats[1].map_items!.units![0].name = "い".repeat(21);
+    input.steps[0].scene!.beats[1].map_items!.units![0].strength = "う".repeat(17);
+    input.steps[0].scene!.beats[1].map_items!.battles![0].label = "え".repeat(17);
+    const messages = validationMessages(input);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.movements[0].label") && message.includes("24 字以内"))).toBe(true);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.units[0].name") && message.includes("20 字以内"))).toBe(true);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.units[0].strength") && message.includes("16 字以内"))).toBe(true);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.battles[0].label") && message.includes("16 字以内"))).toBe(true);
+  });
+
+  it("不正な side と state を日本語で拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].map_items!.movements![0].side = "east" as never;
+    input.steps[0].scene!.beats[1].map_items!.units![0].state = "waiting" as never;
+    const messages = validationMessages(input);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.movements[0].side") && message.includes("attacker"))).toBe(true);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.units[0].state") && message.includes("advancing"))).toBe(true);
   });
 
   it("公開 JSON に scene を残し、コマだけが参照する出典を sources に含める", () => {

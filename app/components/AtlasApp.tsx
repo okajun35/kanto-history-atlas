@@ -31,6 +31,7 @@ import { useRadialSection } from "@/hooks/useRadialSection";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
+import { useSceneMapItems } from "@/hooks/useSceneMapItems";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
 import { shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
@@ -305,6 +306,14 @@ export default function AtlasApp() {
     selectedRoadSlug,
     onSelectRoad: selectRoad,
     onSelectSceneGuess: selectChapterSceneGuess,
+  });
+
+  useSceneMapItems({
+    mapRef,
+    mapReady,
+    playback,
+    sceneState: chapterSceneState,
+    reducedMotion,
   });
 
   const chapterExplanationScrollPendingRef = useRef(false);

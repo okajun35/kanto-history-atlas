@@ -1,6 +1,7 @@
 import { CLAIM_TYPE_LABELS } from "../scenarioFormat";
+import { SCENE_MAP_SIDE_LABELS, SCENE_MAP_UNIT_STATE_LABELS } from "../sceneMapItems";
 import { eventAndDescendantSlugs } from "../seed/eventHierarchy";
-import type { ClaimSeed, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
+import type { ClaimSeed, SceneBeatMapItems, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
 import { matchClaimsToBriefClaims, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
 
 const CERTAINTY_LABELS: Record<ClaimSeed["certainty"], string> = {
@@ -43,6 +44,24 @@ function formatHighlightedSites(step: SeedData["steps"][number]): string {
   return formatHighlightedSiteList(step.highlighted_sites);
 }
 
+function formatSceneMapItems(mapItems: SceneBeatMapItems | undefined): string {
+  if (!mapItems) return "なし";
+  const sections: string[] = [];
+  const movements = (mapItems.movements ?? []).map(
+    (movement) => `${SCENE_MAP_SIDE_LABELS[movement.side]} ${movement.label}（${movement.coordinates.length}点）`,
+  );
+  if (movements.length > 0) sections.push(`進路: ${movements.join("、")}`);
+  const units = (mapItems.units ?? []).map((unit) =>
+    [SCENE_MAP_SIDE_LABELS[unit.side], unit.name, unit.strength, SCENE_MAP_UNIT_STATE_LABELS[unit.state]]
+      .filter((part) => part !== undefined)
+      .join(" "),
+  );
+  if (units.length > 0) sections.push(`部隊: ${units.join("、")}`);
+  const battles = (mapItems.battles ?? []).map((battle) => `${battle.label ?? "（label なし）"} [${battle.coordinates.join(", ")}]`);
+  if (battles.length > 0) sections.push(`戦闘: ${battles.join("、")}`);
+  return sections.length > 0 ? sections.join(" / ") : "なし";
+}
+
 function formatScene(step: SeedData["steps"][number]): string {
   if (!step.scene) return "（なし）";
   const items = step.scene.beats
@@ -50,6 +69,7 @@ function formatScene(step: SeedData["steps"][number]): string {
       const details = [
         `出典: ${beat.source_slugs.join(", ")}`,
         `強調する史跡: ${formatHighlightedSiteList(beat.highlighted_sites)}`,
+        `map_items: ${formatSceneMapItems(beat.map_items)}`,
         `予想の候補: ${formatList(beat.guess?.candidate_site_slugs)}`,
         `reveal: ${beat.reveal?.label ?? "（なし）"}`,
       ];

@@ -445,6 +445,55 @@ export function validateSeedData(
           validateHighlightedSiteList(beat.highlighted_sites, `${beatPath}.highlighted_sites`);
         }
 
+        if (beat.map_items) {
+          const mapItemsPath = `${beatPath}.map_items`;
+          const movements = beat.map_items.movements ?? [];
+          const units = beat.map_items.units ?? [];
+          const battles = beat.map_items.battles ?? [];
+          if (movements.length + units.length + battles.length === 0) {
+            add(mapItemsPath, "map_items には movements・units・battles のいずれかを 1 件以上指定してください");
+          }
+
+          movements.forEach((movement, movementIndex) => {
+            const movementPath = `${mapItemsPath}.movements[${movementIndex}]`;
+            movement.coordinates.forEach((coordinate, coordinateIndex) => {
+              const coordinatePath = `${movementPath}.coordinates[${coordinateIndex}]`;
+              if (region && !pointInBounds(coordinate, region.max_bounds)) {
+                add(
+                  coordinatePath,
+                  `進路 "${movement.label}" の座標 [${coordinate.join(", ")}] は地域 "${region.slug}" の地図範囲（${formatBounds(region.max_bounds)}）の外です`,
+                );
+              }
+              if (coordinateIndex > 0) {
+                const previous = movement.coordinates[coordinateIndex - 1];
+                if (previous[0] === coordinate[0] && previous[1] === coordinate[1]) {
+                  add(coordinatePath, `進路 "${movement.label}" の隣接する座標が同一です。座標列は重複する隣接点を含めないでください`);
+                }
+              }
+            });
+          });
+
+          units.forEach((unit, unitIndex) => {
+            const unitPath = `${mapItemsPath}.units[${unitIndex}]`;
+            if (region && !pointInBounds(unit.coordinates, region.max_bounds)) {
+              add(
+                `${unitPath}.coordinates`,
+                `部隊 "${unit.name}" の座標 [${unit.coordinates.join(", ")}] は地域 "${region.slug}" の地図範囲（${formatBounds(region.max_bounds)}）の外です`,
+              );
+            }
+          });
+
+          battles.forEach((battle, battleIndex) => {
+            const battlePath = `${mapItemsPath}.battles[${battleIndex}]`;
+            if (region && !pointInBounds(battle.coordinates, region.max_bounds)) {
+              add(
+                `${battlePath}.coordinates`,
+                `戦闘 "${battle.label ?? "（label なし）"}" の座標 [${battle.coordinates.join(", ")}] は地域 "${region.slug}" の地図範囲（${formatBounds(region.max_bounds)}）の外です`,
+              );
+            }
+          });
+        }
+
         if (beat.guess) {
           if (beat.highlighted_sites !== undefined) {
             add(`${beatPath}.guess`, "guess を持つコマには highlighted_sites を指定できません");

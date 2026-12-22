@@ -558,6 +558,16 @@
       "location_basis": "ruins",
       "description": "北条得宗家の氏寺の跡。1333年5月22日に北条高時らが自害した場所とされ、国史跡。発掘で元弘3年に存在したと推定される遺構が確認されている。",
       "publish_status": "draft"
+    },
+    {
+      "slug": "suzaki-battlefield-monument",
+      "name": "州崎古戦場（碑）",
+      "site_type": "monument",
+      "lon": 139.5211242,
+      "lat": 35.33506365,
+      "location_basis": "monument",
+      "description": "1956年建立の碑。碑文は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃ったと書く。『太平記』は、赤橋守時が州崎の敵に向かったと書く。点は碑の位置で、戦場の範囲ではない。",
+      "publish_status": "draft"
     }
   ],
   "events": [
@@ -921,38 +931,234 @@
             }
           },
           {
-            "label": "5月18日 『太平記』",
+            "label": "関戸で三手に分かれる",
             "claim_type": "tradition",
-            "caption": "『太平記』は、軍勢が三手に分かれ、5月18日に極楽寺の切通・巨福呂坂・粧坂の三方から攻め寄せたと書く。14世紀後半に成立したとされる軍記物語の記述である。",
+            "caption": "『太平記』は、関戸に一日とどまって着到を付けると六十万七千余騎と記され、ここで三手に分かれて鎌倉へ向かったと書く。数は軍記物語の記述で、そのまま実数とは受け取れない。",
             "source_slugs": [
               "taiheiki-10-wikisource",
               "naa-taiheiki-kaisetsu"
             ],
             "camera": {
               "center": [
-                139.543,
-                35.32
+                139.52,
+                35.335
               ],
-              "zoom": 13.9,
+              "zoom": 11.8,
+              "pitch": 45,
+              "bearing": 0
+            },
+            "map_items": {
+              "units": [
+                {
+                  "side": "attacker",
+                  "name": "新田方（関戸から）",
+                  "strength": "60万7千余騎",
+                  "state": "advancing",
+                  "coordinates": [
+                    139.505,
+                    35.372
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "label": "5月18日 三方から",
+            "claim_type": "tradition",
+            "caption": "『太平記』は、18日に三方から寄せ、巳刻から終日終夜戦ったと書く。鎌倉方も三手に分かれて粧坂と極楽寺の切通を固め、州崎の敵に向かい、十万騎を弱い方へ回すため町に残した。",
+            "source_slugs": [
+              "taiheiki-10-wikisource"
+            ],
+            "camera": {
+              "center": [
+                139.538,
+                35.323
+              ],
+              "zoom": 13.3,
               "pitch": 55,
               "bearing": -20
             },
             "highlighted_sites": [
               {
                 "site_slug": "kiridoshi-gokurakuji",
-                "label": "大館宗氏・江田行義"
+                "label": "攻め口"
               },
               {
                 "site_slug": "kiridoshi-kobukurozaka",
-                "label": "堀口貞満・大島守之"
+                "label": "攻め口"
               },
               {
                 "site_slug": "kiridoshi-kewaizaka",
-                "label": "義貞・義助"
+                "label": "攻め口"
               }
             ],
             "reveal": {
               "label": "『太平記』の三方"
+            },
+            "map_items": {
+              "movements": [
+                {
+                  "side": "attacker",
+                  "label": "大館・江田",
+                  "coordinates": [
+                    [
+                      139.47,
+                      35.372
+                    ],
+                    [
+                      139.487,
+                      35.345
+                    ],
+                    [
+                      139.497,
+                      35.316
+                    ],
+                    [
+                      139.515,
+                      35.309
+                    ],
+                    [
+                      139.528,
+                      35.3095
+                    ]
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "label": "堀口・大島",
+                  "coordinates": [
+                    [
+                      139.522,
+                      35.385
+                    ],
+                    [
+                      139.541,
+                      35.352
+                    ],
+                    [
+                      139.5535,
+                      35.3315
+                    ]
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "label": "義貞・義助",
+                  "coordinates": [
+                    [
+                      139.492,
+                      35.385
+                    ],
+                    [
+                      139.512,
+                      35.352
+                    ],
+                    [
+                      139.534,
+                      35.334
+                    ],
+                    [
+                      139.5428,
+                      35.3285
+                    ]
+                  ]
+                }
+              ],
+              "units": [
+                {
+                  "side": "attacker",
+                  "name": "大館宗氏・江田行義",
+                  "strength": "10万余騎",
+                  "state": "fighting",
+                  "coordinates": [
+                    139.521,
+                    35.3115
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "name": "堀口貞満・大島守之",
+                  "strength": "10万余騎",
+                  "state": "advancing",
+                  "coordinates": [
+                    139.552,
+                    35.3345
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "name": "新田義貞・脇屋義助",
+                  "strength": "50万7千余騎",
+                  "state": "fighting",
+                  "coordinates": [
+                    139.536,
+                    35.3335
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "大仏貞直",
+                  "strength": "5万余騎",
+                  "state": "holding",
+                  "coordinates": [
+                    139.5375,
+                    35.3115
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "金沢越後左近太夫将監",
+                  "strength": "3万余騎",
+                  "state": "holding",
+                  "coordinates": [
+                    139.5485,
+                    35.3232
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "赤橋守時",
+                  "strength": "6万余騎",
+                  "state": "fighting",
+                  "coordinates": [
+                    139.5255,
+                    35.333
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "国々の兵（町に残す）",
+                  "strength": "10万騎",
+                  "state": "holding",
+                  "coordinates": [
+                    139.5535,
+                    35.3165
+                  ]
+                }
+              ],
+              "battles": [
+                {
+                  "coordinates": [
+                    139.532282,
+                    35.3092422
+                  ],
+                  "label": "極楽寺の切通"
+                },
+                {
+                  "coordinates": [
+                    139.5450347,
+                    35.32607895
+                  ],
+                  "label": "粧坂"
+                },
+                {
+                  "coordinates": [
+                    139.5211242,
+                    35.33506365
+                  ],
+                  "label": "州崎"
+                }
+              ]
             }
           },
           {
@@ -965,8 +1171,8 @@
             ],
             "camera": {
               "center": [
-                139.538,
-                35.315
+                139.53,
+                35.302
               ],
               "zoom": 13.5,
               "pitch": 55,
@@ -988,14 +1194,167 @@
             ],
             "reveal": {
               "label": "『梅松論』が挙げる口"
+            },
+            "map_items": {
+              "movements": [
+                {
+                  "side": "attacker",
+                  "label": "義貞の勢（梅松論）",
+                  "coordinates": [
+                    [
+                      139.497,
+                      35.309
+                    ],
+                    [
+                      139.512,
+                      35.3035
+                    ],
+                    [
+                      139.5245,
+                      35.301
+                    ],
+                    [
+                      139.533,
+                      35.3035
+                    ],
+                    [
+                      139.54,
+                      35.3075
+                    ]
+                  ]
+                }
+              ],
+              "battles": [
+                {
+                  "coordinates": [
+                    139.5545528,
+                    35.32752241
+                  ],
+                  "label": "袋坂"
+                },
+                {
+                  "coordinates": [
+                    139.532282,
+                    35.3092422
+                  ],
+                  "label": "極楽寺の切通"
+                }
+              ]
             }
           },
           {
-            "label": "稲村ヶ崎の伝承",
+            "label": "5月18〜19日",
             "claim_type": "tradition",
-            "caption": "『梅松論』は、稲村崎の波打際は石が高く道が細かったが、にわかに潮が干て干潟になったと書く。『太平記』は、21日夜に義貞が太刀を海に投じて祈ると潮が引いたとする。史跡の名称も「新田義貞徒渉伝説地」で、伝承として扱われている。",
+            "caption": "『太平記』は、州崎で赤橋守時が一日一夜に六十五度切り合い、数万騎が三百余騎になって自害し、18日の晩に州崎が一番に破れたと書く。19日には極楽寺口で大館宗氏が討たれ、その勢は腰越まで退いた。",
             "source_slugs": [
-              "baishoron-gunsho-13",
+              "taiheiki-10-wikisource"
+            ],
+            "camera": {
+              "center": [
+                139.53,
+                35.323
+              ],
+              "zoom": 13.4,
+              "pitch": 55,
+              "bearing": -25
+            },
+            "highlighted_sites": [
+              {
+                "site_slug": "suzaki-battlefield-monument",
+                "label": "18日晩 最初に破れる"
+              },
+              {
+                "site_slug": "kiridoshi-gokurakuji",
+                "label": "19日 大館宗氏 討死"
+              }
+            ],
+            "map_items": {
+              "movements": [
+                {
+                  "side": "attacker",
+                  "label": "山内へ",
+                  "coordinates": [
+                    [
+                      139.5255,
+                      35.3345
+                    ],
+                    [
+                      139.539,
+                      35.3385
+                    ],
+                    [
+                      139.55,
+                      35.3375
+                    ]
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "label": "腰越へ退く",
+                  "coordinates": [
+                    [
+                      139.521,
+                      35.3105
+                    ],
+                    [
+                      139.507,
+                      35.3105
+                    ],
+                    [
+                      139.497,
+                      35.3095
+                    ]
+                  ]
+                }
+              ],
+              "units": [
+                {
+                  "side": "defender",
+                  "name": "赤橋守時",
+                  "strength": "数万騎→300余騎",
+                  "state": "defeated",
+                  "coordinates": [
+                    139.5255,
+                    35.333
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "name": "大館宗氏の勢",
+                  "strength": "3万余騎",
+                  "state": "retreated",
+                  "coordinates": [
+                    139.499,
+                    35.311
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "大仏貞直",
+                  "strength": "極楽寺口を守る",
+                  "state": "holding",
+                  "coordinates": [
+                    139.5375,
+                    35.3115
+                  ]
+                }
+              ],
+              "battles": [
+                {
+                  "coordinates": [
+                    139.5450347,
+                    35.32607895
+                  ],
+                  "label": "粧坂"
+                }
+              ]
+            }
+          },
+          {
+            "label": "5月21日夜半 稲村ヶ崎",
+            "claim_type": "tradition",
+            "caption": "『太平記』は、義貞が万余騎を率いて片瀬・腰越を回り極楽寺坂に臨み、太刀を海に投じて祈ると稲村崎が干上がり、六万余騎が遠干潟を駆け通って鎌倉中へ入ったと書く。史跡の名称も「新田義貞徒渉伝説地」で、伝承として扱われている。",
+            "source_slugs": [
               "taiheiki-10-wikisource",
               "bunka-online-inamuragasaki"
             ],
@@ -1004,7 +1363,7 @@
                 139.527,
                 35.305
               ],
-              "zoom": 15,
+              "zoom": 15.0,
               "pitch": 65,
               "bearing": 70
             },
@@ -1013,7 +1372,149 @@
                 "site_slug": "inamuragasaki-monument",
                 "label": "徒渉の伝承"
               }
-            ]
+            ],
+            "map_items": {
+              "movements": [
+                {
+                  "side": "attacker",
+                  "label": "六万余騎（太平記）",
+                  "coordinates": [
+                    [
+                      139.497,
+                      35.309
+                    ],
+                    [
+                      139.512,
+                      35.3035
+                    ],
+                    [
+                      139.5245,
+                      35.3008
+                    ],
+                    [
+                      139.533,
+                      35.303
+                    ],
+                    [
+                      139.54,
+                      35.307
+                    ]
+                  ]
+                }
+              ],
+              "units": [
+                {
+                  "side": "attacker",
+                  "name": "新田義貞",
+                  "strength": "6万余騎",
+                  "state": "advancing",
+                  "coordinates": [
+                    139.54,
+                    35.3075
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "大仏貞直",
+                  "strength": "2万余騎",
+                  "state": "holding",
+                  "coordinates": [
+                    139.5375,
+                    35.3115
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "label": "5月22日 浜の合戦",
+            "claim_type": "tradition",
+            "caption": "『太平記』は、大仏貞直が昨日まで二万余騎で極楽寺の切通を支えたが、浜の合戦で三百余騎に減り、最後は六十余騎で討死したと書く。粧坂の普恩寺信忍も五日の合戦で二十余騎となり、攻め口が皆破れたと聞いて自害した。",
+            "source_slugs": [
+              "taiheiki-10-wikisource"
+            ],
+            "camera": {
+              "center": [
+                139.545,
+                35.316
+              ],
+              "zoom": 13.7,
+              "pitch": 55,
+              "bearing": 10
+            },
+            "highlighted_sites": [
+              {
+                "site_slug": "kiridoshi-gokurakuji",
+                "label": "大仏貞直 討死"
+              },
+              {
+                "site_slug": "kiridoshi-kewaizaka",
+                "label": "普恩寺信忍 自害"
+              }
+            ],
+            "map_items": {
+              "movements": [
+                {
+                  "side": "attacker",
+                  "label": "鎌倉中へ",
+                  "coordinates": [
+                    [
+                      139.54,
+                      35.3075
+                    ],
+                    [
+                      139.548,
+                      35.3125
+                    ],
+                    [
+                      139.5525,
+                      35.3175
+                    ]
+                  ]
+                }
+              ],
+              "units": [
+                {
+                  "side": "defender",
+                  "name": "大仏貞直",
+                  "strength": "2万→60余騎",
+                  "state": "defeated",
+                  "coordinates": [
+                    139.5375,
+                    35.3115
+                  ]
+                },
+                {
+                  "side": "defender",
+                  "name": "普恩寺信忍",
+                  "strength": "20余騎",
+                  "state": "defeated",
+                  "coordinates": [
+                    139.5485,
+                    35.3232
+                  ]
+                },
+                {
+                  "side": "attacker",
+                  "name": "新田方",
+                  "strength": "浜から町へ",
+                  "state": "advancing",
+                  "coordinates": [
+                    139.544,
+                    35.3095
+                  ]
+                }
+              ],
+              "battles": [
+                {
+                  "coordinates": [
+                    139.54,
+                    35.3085
+                  ],
+                  "label": "浜の合戦"
+                }
+              ]
+            }
           },
           {
             "label": "峰から見下ろす",
@@ -1033,7 +1534,7 @@
             }
           },
           {
-            "label": "5月22日",
+            "label": "5月22日 東勝寺",
             "claim_type": "historical_fact",
             "caption": "5月22日、北条高時ら北条一門が自害し、鎌倉幕府は滅びた（鎌倉市の解説）。場所を『太平記』は東勝寺、『梅松論』は葛西谷と書く。東勝寺跡は葛西ケ谷の谷戸にあり、発掘で火災の痕跡が見つかっている。",
             "source_slugs": [
@@ -1057,13 +1558,60 @@
                 "site_slug": "toshoji-ato",
                 "label": "北条高時ら自害"
               }
-            ]
+            ],
+            "map_items": {
+              "units": [
+                {
+                  "side": "defender",
+                  "name": "北条高時",
+                  "strength": "千余騎（太平記）",
+                  "state": "defeated",
+                  "coordinates": [
+                    139.56,
+                    35.3198
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "label": "数を地形で確かめる",
+            "claim_type": "geographic_observation",
+            "caption": "『太平記』は新田方を六十万七千余騎と書く。東西断面で見ると、町の標高15 m以下の低地の幅は約0.8 km（現代の DEM10B）。軍記物語の数を、この谷の広さと見比べてみよう。",
+            "source_slugs": [
+              "taiheiki-10-wikisource",
+              "gsi-dem10b"
+            ],
+            "camera": {
+              "center": [
+                139.553,
+                35.311
+              ],
+              "zoom": 14.0,
+              "pitch": 60,
+              "bearing": 0
+            },
+            "map_items": {
+              "units": [
+                {
+                  "side": "attacker",
+                  "name": "新田方（太平記の数）",
+                  "strength": "60万7千余騎",
+                  "state": "advancing",
+                  "coordinates": [
+                    139.553,
+                    35.318
+                  ]
+                }
+              ]
+            }
           },
           {
             "label": "なぜ守りきれなかったのか",
             "claim_type": "interpretation",
-            "caption": "鎌倉市は、幕府の滅亡を、後醍醐天皇の呼びかけ、足利尊氏の離反、関東での新田義貞らの挙兵が重なった結果として説明する。峰と口を押さえるほどの軍勢が集まったとき、山と海の守りは町を守りきれなかった。",
+            "caption": "『太平記』の筋では、州崎は初日に破れたが、粧坂と極楽寺の切通は数日もちこたえ、極楽寺口は海沿いを回り込まれて崩れた。鎌倉市は、幕府の滅亡を、後醍醐天皇の呼びかけ、足利尊氏の離反、新田義貞らの挙兵が重なった結果として説明する。",
             "source_slugs": [
+              "taiheiki-10-wikisource",
               "kamakura-city-metsubou-2024"
             ],
             "camera": {
@@ -1071,7 +1619,7 @@
                 139.555,
                 35.322
               ],
-              "zoom": 13,
+              "zoom": 13.0,
               "pitch": 60,
               "bearing": 170
             }
@@ -2470,6 +3018,136 @@
       "assertion": "元弘3年（正慶2年）5月21日＝ユリウス暦1333年7月3日（癸丑）、22日＝7月4日（甲寅）。『太平記』は21日夜と書く",
       "certainty": "confirmed",
       "aspect": "date"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "suzaki-battlefield-monument",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-navimap-monument",
+      "locator": "_95_monument.geojson features[34] name=州崎古戦場",
+      "assertion": "史跡碑「州崎古戦場」の座標は 139.5211242, 35.33506365",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "suzaki-battlefield-monument",
+      "claim_type": "historical_fact",
+      "source_slug": "kcn-sisekihi",
+      "locator": "州崎古戦場（suzaki.htm）の建之・位置欄",
+      "assertion": "州崎古戦場の碑は昭和31年（1956）3月建立で、位置は寺分448付近",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "関戸に一日逗留して軍勢の着到を付けると六十万七千余騎と記され、ここで勢を三手に分けた（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "三手の勢は、大館宗氏・江田行義の十万余騎が極楽寺の切通、堀口貞満・大島守之の十万余騎が巨福呂坂、義貞・義助の五十万七千余騎が粧坂へ向かった（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "鎌倉方も三手に分かれ、金沢越後左近太夫将監らの三万余騎が粧坂、大仏貞直の五万余騎が極楽寺の切通を固め、赤橋守時（本文は盛時）の六万余騎が州崎の敵に向かい、国々の兵十万騎を弱い方へ向けるため鎌倉中に残した（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "5月18日卯刻に村岡・藤沢・片瀬・腰越・十間坂など五十余か所に火を懸けて三方から寄せ、同日巳刻から終日終夜戦った（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「72 赤橋相摸守自害事」",
+      "assertion": "18日の晩ほどに州崎が一番に破れ、義貞方は山内まで入った（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「72 赤橋相摸守自害事」",
+      "assertion": "5月19日早朝、極楽寺の切通が破れたと聞いた本間山城左衛門が百余人で大館宗氏の三万余騎に懸け入り、腰越まで退かせた。宗氏は本間の郎等と組み合って差し違えた（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "義貞は逞兵万余騎を率いて、21日の夜半ごろ片瀬・腰越を回り、極楽寺坂に臨んだ（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "稲村崎が干上がると、越後・上野・武蔵・相摸の軍勢六万余騎が一手となって遠干潟を駆け通り、鎌倉中に乱入した（軍記の記述）",
+      "certainty": "disputed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「75 大仏貞直並金沢貞将討死事」",
+      "assertion": "大仏貞直は昨日まで二万余騎で極楽寺の切通を支えたが、今朝の浜の合戦で三百余騎に討ち減らされ、最後は六十余騎となって脇屋義助の陣に駆け入り討死した（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「76 信忍自害事」",
+      "assertion": "普恩寺信忍は粧坂に向かい、夜昼五日の合戦で郎従がことごとく討死して二十余騎が残り、諸方の攻め口が皆破れたと聞いて自害した（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「74 鎌倉兵火事」",
+      "assertion": "火が相摸入道の屋形近くに懸かると、高時は千余騎で葛西が谷に引きこもり、諸大将の兵は東勝寺に満ちた（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
     }
   ]
 }
