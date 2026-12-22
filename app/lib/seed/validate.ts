@@ -300,6 +300,26 @@ export function validateSeedData(
     add("steps", `seq は 1 から始まる連番にしてください（現在: ${sortedSeqs.join(", ")}）`);
   }
 
+  const validateHighlightedSiteList = (
+    highlightedSites: NonNullable<SeedData["steps"][number]["highlighted_sites"]>,
+    basePath: string,
+  ): void => {
+    const seenHighlightedSites = new Set<string>();
+    highlightedSites.forEach((highlightedSite, highlightIndex) => {
+      const highlightPath = `${basePath}[${highlightIndex}]`;
+      if (seenHighlightedSites.has(highlightedSite.site_slug)) {
+        add(`${highlightPath}.site_slug`, `強調する史跡 "${highlightedSite.site_slug}" が重複しています`);
+      }
+      seenHighlightedSites.add(highlightedSite.site_slug);
+      const site = siteBySlug.get(highlightedSite.site_slug);
+      if (!site) {
+        add(`${highlightPath}.site_slug`, `強調する史跡 "${highlightedSite.site_slug}" が存在しません`);
+      } else if ((data.scenario.publish_status ?? "published") === "published" && site.publish_status !== "published") {
+        add(`${highlightPath}.site_slug`, `published のシナリオでは、published の史跡だけを強調できます（"${highlightedSite.site_slug}" は ${site.publish_status}）`);
+      }
+    });
+  };
+
   const seenSeqs = new Set<number>();
   const seenStepSlugs = new Map<string, number>();
   data.steps.forEach((step, index) => {
@@ -390,18 +410,75 @@ export function validateSeedData(
     }
 
     if (step.highlighted_sites) {
-      const seenHighlightedSites = new Set<string>();
-      step.highlighted_sites.forEach((highlightedSite, highlightIndex) => {
-        const highlightPath = `${path}.highlighted_sites[${highlightIndex}]`;
-        if (seenHighlightedSites.has(highlightedSite.site_slug)) {
-          add(`${highlightPath}.site_slug`, `強調する史跡 "${highlightedSite.site_slug}" が重複しています`);
+      validateHighlightedSiteList(step.highlighted_sites, `${path}.highlighted_sites`);
+    }
+
+    if (step.scene) {
+      const scenePath = `${path}.scene`;
+      const guessBeatIndexes = step.scene.beats.flatMap((beat, beatIndex) => (beat.guess ? [beatIndex] : []));
+      for (const guessBeatIndex of guessBeatIndexes.slice(1)) {
+        add(`${scenePath}.beats[${guessBeatIndex}].guess`, "guess を持つコマはシーン内で 1 件までです");
+      }
+
+      step.scene.beats.forEach((beat, beatIndex) => {
+        const beatPath = `${scenePath}.beats[${beatIndex}]`;
+        if (region && !pointInBounds(beat.camera.center, region.max_bounds)) {
+          add(
+            `${beatPath}.camera.center`,
+            `${beatPath} の camera の中心 [${beat.camera.center.join(", ")}] は地域 "${region.slug}" の地図範囲（${formatBounds(region.max_bounds)}）の外です`,
+          );
         }
-        seenHighlightedSites.add(highlightedSite.site_slug);
-        const site = siteBySlug.get(highlightedSite.site_slug);
-        if (!site) {
-          add(`${highlightPath}.site_slug`, `強調する史跡 "${highlightedSite.site_slug}" が存在しません`);
-        } else if ((data.scenario.publish_status ?? "published") === "published" && site.publish_status !== "published") {
-          add(`${highlightPath}.site_slug`, `published のシナリオでは、published の史跡だけを強調できます（"${highlightedSite.site_slug}" は ${site.publish_status}）`);
+
+        const seenBeatSourceSlugs = new Set<string>();
+        beat.source_slugs.forEach((sourceSlug, sourceIndex) => {
+          const sourcePath = `${beatPath}.source_slugs[${sourceIndex}]`;
+          if (seenBeatSourceSlugs.has(sourceSlug)) {
+            add(sourcePath, `コマの出典 "${sourceSlug}" が重複しています`);
+          }
+          seenBeatSourceSlugs.add(sourceSlug);
+          if (!sourceSlugs.has(sourceSlug)) {
+            add(sourcePath, `コマが参照する出典 "${sourceSlug}" が存在しません`);
+          }
+        });
+
+        if (beat.highlighted_sites) {
+          validateHighlightedSiteList(beat.highlighted_sites, `${beatPath}.highlighted_sites`);
+        }
+
+        if (beat.guess) {
+          if (beat.highlighted_sites !== undefined) {
+            add(`${beatPath}.guess`, "guess を持つコマには highlighted_sites を指定できません");
+          }
+          if (beat.reveal !== undefined) {
+            add(`${beatPath}.guess`, "guess を持つコマには reveal を指定できません");
+          }
+          const seenCandidateSlugs = new Set<string>();
+          beat.guess.candidate_site_slugs.forEach((siteSlug, candidateIndex) => {
+            const candidatePath = `${beatPath}.guess.candidate_site_slugs[${candidateIndex}]`;
+            if (seenCandidateSlugs.has(siteSlug)) {
+              add(candidatePath, `予想の候補 "${siteSlug}" が重複しています`);
+            }
+            seenCandidateSlugs.add(siteSlug);
+            const site = siteBySlug.get(siteSlug);
+            if (!site) {
+              add(candidatePath, `予想の候補 "${siteSlug}" が存在しません`);
+            } else if ((data.scenario.publish_status ?? "published") === "published" && site.publish_status !== "published") {
+              add(candidatePath, `published のシナリオでは、published の史跡だけを予想の候補にできます（"${siteSlug}" は ${site.publish_status}）`);
+            }
+          });
+        }
+
+        if (beat.reveal) {
+          if (!guessBeatIndexes.some((guessBeatIndex) => guessBeatIndex < beatIndex)) {
+            add(`${beatPath}.reveal`, "reveal を持つコマより前に guess のコマが必要です");
+          }
+          if ((beat.highlighted_sites ?? []).length === 0) {
+            add(`${beatPath}.reveal`, "reveal を持つコマには highlighted_sites を 1 件以上指定してください");
+          }
+        }
+
+        if (beat.claim_type === "geographic_observation" && !beat.source_slugs.some((sourceSlug) => sourceBySlug.get(sourceSlug)?.kind === "dataset")) {
+          add(`${beatPath}.source_slugs`, "claim_type が geographic_observation のコマには kind が dataset の出典を 1 件以上含めてください");
         }
       });
     }

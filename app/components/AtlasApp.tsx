@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import CommandForm from "@/components/atlas/CommandForm";
 import ElevationTintLegend from "@/components/atlas/ElevationTintLegend";
@@ -16,10 +16,12 @@ import ElevationProfile from "@/components/ElevationProfile";
 import RadialSection from "@/components/RadialSection";
 import RoadComparison from "@/components/RoadComparison";
 import ScenarioPanel from "@/components/ScenarioPanel";
+import SceneCaption from "@/components/atlas/SceneCaption";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
 import { useAtlasMap } from "@/hooks/useAtlasMap";
 import { useChapterDisplay } from "@/hooks/useChapterDisplay";
+import { useChapterScene } from "@/hooks/useChapterScene";
 import { useAtlasRegistry } from "@/hooks/useAtlasRegistry";
 import { useElevationProfile, useElevationProfiles } from "@/hooks/useElevationProfile";
 import { useProfileLinesMapSync } from "@/hooks/useProfileLinesMapSync";
@@ -240,18 +242,6 @@ export default function AtlasApp() {
     includeHistoricalRoadDatasetAttribution,
   });
 
-  useScenarioMapSync({
-    mapRef,
-    mapReady,
-    region,
-    layers,
-    scenario,
-    playback,
-    playerRef,
-    selectedRoadSlug,
-    onSelectRoad: selectRoad,
-  });
-
   const handleDemFailure = useCallback(() => {
     setTerrainModeState("2d");
     setTerrainFeedback(
@@ -275,7 +265,7 @@ export default function AtlasApp() {
     onDemFailure: handleDemFailure,
   });
 
-  const applyChapterDisplay = useChapterDisplay({
+  const { applyChapterDisplay, requestCamera } = useChapterDisplay({
     playback,
     region,
     layers,
@@ -288,6 +278,46 @@ export default function AtlasApp() {
     showElevationComparison: applyElevationComparisonSelection,
     showRadialSection: applyRadialSectionSelection,
   });
+
+  const {
+    sceneState: chapterSceneState,
+    startScene: startChapterScenePlayback,
+    closeScene: closeChapterScene,
+    goToNextBeat: goToNextChapterSceneBeat,
+    goToPrevBeat: goToPrevChapterSceneBeat,
+    selectGuess: selectChapterSceneGuess,
+  } = useChapterScene({
+    playback,
+    playerRef,
+    mapReady,
+    requestCamera,
+  });
+
+  useScenarioMapSync({
+    mapRef,
+    mapReady,
+    region,
+    layers,
+    scenario,
+    playback,
+    playerRef,
+    sceneState: chapterSceneState,
+    selectedRoadSlug,
+    onSelectRoad: selectRoad,
+    onSelectSceneGuess: selectChapterSceneGuess,
+  });
+
+  const chapterExplanationScrollPendingRef = useRef(false);
+  const finishChapterScene = useCallback(() => {
+    chapterExplanationScrollPendingRef.current = true;
+    closeChapterScene();
+  }, [closeChapterScene]);
+
+  useEffect(() => {
+    if (chapterSceneState || !chapterExplanationScrollPendingRef.current) return;
+    chapterExplanationScrollPendingRef.current = false;
+    document.getElementById("chapter-explanation")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }, [chapterSceneState, reducedMotion]);
 
   const {
     radial: radialSection,
@@ -424,7 +454,7 @@ export default function AtlasApp() {
     activeProfileSlug && profileHighlight?.profileSlug === activeProfileSlug ? profileHighlight.sampleIndex : null;
 
   return (
-    <main className="atlas-shell">
+    <main className={chapterSceneState ? "atlas-shell scene-active" : "atlas-shell"}>
       {selection?.draftData === true && (
         <div className="draft-banner" role="status">
           下書き（確認前）
@@ -432,6 +462,19 @@ export default function AtlasApp() {
       )}
       <div ref={containerRef} className="map-container" aria-label={`${region?.name.ja ?? "地域"}の歴史地図`} />
       <TerrainModeBadge mode={terrainMode} exaggeration={terrainExaggeration} />
+      {scenario && playback && chapterSceneState && (
+        <SceneCaption
+          step={playback.currentStep}
+          sites={scenario.sites}
+          sources={scenario.sources}
+          state={chapterSceneState}
+          onPrev={goToPrevChapterSceneBeat}
+          onNext={goToNextChapterSceneBeat}
+          onClose={closeChapterScene}
+          onFinish={finishChapterScene}
+          onSelectGuess={selectChapterSceneGuess}
+        />
+      )}
       <section className="control-panel" aria-labelledby="atlas-title">
         <div>
           <p className="eyebrow">地形から歴史を読み解く</p>
@@ -555,6 +598,7 @@ export default function AtlasApp() {
           onShowRadialSection={selectRadialSection}
           selectedRoadSlug={selectedRoadSlug}
           onClearRoadSelection={clearRoadSelection}
+          onStartScene={startChapterScenePlayback}
         />
       )}
       {playback && (

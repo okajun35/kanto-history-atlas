@@ -22,6 +22,13 @@ export const CERTAINTY_LABELS: Record<ClaimSeed["certainty"], string> = {
   disputed: "諸説あり",
 };
 
+export const CLAIM_TYPE_LABELS: Record<ClaimSeed["claim_type"], string> = {
+  historical_fact: "史実",
+  geographic_observation: "地理的観測",
+  interpretation: "歴史的解釈",
+  tradition: "伝承・不確実性",
+};
+
 export function formatEventStartDate(event: Pick<EventSeed, "start_date" | "date_precision">): string {
   const [year, month, day] = event.start_date.split("-");
   if (event.date_precision === "year") return `${Number(year)}年`;

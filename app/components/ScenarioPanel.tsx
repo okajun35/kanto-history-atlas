@@ -7,6 +7,7 @@ import { eventAndDescendantSlugs } from "@/lib/seed/eventHierarchy";
 import { GRS80, vincentyInverse } from "@/lib/terrain/geodesy";
 import {
   CERTAINTY_LABELS,
+  CLAIM_TYPE_LABELS,
   formatEventStartDate,
   LOCATION_BASIS_LABELS,
 } from "@/lib/scenarioFormat";
@@ -16,13 +17,6 @@ const CLAIM_ASPECT_LABELS: Record<NonNullable<ClaimSeed["aspect"]>, string> = {
   location: "位置",
   date: "日付",
   content: "内容",
-};
-
-const CLAIM_TYPE_LABELS: Record<ClaimSeed["claim_type"], string> = {
-  historical_fact: "史実",
-  geographic_observation: "地理的観測",
-  interpretation: "歴史的解釈",
-  tradition: "伝承・不確実性",
 };
 
 const ROAD_TYPE_LABELS: Record<RoadSeed["road_type"], string> = {
@@ -61,6 +55,7 @@ interface ScenarioPanelProps {
   onShowRadialSection?(radialSlug: string): void;
   selectedRoadSlug?: string | null;
   onClearRoadSelection?(): void;
+  onStartScene?(): void;
 }
 
 export default function ScenarioPanel({
@@ -72,6 +67,7 @@ export default function ScenarioPanel({
   onShowRadialSection,
   selectedRoadSlug = null,
   onClearRoadSelection,
+  onStartScene,
 }: ScenarioPanelProps) {
   const step = playback.currentStep;
   const event = playback.currentEvent;
@@ -101,7 +97,7 @@ export default function ScenarioPanel({
     ["evidence", "史料から分かること"],
     ["interpretation", "歴史的な解釈"],
   ] as const;
-  const hasChapterExplanation = Boolean(step.question || step.narrative?.terrain || step.narrative?.evidence || step.narrative?.interpretation);
+  const hasChapterExplanation = Boolean(step.scene || step.question || step.narrative?.terrain || step.narrative?.evidence || step.narrative?.interpretation);
   const intro = scenario.scenario.intro;
   const scenarioSlug = scenario.scenario.slug;
   const [introOpen, setIntroOpenState] = useState(() => {
@@ -168,9 +164,16 @@ export default function ScenarioPanel({
       )}
 
       {hasChapterExplanation && (
-        <section className="panel-section" aria-label="章の問いと解説">
+        <section id="chapter-explanation" className="panel-section" aria-label="章の問いと解説">
           <p className="panel-eyebrow">章</p>
           <h2>{step.question ?? step.title ?? "この章で考えること"}</h2>
+          {step.scene && onStartScene && (
+            <div className="chapter-scene-actions">
+              <button type="button" className="small-button" onClick={onStartScene}>
+                シーンで見る
+              </button>
+            </div>
+          )}
           {narrativeSections.map(([key, label]) => {
             const text = step.narrative?.[key];
             if (!text) return null;

@@ -279,6 +279,56 @@ describe("ScenarioPanel の章と根拠分類", () => {
     expect(html).toContain("根拠のない部分は区間どうしを結ばずに表示しています。");
   });
 
+  it("scene を持つ章にだけ「シーンで見る」を出す", () => {
+    const scenario = scenarioWithChapter();
+    const terrainChapter = scenario.steps.find((step) => step.slug === "terrain-chapter");
+    if (!terrainChapter) throw new Error("fixture terrain chapter is missing");
+    scenario.sites.push({ ...scenario.sites[0], slug: "test-site-2", name: "第二検証用史跡" });
+    terrainChapter.scene = {
+      beats: [
+        {
+          label: "予想",
+          claim_type: "interpretation",
+          caption: "検証用の予想コマ",
+          source_slugs: ["test-source"],
+          camera: { center: [139.7, 35.2], zoom: 12 },
+          guess: { candidate_site_slugs: ["test-site", "test-site-2"] },
+        },
+        {
+          label: "地形",
+          claim_type: "geographic_observation",
+          caption: "検証用の地形コマ",
+          source_slugs: ["test-dataset"],
+          camera: { center: [139.7, 35.2], zoom: 13 },
+        },
+      ],
+    };
+
+    const sceneHtml = renderToStaticMarkup(
+      createElement(ScenarioPanel, {
+        scenario,
+        playback: new ScenarioPlayer(scenario).getState(),
+        onClearSiteSelection: () => undefined,
+        onShowProfile: () => undefined,
+        onStartScene: () => undefined,
+      }),
+    );
+    expect(sceneHtml).toContain("シーンで見る");
+
+    const player = new ScenarioPlayer(scenario);
+    player.next();
+    const noSceneHtml = renderToStaticMarkup(
+      createElement(ScenarioPanel, {
+        scenario,
+        playback: player.getState(),
+        onClearSiteSelection: () => undefined,
+        onShowProfile: () => undefined,
+        onStartScene: () => undefined,
+      }),
+    );
+    expect(noSceneHtml).not.toContain("シーンで見る");
+  });
+
   it("道を選択していない従来のシナリオでは道の欄を出さない", () => {
     const html = renderPanel(scenarioWithChapter());
     expect(html).not.toContain("選択中の歴史街道");

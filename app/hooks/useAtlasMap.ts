@@ -68,6 +68,7 @@ export function useAtlasMap({
       ...(region.default_camera.bearing === undefined ? {} : { bearing: region.default_camera.bearing }),
       minZoom: region.min_zoom,
       maxBounds: region.max_bounds,
+      maxPitch: 75,
       attributionControl: false,
     });
     mapRef.current = map;

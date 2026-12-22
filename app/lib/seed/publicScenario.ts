@@ -104,6 +104,11 @@ export function buildPublicScenario(seed: SeedData): SeedData {
   );
 
   const usedSourceSlugs = new Set(claims.map((claim) => claim.source_slug));
+  for (const step of steps) {
+    for (const beat of step.scene?.beats ?? []) {
+      for (const sourceSlug of beat.source_slugs) usedSourceSlugs.add(sourceSlug);
+    }
+  }
   const sources = seed.sources
     .filter((source) => usedSourceSlugs.has(source.slug))
     .map((source) => ({ ...source }))

@@ -888,7 +888,196 @@
           "site_slug": "inamuragasaki-monument",
           "label": "義貞の徒渉（伝承）\n18日〈梅松論〉／21日夜〈太平記〉"
         }
-      ]
+      ],
+      "scene": {
+        "beats": [
+          {
+            "label": "1333年5月",
+            "claim_type": "interpretation",
+            "caption": "鎌倉は三方を丘陵、一方を遠浅の海に囲まれ、陸の出入口には丘陵を越える切通が造られた。1333年5月、新田義貞らの軍勢は、どこから鎌倉に入ろうとしたのか。",
+            "source_slugs": [
+              "bunka-rekishinomichi-29"
+            ],
+            "camera": {
+              "center": [
+                139.556,
+                35.3125
+              ],
+              "zoom": 13.3,
+              "pitch": 60,
+              "bearing": 0
+            },
+            "guess": {
+              "candidate_site_slugs": [
+                "kiridoshi-asaina",
+                "kiridoshi-nagoe",
+                "kiridoshi-kobukurozaka",
+                "kiridoshi-kamegayatsu",
+                "kiridoshi-kewaizaka",
+                "kiridoshi-daibutsu",
+                "kiridoshi-gokurakuji",
+                "inamuragasaki-monument"
+              ]
+            }
+          },
+          {
+            "label": "5月18日 『太平記』",
+            "claim_type": "tradition",
+            "caption": "『太平記』は、軍勢が三手に分かれ、5月18日に極楽寺の切通・巨福呂坂・粧坂の三方から攻め寄せたと書く。14世紀後半に成立したとされる軍記物語の記述である。",
+            "source_slugs": [
+              "taiheiki-10-wikisource",
+              "naa-taiheiki-kaisetsu"
+            ],
+            "camera": {
+              "center": [
+                139.543,
+                35.32
+              ],
+              "zoom": 13.9,
+              "pitch": 55,
+              "bearing": -20
+            },
+            "highlighted_sites": [
+              {
+                "site_slug": "kiridoshi-gokurakuji",
+                "label": "大館宗氏・江田行義"
+              },
+              {
+                "site_slug": "kiridoshi-kobukurozaka",
+                "label": "堀口貞満・大島守之"
+              },
+              {
+                "site_slug": "kiridoshi-kewaizaka",
+                "label": "義貞・義助"
+              }
+            ],
+            "reveal": {
+              "label": "『太平記』の三方"
+            }
+          },
+          {
+            "label": "5月18〜22日 『梅松論』",
+            "claim_type": "tradition",
+            "caption": "足利方の立場から書かれた『梅松論』は、18日に義貞の勢が稲村崎を経て前浜の家々を焼き、22日まで山内・袋坂・極楽寺の切通など鎌倉の口々で合戦が続いたと書く。",
+            "source_slugs": [
+              "baishoron-gunsho-13",
+              "tondabayashi-shishi-2-ht000052"
+            ],
+            "camera": {
+              "center": [
+                139.538,
+                35.315
+              ],
+              "zoom": 13.5,
+              "pitch": 55,
+              "bearing": 15
+            },
+            "highlighted_sites": [
+              {
+                "site_slug": "inamuragasaki-monument",
+                "label": "18日に通過"
+              },
+              {
+                "site_slug": "kiridoshi-kobukurozaka",
+                "label": "袋坂"
+              },
+              {
+                "site_slug": "kiridoshi-gokurakuji",
+                "label": "極楽寺の切通"
+              }
+            ],
+            "reveal": {
+              "label": "『梅松論』が挙げる口"
+            }
+          },
+          {
+            "label": "稲村ヶ崎の伝承",
+            "claim_type": "tradition",
+            "caption": "『梅松論』は、稲村崎の波打際は石が高く道が細かったが、にわかに潮が干て干潟になったと書く。『太平記』は、21日夜に義貞が太刀を海に投じて祈ると潮が引いたとする。史跡の名称も「新田義貞徒渉伝説地」で、伝承として扱われている。",
+            "source_slugs": [
+              "baishoron-gunsho-13",
+              "taiheiki-10-wikisource",
+              "bunka-online-inamuragasaki"
+            ],
+            "camera": {
+              "center": [
+                139.527,
+                35.305
+              ],
+              "zoom": 15,
+              "pitch": 65,
+              "bearing": 70
+            },
+            "highlighted_sites": [
+              {
+                "site_slug": "inamuragasaki-monument",
+                "label": "徒渉の伝承"
+              }
+            ]
+          },
+          {
+            "label": "峰から見下ろす",
+            "claim_type": "tradition",
+            "caption": "『梅松論』は、鎌倉は南が海で三方が山だが、寄せ手の大勢が峰続きに陣を取り、麓に下りて家々に火を放つと、風がみな鎌倉に吹き込んで焼き払われたと書く。",
+            "source_slugs": [
+              "baishoron-gunsho-13"
+            ],
+            "camera": {
+              "center": [
+                139.553,
+                35.317
+              ],
+              "zoom": 14.6,
+              "pitch": 72,
+              "bearing": 160
+            }
+          },
+          {
+            "label": "5月22日",
+            "claim_type": "historical_fact",
+            "caption": "5月22日、北条高時ら北条一門が自害し、鎌倉幕府は滅びた（鎌倉市の解説）。場所を『太平記』は東勝寺、『梅松論』は葛西谷と書く。東勝寺跡は葛西ケ谷の谷戸にあり、発掘で火災の痕跡が見つかっている。",
+            "source_slugs": [
+              "kamakura-city-metsubou-2024",
+              "taiheiki-10-wikisource",
+              "baishoron-gunsho-13",
+              "bunka-online-toshojiato",
+              "kamakura-city-toshojiato"
+            ],
+            "camera": {
+              "center": [
+                139.5592,
+                35.3205
+              ],
+              "zoom": 15.4,
+              "pitch": 60,
+              "bearing": 40
+            },
+            "highlighted_sites": [
+              {
+                "site_slug": "toshoji-ato",
+                "label": "北条高時ら自害"
+              }
+            ]
+          },
+          {
+            "label": "なぜ守りきれなかったのか",
+            "claim_type": "interpretation",
+            "caption": "鎌倉市は、幕府の滅亡を、後醍醐天皇の呼びかけ、足利尊氏の離反、関東での新田義貞らの挙兵が重なった結果として説明する。峰と口を押さえるほどの軍勢が集まったとき、山と海の守りは町を守りきれなかった。",
+            "source_slugs": [
+              "kamakura-city-metsubou-2024"
+            ],
+            "camera": {
+              "center": [
+                139.555,
+                35.322
+              ],
+              "zoom": 13,
+              "pitch": 60,
+              "bearing": 170
+            }
+          }
+        ]
+      }
     },
     {
       "seq": 6,

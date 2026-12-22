@@ -49,6 +49,8 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 `steps` は「問いを単位とした章」です。従来どおり `seq`、`display_year`、`camera`（中心・zoom・任意の pitch・bearing）を持ち、`event_slug` は null にできます。出来事を持たない地形の章では null にします。章には任意で `slug`、`title`、`question`、`narrative`（`terrain` / `evidence` / `interpretation`）、`layer_ids`、`terrain_mode`、`profile_slugs`、`profile_view`、`road_slugs`、`radial_slug` を持たせられます。`slug` はシナリオ内で一意で、章への claim と `select_chapter` コマンドから参照します。`layer_ids` を指定した章では、その集合が章の表示レイヤーになります。`profile_slugs` を指定した章では、既定の `profile_view: "single"` では先頭の断面を自動で開き、空配列なら断面を閉じます。`profile_view: "compare"` のときは `profile_slugs` に 2 件以上の route 断面が必要で、その集合を街道断面の比較画面で開きます。`radial_slug` は同じ地域に登録済みの全方位断面だけを参照でき、指定した章を開くと `profile_slugs` より優先してその全方位断面を開きます（`profile_slugs` の断面は選択欄から開けます）。`road_slugs` を指定した章では、その章に表示する歴史街道をシナリオ内の slug で選びます。空配列は「この章では道を表示しない」指定です。これらの任意項目のうち `road_slugs` 以外が無い章では対応する画面状態を変えません。`road_slugs` が無い章では、シナリオの published の道すべてを表示します。
 
+章にはさらに任意で `scene` を持たせられます。`scene` は 2〜12 件の `beats`（コマ）を持ち、1 コマは `label`（24 字以内）、`claim_type`、`caption`（140 字以内）、1 件以上の `source_slugs`、`camera`、任意の `highlighted_sites`（章と同じ形）、`guess: { candidate_site_slugs }`（2〜10 件）、`reveal: { label }`（24 字以内）を持ちます。コマのカメラ中心が地域の `max_bounds` に入ること、出典と史跡の参照が存在すること、コマ内で重複しないことを検証します。`guess` のコマはシーン内で 1 件までで、`highlighted_sites` と `reveal` を付けられません。`reveal` は前に `guess` のコマがあり、`reveal` を付けるコマ自身に 1 件以上の `highlighted_sites` があるときだけ付けられます。published のシナリオでは、コマで強調する史跡と予想候補も published の史跡だけです。`claim_type` が `geographic_observation` のコマは、claim と同様に `kind: "dataset"` の出典を 1 件以上含めます。公開 JSON では、コマだけが参照する出典も公開用 `sources` に含めます。SQL では `scene` を章の `chapter` JSON に入れます。レビュー HTML では章の定義にコマの label・分類・caption・出典・強調・予想候補・reveal を出します。
+
 claim は必須の `claim_type` を持ち、`historical_fact`（史実）、`geographic_observation`（地理的観測）、`interpretation`（歴史的解釈）、`tradition`（伝承・不確実性）の 4 分類です。これは `certainty`（`confirmed` / `estimated` / `disputed`）とは別の属性で、両方を保持します。地理的観測を史実として扱わないため、`geographic_observation` は地形断面の `profile_slug` を持つか、参照する出典の `kind` が `dataset` である必要があります。`entity_type` は `site`、`event` に加えて `step`、`road` を指定でき、`entity_slug` に章または歴史街道の slug を入れて、その対象そのものの根拠を記録できます。`profile_slug` は登録済みの同じ地域の断面だけを参照できます。
 
 ### 歴史街道（roads）
@@ -84,7 +86,7 @@ published の道には 1 件以上の `entity_type: "road"` claim が必要で�
 npm run data:build
 ```
 
-生成物は `public/data/scenarios/<scenario-slug>.json`、`public/data/registry.json`、`seeds/<scenario-slug>.sql` です。公開用シナリオ JSON には published のシナリオだけが入り、その中でも published の史跡・出来事・steps・歴史街道と、それらの claim、claim が参照する出典だけが入ります。draft の道は公開 JSON に出しません。`registry.json` には地域一覧と公開シナリオの一覧（slug、title、summary、region_slug、開始・終了年）が入り、画面の地域切替と URL 解釈に使います。道の件数や一覧は registry.json には入れません。DB 用 SQL には draft のシナリオも入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON と registry.json を生成します。
+生成物は `public/data/scenarios/<scenario-slug>.json`、`public/data/registry.json`、`seeds/<scenario-slug>.sql` です。公開用シナリオ JSON には published のシナリオだけが入り、その中でも published の史跡・出来事・steps・歴史街道と、それらの claim、claim と章のシーンのコマが参照する出典だけが入ります。draft の道は公開 JSON に出しません。`registry.json` には地域一覧と公開シナリオの一覧（slug、title、summary、region_slug、開始・終了年）が入り、画面の地域切替と URL 解釈に使います。道の件数や一覧は registry.json には入れません。DB 用 SQL には draft のシナリオも入り、公開判定は DB 側の関数で行います。`npm run build` の `prebuild` とクラウド側のビルドでも公開用 JSON と registry.json を生成します。
 
 preview 環境への投入は、マイグレーション適用後に担当者が次のコマンドで行います（このリポジトリでの作業時には実行しません）。
 
@@ -129,6 +131,8 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 ## 章の表示と自由探索
 
 章を表示すると、その章の camera（中心・zoom・指定がある pitch・bearing）へ移動します。`layer_ids` がある章ではその集合を表示レイヤーにし、`terrain_mode`、`profile_slugs`、`radial_slug` の指定があるときはそれぞれ 2D/3D・断面・全方位断面の表示へ反映します。`radial_slug` がある章では全方位断面を優先して開きます。それ以外では、`profile_view` が省略または `single` なら先頭の断面を開き、`compare` なら `profile_slugs` の route 断面を比較画面で開きます。`profile_slugs` の空配列は断面を閉じる指定です。`road_slugs` がある章ではその道だけを表示し、空配列なら道を表示しません。`road_slugs` が無い章ではシナリオの published の道すべてを表示します。指定の無いその他の項目は現在の状態を保ちます。`prefers-reduced-motion` ではカメラ移動時間を 0 にします。
+
+`scene` を持つ章を表示すると、シーンは第 1 コマ・予想なしの状態で始まり、再生中なら一時停止します。章のレイヤー・2D/3D・断面・全方位断面は通常どおり適用しますが、カメラは章の camera ではなく第 1 コマの camera へ移動します。章の解説にある「シーンで見る」ボタンでも第 1 コマから始め直せます。シーンの間は左右のパネル、断面・全方位断面・街道比較、年表を CSS で隠し、地図の下部に字幕カードを出します。字幕カードには章名と進み具合、コマの label、claim_type の日本語名、caption、出典を表示し、コマの切り替えではそのコマの camera へ移動します。`guess` のコマでは候補の史跡を「？」で強調し、地図上の印または候補ボタンで予想を選べます。選んだ史跡は「あなたの予想」と表示し、`reveal` のコマでは予想が史料の答えに入っているかどうかを表示します。`reveal` のコマで予想が答えに入っていない場合も、予想した史跡を「あなたの予想」として残します。シーン中に地図をドラッグ・ズームしてもシーンは続き、「前へ」「次へ」でそのコマの camera へ戻ります。字幕カードの「シーンを閉じる」、最後のコマの「解説を読む」、Escape キー、または別の章の表示でシーンを閉じます。閉じたときはパネルと章の強調表示を戻し、カメラはその位置に残し、再生は一時停止のままです。シーンを持たない章ではこれらの動作をしません。
 
 再生中に利用者が地図をドラッグ・ズーム・回転などで動かしたとき、レイヤー・2D/3D・断面を変えたとき、または史跡・歴史街道をクリックしたときは、自由探索として再生を一時停止します。MapLibre の操作イベントでは `originalEvent` の有無で利用者操作とプログラムによるカメラ移動を区別します。再生ボタンで再開するときは、現在の章の既定表示へ戻してから再生を進めます。年表のボタン、前へ・次へ、`select_step`、`select_chapter` による章選択でも、その章の既定表示を適用します。
 

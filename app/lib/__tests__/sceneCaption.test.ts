@@ -1,0 +1,165 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import SceneCaption from "../../components/atlas/SceneCaption";
+import type { ChapterSceneState } from "../chapterScene";
+import type { SiteSeed, SourceSeed, StepScene, StepSeed } from "../seed/schema";
+
+const sites: SiteSeed[] = [
+  {
+    slug: "candidate-a",
+    name: "第一の候補",
+    site_type: "test",
+    lon: 139.5,
+    lat: 35.3,
+    location_basis: "estimated",
+    description: "",
+    publish_status: "published",
+  },
+  {
+    slug: "candidate-b",
+    name: "第二の候補",
+    site_type: "test",
+    lon: 139.6,
+    lat: 35.31,
+    location_basis: "monument",
+    description: "",
+    publish_status: "published",
+  },
+];
+
+const sources: SourceSeed[] = [
+  {
+    slug: "source-a",
+    title: "第一の出典",
+    publisher: "検証用",
+    url: "https://example.com/a",
+    published: "1900",
+    accessed_at: "2026-12-01",
+    license: "検証用",
+    kind: "primary",
+    citation: "第一の引用",
+  },
+  {
+    slug: "source-b",
+    title: "第二の出典",
+    publisher: "検証用",
+    url: "https://example.com/b",
+    published: "1901",
+    accessed_at: "2026-12-01",
+    license: "検証用",
+    kind: "secondary",
+    citation: "第二の引用",
+  },
+];
+
+function testScene(): StepScene {
+  return {
+    beats: [
+      {
+        label: "攻め口の予想",
+        claim_type: "interpretation",
+        caption: "検証用の予想の本文",
+        source_slugs: ["source-a"],
+        camera: { center: [139.55, 35.3], zoom: 13 },
+        guess: { candidate_site_slugs: ["candidate-a", "candidate-b"] },
+      },
+      {
+        label: "史料の答え",
+        claim_type: "tradition",
+        caption: "検証用の答えの本文",
+        source_slugs: ["source-a", "source-b"],
+        camera: { center: [139.55, 35.3], zoom: 14 },
+        highlighted_sites: [{ site_slug: "candidate-a", label: "史料の答え" }],
+        reveal: { label: "史料が挙げる口" },
+      },
+      {
+        label: "地形を見る",
+        claim_type: "geographic_observation",
+        caption: "検証用の地形の本文",
+        source_slugs: ["source-b"],
+        camera: { center: [139.55, 35.3], zoom: 15 },
+      },
+    ],
+  };
+}
+
+function testStep(): StepSeed {
+  return {
+    seq: 5,
+    slug: "scene-step",
+    event_slug: null,
+    display_year: 1333,
+    title: "検証用の章",
+    camera: { center: [139.55, 35.3], zoom: 12 },
+    scene: testScene(),
+  };
+}
+
+function renderCaption(state: ChapterSceneState): string {
+  return renderToStaticMarkup(
+    createElement(SceneCaption, {
+      step: testStep(),
+      sites,
+      sources,
+      state,
+      onPrev: () => undefined,
+      onNext: () => undefined,
+      onClose: () => undefined,
+      onFinish: () => undefined,
+      onSelectGuess: () => undefined,
+    }),
+  );
+}
+
+describe("SceneCaption", () => {
+  it("章名・進み具合・label・claim_type の日本語名・caption・出典を表示する", () => {
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null });
+
+    expect(html).toContain("検証用の章");
+    expect(html).toContain("2 / 3");
+    expect(html).toContain("史料の答え");
+    expect(html).toContain("伝承・不確実性");
+    expect(html).toContain("検証用の答えの本文");
+    expect(html).toContain("出典: 第一の出典、第二の出典");
+    expect(html).toContain('aria-live="polite"');
+  });
+
+  it("予想のコマでは説明と候補ボタンを出し、選択を aria-pressed と予想表示に反映する", () => {
+    const initial = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null });
+    expect(initial).toContain("地図上の印をクリックするか、下のボタンから1つ選んでください。選ばずに「次へ」でも進めます。");
+    expect(initial).toContain("第一の候補");
+    expect(initial).toContain("第二の候補");
+    expect(initial).toContain('aria-pressed="false"');
+    expect(initial).not.toContain("あなたの予想:");
+
+    const selected = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: "candidate-b" });
+    expect(selected).toContain("あなたの予想: 第二の候補");
+    expect(selected).toContain('aria-pressed="true"');
+  });
+
+  it("reveal のコマでは予想と答え合わせの文を出し、予想が無ければ出さない", () => {
+    const noGuess = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null });
+    expect(noGuess).not.toContain("入っています");
+    expect(noGuess).not.toContain("入っていません");
+
+    const match = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: "candidate-a" });
+    expect(match).toContain("あなたの予想（第一の候補）は、史料が挙げる口に入っています。");
+
+    const noMatch = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: "candidate-b" });
+    expect(noMatch).toContain("あなたの予想（第二の候補）は、史料が挙げる口に入っていません。");
+  });
+
+  it("第1コマでは前へを無効にし、最後のコマでは次への代わりに解説を読むを出す", () => {
+    const first = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null });
+    expect(first).toContain("← 前へ");
+    expect(first).toContain("disabled");
+    expect(first).toContain("次へ →");
+    expect(first).toContain("シーンを閉じる");
+
+    const last = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null });
+    expect(last).toContain("解説を読む");
+    expect(last).not.toContain("次へ →");
+  });
+});

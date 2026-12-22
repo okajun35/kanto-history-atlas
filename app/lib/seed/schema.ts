@@ -147,10 +147,50 @@ export const roadSchema = z
   })
   .strict();
 
+export const CLAIM_TYPES = ["historical_fact", "geographic_observation", "interpretation", "tradition"] as const;
+
 export const stepHighlightedSiteSchema = z
   .object({
     site_slug: slugSchema,
     label: nonEmptyString,
+  })
+  .strict();
+
+function boundedNonEmptyString(maxLength: number, maxMessage: string) {
+  return z.string().max(maxLength, maxMessage).refine((value) => value.trim().length > 0, "空文字にできません");
+}
+
+export const sceneBeatGuessSchema = z
+  .object({
+    candidate_site_slugs: z
+      .array(slugSchema)
+      .min(2, "予想の候補は 2 件以上にしてください")
+      .max(10, "予想の候補は 10 件以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatRevealSchema = z
+  .object({
+    label: boundedNonEmptyString(24, "reveal の label は 24 字以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatSchema = z
+  .object({
+    label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
+    claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
+    caption: boundedNonEmptyString(140, "caption は 140 字以内にしてください"),
+    source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
+    camera: cameraSchema,
+    highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
+    guess: sceneBeatGuessSchema.optional(),
+    reveal: sceneBeatRevealSchema.optional(),
+  })
+  .strict();
+
+export const stepSceneSchema = z
+  .object({
+    beats: z.array(sceneBeatSchema).min(2, "シーンのコマは 2 件以上にしてください").max(12, "シーンのコマは 12 件以内にしてください"),
   })
   .strict();
 
@@ -178,11 +218,10 @@ export const stepSchema = z
     radial_slug: slugSchema.optional(),
     road_slugs: z.array(slugSchema).optional(),
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
+    scene: stepSceneSchema.optional(),
     camera: cameraSchema,
   })
   .strict();
-
-export const CLAIM_TYPES = ["historical_fact", "geographic_observation", "interpretation", "tradition"] as const;
 
 export const claimSchema = z
   .object({
@@ -221,5 +260,10 @@ export type RoadSegmentOrigin = z.output<typeof roadSegmentOriginSchema>;
 export type RoadSegmentSeed = z.output<typeof roadSegmentSchema>;
 export type RoadSeed = z.output<typeof roadSchema>;
 export type StepNarrative = z.output<typeof stepNarrativeSchema>;
+export type StepHighlightedSite = z.output<typeof stepHighlightedSiteSchema>;
+export type SceneBeatGuess = z.output<typeof sceneBeatGuessSchema>;
+export type SceneBeatReveal = z.output<typeof sceneBeatRevealSchema>;
+export type SceneBeat = z.output<typeof sceneBeatSchema>;
+export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;
 export type ClaimSeed = z.output<typeof claimSchema>;

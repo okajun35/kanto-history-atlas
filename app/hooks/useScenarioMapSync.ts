@@ -5,11 +5,12 @@ import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, MapMovement
 import type { FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
 
 import { isUserInitiatedMapMovement, shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
+import { currentSceneBeat, currentSceneHighlights, type ChapterSceneState } from "@/lib/chapterScene";
 import type { Region } from "@/lib/history/regions";
 import { MAP_LAYER_IDS } from "@/lib/map/layerCatalog";
 import type { LayerVisibility } from "@/lib/map/layerState";
 import { buildRoadsFeatureCollection, roadsForDisplay } from "@/lib/roadGeojson";
-import { buildChapterHighlightedSitesFeatureCollection, buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
+import { buildHighlightedSitesFeatureCollection, buildSitesFeatureCollection } from "@/lib/scenarioGeojson";
 import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
 import type { SeedData } from "@/lib/seed/schema";
 
@@ -21,8 +22,10 @@ interface UseScenarioMapSyncOptions {
   scenario: SeedData | null;
   playback: ScenarioPlaybackState | null;
   playerRef: RefObject<ScenarioPlayer | null>;
+  sceneState?: ChapterSceneState | null;
   selectedRoadSlug?: string | null;
   onSelectRoad?(roadSlug: string): void;
+  onSelectSceneGuess?(siteSlug: string): void;
 }
 
 export function useScenarioMapSync({
@@ -33,8 +36,10 @@ export function useScenarioMapSync({
   scenario,
   playback,
   playerRef,
+  sceneState = null,
   selectedRoadSlug = null,
   onSelectRoad,
+  onSelectSceneGuess,
 }: UseScenarioMapSyncOptions): void {
   useEffect(() => {
     const map = mapRef.current;
@@ -53,9 +58,10 @@ export function useScenarioMapSync({
     const map = mapRef.current;
     if (!mapReady || !map) return;
     const source = map.getSource("sites") as GeoJSONSource | undefined;
-    const highlightedSlugs = new Set((currentStep?.highlighted_sites ?? []).map((highlight) => highlight.site_slug));
+    const highlightedSites = currentStep && sceneState ? currentSceneHighlights(currentStep, sceneState) : (currentStep?.highlighted_sites ?? []);
+    const highlightedSlugs = new Set(highlightedSites.map((highlight) => highlight.site_slug));
     source?.setData(buildSitesFeatureCollection(scenario?.sites ?? [], highlightedSlugs));
-  }, [currentStep, mapReady, mapRef, scenario]);
+  }, [currentStep, mapReady, mapRef, scenario, sceneState]);
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
@@ -67,8 +73,9 @@ export function useScenarioMapSync({
     const map = mapRef.current;
     if (!mapReady || !map) return;
     const source = map.getSource("chapter-site-highlights") as GeoJSONSource | undefined;
-    source?.setData(buildChapterHighlightedSitesFeatureCollection(scenario?.sites ?? [], currentStep));
-  }, [currentStep, mapReady, mapRef, scenario]);
+    const highlightedSites = currentStep && sceneState ? currentSceneHighlights(currentStep, sceneState) : (currentStep?.highlighted_sites ?? []);
+    source?.setData(buildHighlightedSitesFeatureCollection(scenario?.sites ?? [], highlightedSites));
+  }, [currentStep, mapReady, mapRef, scenario, sceneState]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -104,7 +111,10 @@ export function useScenarioMapSync({
 
     const handleSiteClick = (event: MapLayerMouseEvent) => {
       const slug = event.features?.[0]?.properties?.slug;
-      if (typeof slug === "string") playerRef.current?.selectSite(slug);
+      if (typeof slug !== "string") return;
+      const beat = currentStep && sceneState ? currentSceneBeat(currentStep, sceneState) : null;
+      if (beat?.guess?.candidate_site_slugs.includes(slug)) onSelectSceneGuess?.(slug);
+      playerRef.current?.selectSite(slug);
     };
     const showPointer = () => {
       map.getCanvas().style.cursor = "pointer";
@@ -121,7 +131,7 @@ export function useScenarioMapSync({
       map.off("mouseenter", "sites-hit", showPointer);
       map.off("mouseleave", "sites-hit", hidePointer);
     };
-  }, [mapReady, mapRef, playerRef]);
+  }, [currentStep, mapReady, mapRef, onSelectSceneGuess, playerRef, sceneState]);
 
   useEffect(() => {
     const map = mapRef.current;

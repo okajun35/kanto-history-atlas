@@ -169,6 +169,27 @@ describe("renderScenarioReviewHtml", () => {
     expect(fallSection).toContain("極楽寺切通の攻防（軍記・伝承）");
   });
 
+  it("fall-1333 の章の定義にシーンのコマを出し、章のアンカーを変えない", () => {
+    const seed = loadValidatedKamakura();
+    const html = renderScenarioReviewHtml(seed);
+    const fallStart = html.indexOf('id="chapter-fall-1333"');
+    const limitsStart = html.indexOf('id="chapter-limits-of-terrain"');
+    expect(fallStart).toBeGreaterThanOrEqual(0);
+    expect(limitsStart).toBeGreaterThan(fallStart);
+    const fallSection = html.slice(fallStart, limitsStart);
+
+    expect(fallSection).toContain("シーン");
+    expect(fallSection).toContain("1333年5月");
+    expect(fallSection).toContain("歴史的解釈");
+    expect(fallSection).toContain("伝承・不確実性");
+    expect(fallSection).toContain("鎌倉は三方を丘陵");
+    expect(fallSection).toContain("bunka-rekishinomichi-29");
+    expect(fallSection).toContain("kiridoshi-asaina");
+    expect(fallSection).toContain("大館宗氏・江田行義");
+    expect(fallSection).toContain("『太平記』の三方");
+    expect(fallSection).toContain("『梅松論』が挙げる口");
+  });
+
   it("ブリーフの無いシナリオでは KC 対応づけの警告を出さない", () => {
     const seed = loadValidatedKamakura();
     const html = renderScenarioReviewHtml(seed);

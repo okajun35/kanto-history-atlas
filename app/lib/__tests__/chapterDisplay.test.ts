@@ -45,6 +45,35 @@ describe("chapterDisplaySettings", () => {
     });
   });
 
+  it("scene を持つ章では章の camera ではなく第1コマの camera を使う", () => {
+    const step: StepSeed = {
+      seq: 1,
+      event_slug: null,
+      display_year: 1333,
+      camera: { center: [139.5, 35.3], zoom: 11, pitch: 40 },
+      scene: {
+        beats: [
+          {
+            label: "第1コマ",
+            claim_type: "interpretation",
+            caption: "検証用",
+            source_slugs: ["source"],
+            camera: { center: [139.6, 35.31], zoom: 13, pitch: 60, bearing: 10 },
+          },
+          {
+            label: "第2コマ",
+            claim_type: "interpretation",
+            caption: "検証用",
+            source_slugs: ["source"],
+            camera: { center: [139.7, 35.32], zoom: 14 },
+          },
+        ],
+      },
+    };
+
+    expect(chapterDisplaySettings(step).camera).toEqual({ center: [139.6, 35.31], zoom: 13, pitch: 60, bearing: 10 });
+  });
+
   it("指定の無い項目は undefined にし、profile_slugs が無ければ断面を変えない", () => {
     const step: StepSeed = {
       seq: 1,

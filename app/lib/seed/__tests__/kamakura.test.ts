@@ -241,6 +241,35 @@ describe("data/seed/kamakura.json", () => {
     expect(step?.narrative?.interpretation).toContain("行軍経路は描かない");
   });
 
+  it("fall-1333 に 7 コマのシーンを持ち、第1コマの予想候補は 8 件である", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+
+    expect(step?.scene?.beats).toHaveLength(7);
+    expect(step?.scene?.beats.map((beat) => beat.label)).toEqual([
+      "1333年5月",
+      "5月18日 『太平記』",
+      "5月18〜22日 『梅松論』",
+      "稲村ヶ崎の伝承",
+      "峰から見下ろす",
+      "5月22日",
+      "なぜ守りきれなかったのか",
+    ]);
+    expect(step?.scene?.beats[0].guess?.candidate_site_slugs).toEqual([
+      "kiridoshi-asaina",
+      "kiridoshi-nagoe",
+      "kiridoshi-kobukurozaka",
+      "kiridoshi-kamegayatsu",
+      "kiridoshi-kewaizaka",
+      "kiridoshi-daibutsu",
+      "kiridoshi-gokurakuji",
+      "inamuragasaki-monument",
+    ]);
+    expect(step?.scene?.beats[1].reveal?.label).toBe("『太平記』の三方");
+    expect(step?.scene?.beats[2].reveal?.label).toBe("『梅松論』が挙げる口");
+  });
+
   it("切通の構造と三方の口の根拠 claim を持つ", () => {
     const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);

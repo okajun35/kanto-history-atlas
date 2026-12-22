@@ -1,13 +1,7 @@
+import { CLAIM_TYPE_LABELS } from "../scenarioFormat";
 import { eventAndDescendantSlugs } from "../seed/eventHierarchy";
-import type { ClaimSeed, SeedData, SourceSeed } from "../seed/schema";
+import type { ClaimSeed, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
 import { matchClaimsToBriefClaims, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
-
-const CLAIM_TYPE_LABELS: Record<ClaimSeed["claim_type"], string> = {
-  historical_fact: "史実",
-  geographic_observation: "地理的観測",
-  interpretation: "歴史的解釈",
-  tradition: "伝承・不確実性",
-};
 
 const CERTAINTY_LABELS: Record<ClaimSeed["certainty"], string> = {
   confirmed: "confirmed",
@@ -41,8 +35,28 @@ function formatList(values: readonly string[] | undefined): string {
   return values && values.length > 0 ? values.join(", ") : "（なし）";
 }
 
+function formatHighlightedSiteList(highlightedSites: readonly StepHighlightedSite[] | undefined): string {
+  return formatList(highlightedSites?.map((highlight) => `${highlight.site_slug}: ${highlight.label.replaceAll("\n", " / ")}`));
+}
+
 function formatHighlightedSites(step: SeedData["steps"][number]): string {
-  return formatList(step.highlighted_sites?.map((highlight) => `${highlight.site_slug}: ${highlight.label.replaceAll("\n", " / ")}`));
+  return formatHighlightedSiteList(step.highlighted_sites);
+}
+
+function formatScene(step: SeedData["steps"][number]): string {
+  if (!step.scene) return "（なし）";
+  const items = step.scene.beats
+    .map((beat, index) => {
+      const details = [
+        `出典: ${beat.source_slugs.join(", ")}`,
+        `強調する史跡: ${formatHighlightedSiteList(beat.highlighted_sites)}`,
+        `予想の候補: ${formatList(beat.guess?.candidate_site_slugs)}`,
+        `reveal: ${beat.reveal?.label ?? "（なし）"}`,
+      ];
+      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span></li>`;
+    })
+    .join("\n");
+  return `<ol class="scene-beats">${items}</ol>`;
 }
 
 function formatNumber(value: number): string {
@@ -195,6 +209,7 @@ ${renderDefinitionList([
   ["profile_view", escapeHtml(step.profile_view ?? "（指定なし）")],
   ["road_slugs", escapeHtml(formatList(step.road_slugs))],
   ["highlighted_sites", escapeHtml(formatHighlightedSites(step))],
+  ["シーン", formatScene(step)],
   ...(chapter ? [["表示する史跡", escapeHtml(formatList(chapter.siteSlugs))] as [string, string]] : []),
 ])}
 ${narrative}

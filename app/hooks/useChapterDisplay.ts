@@ -5,11 +5,16 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 
 import { chapterDisplaySettings, chapterLayerVisibility } from "@/lib/chapterDisplay";
 import type { Region } from "@/lib/history/regions";
-import { flyMapTo } from "@/lib/map/camera";
+import { flyMapTo, type MapCamera } from "@/lib/map/camera";
 import type { LayerVisibility } from "@/lib/map/layerState";
 import type { TerrainMode } from "@/lib/mapCommands";
 import type { ScenarioPlaybackState } from "@/lib/scenarioPlayer";
 import type { StepSeed } from "@/lib/seed/schema";
+
+export interface ChapterDisplayController {
+  applyChapterDisplay(step: StepSeed): void;
+  requestCamera(camera: MapCamera, duration?: number): void;
+}
 
 interface UseChapterDisplayOptions {
   playback: ScenarioPlaybackState | null;
@@ -37,21 +42,25 @@ export function useChapterDisplay({
   showElevationProfile,
   showElevationComparison,
   showRadialSection,
-}: UseChapterDisplayOptions): (step: StepSeed) => void {
+}: UseChapterDisplayOptions): ChapterDisplayController {
   const latestRef = useRef({ region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison, showRadialSection });
   const cameraRequestIdRef = useRef(0);
-  const [cameraRequest, setCameraRequest] = useState<{ id: number; camera: StepSeed["camera"] } | null>(null);
+  const [cameraRequest, setCameraRequest] = useState<{ id: number; camera: MapCamera; duration: number } | null>(null);
   useEffect(() => {
     latestRef.current = { region, layers, mapReady, reducedMotion, onLayersChange, setTerrainMode, showElevationProfile, showElevationComparison, showRadialSection };
   });
+
+  const requestCamera = useCallback((camera: MapCamera, duration = 1400) => {
+    cameraRequestIdRef.current += 1;
+    setCameraRequest({ id: cameraRequestIdRef.current, camera, duration });
+  }, []);
 
   const applyChapterDisplay = useCallback(
     (step: StepSeed) => {
       const latest = latestRef.current;
       if (!latest.region) return;
       const settings = chapterDisplaySettings(step);
-      cameraRequestIdRef.current += 1;
-      setCameraRequest({ id: cameraRequestIdRef.current, camera: settings.camera });
+      requestCamera(settings.camera);
       if (latest.layers) {
         const nextLayers = chapterLayerVisibility(latest.layers, settings.layerIds);
         if (nextLayers) latest.onLayersChange(nextLayers);
@@ -67,13 +76,13 @@ export function useChapterDisplay({
         latest.showElevationProfile(null);
       }
     },
-    [],
+    [requestCamera],
   );
 
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map || !cameraRequest) return;
-    flyMapTo(map, cameraRequest.camera, latestRef.current.reducedMotion);
+    flyMapTo(map, cameraRequest.camera, latestRef.current.reducedMotion, cameraRequest.duration);
   }, [cameraRequest, mapReady, mapRef]);
 
   const currentStep = playback?.currentStep;
@@ -83,5 +92,5 @@ export function useChapterDisplay({
     applyChapterDisplay(currentStep);
   }, [applyChapterDisplay, currentStep, mapReady, stepDisplayRevision]);
 
-  return applyChapterDisplay;
+  return { applyChapterDisplay, requestCamera };
 }

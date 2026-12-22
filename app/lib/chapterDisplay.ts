@@ -17,7 +17,7 @@ export interface ChapterDisplaySettings {
 
 export function chapterDisplaySettings(step: StepSeed): ChapterDisplaySettings {
   return {
-    camera: step.camera,
+    camera: step.scene?.beats[0]?.camera ?? step.camera,
     layerIds: step.layer_ids,
     terrainMode: step.terrain_mode,
     profileSlug: step.profile_slugs?.[0],
