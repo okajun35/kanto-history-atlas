@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import regionsJson from "../../../data/regions.json";
+import terrainProfilesJson from "../../../data/terrain/profiles.json";
 import { validateRegionRegistry } from "../../history/regions";
 import type { SeedDataInput } from "../../seed/schema";
 import { validateSeedData } from "../../seed/validate";
@@ -26,6 +27,23 @@ function loadK4SceneBrief(): string {
   return readFileSync(path.resolve(__dirname, "../../../../tmp/k4-scene-claims.md"), "utf8");
 }
 
+type TerrainProfileDefinitionJson = {
+  slug: string;
+  region_slug: string;
+  mode: "cross_section" | "route";
+  geometry?: [number, number][];
+};
+
+const kamakuraProfiles = (terrainProfilesJson.profiles as unknown as readonly TerrainProfileDefinitionJson[])
+  .filter((profile) => profile.region_slug === "kamakura")
+  .map((profile) => ({
+    slug: profile.slug,
+    region_slug: profile.region_slug,
+    generated: true,
+    mode: profile.mode,
+    geometry: profile.geometry,
+  }));
+
 function loadValidatedKamakura() {
   const regionValidation = validateRegionRegistry(regionsJson);
   if (!regionValidation.ok) throw new Error("regions.json must be valid for kamakura review tests");
@@ -33,16 +51,7 @@ function loadValidatedKamakura() {
     readFileSync(path.resolve(__dirname, "../../../data/seed/kamakura.json"), "utf8"),
   ) as SeedDataInput;
   const result = validateSeedData(input, regionValidation.data, {
-    terrainProfiles: [
-      { slug: "kamakura-ew", region_slug: "kamakura", generated: true },
-      { slug: "kamakura-ns", region_slug: "kamakura", generated: true },
-      { slug: "kiridoshi-kobukurozaka-cross-section", region_slug: "kamakura", generated: true },
-      { slug: "kiridoshi-asaina-cross-section", region_slug: "kamakura", generated: true },
-      { slug: "kiridoshi-kamegayatsu-cross-section", region_slug: "kamakura", generated: true },
-      { slug: "kiridoshi-kewaizaka-cross-section", region_slug: "kamakura", generated: true },
-      { slug: "kiridoshi-daibutsu-cross-section", region_slug: "kamakura", generated: true },
-      { slug: "kiridoshi-gokurakuji-cross-section", region_slug: "kamakura", generated: true },
-    ],
+    terrainProfiles: kamakuraProfiles,
     radialSections: [
       { slug: "kamakura-radial-tsurugaoka", region_slug: "kamakura" },
       { slug: "kamakura-radial-okura", region_slug: "kamakura" },
@@ -219,6 +228,10 @@ describe("renderScenarioReviewHtml", () => {
     expect(fallSection).toContain("進路: 攻め手 大館・江田（5点）");
     expect(fallSection).toContain("部隊: 攻め手 大館宗氏・江田行義 10万余騎 戦う");
     expect(fallSection).toContain("州崎 [139.5211242, 35.33506365]");
+    expect(fallSection).toContain("粧坂（横断面） [kiridoshi-kewaizaka-cross-section]");
+    expect(fallSection).toContain("部隊: 守り手 金沢越後左近太夫将監 3万余騎 守る d_m 195");
+    expect(fallSection).toContain("戦闘: 粧坂 d_m 150");
+    expect(fallSection).toContain("範囲: 標高15 m以下 約0.8 km 1830〜2630");
   });
 
   it("ブリーフの無いシナリオでは KC 対応づけの警告を出さない", () => {

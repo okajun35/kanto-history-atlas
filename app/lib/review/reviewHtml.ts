@@ -1,7 +1,7 @@
 import { CLAIM_TYPE_LABELS } from "../scenarioFormat";
 import { SCENE_MAP_SIDE_LABELS, SCENE_MAP_UNIT_STATE_LABELS } from "../sceneMapItems";
 import { eventAndDescendantSlugs } from "../seed/eventHierarchy";
-import type { ClaimSeed, SceneBeatMapItems, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
+import type { ClaimSeed, SceneBeatMapItems, SceneBeatProfile, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
 import { matchClaimsToBriefClaims, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
 
 const CERTAINTY_LABELS: Record<ClaimSeed["certainty"], string> = {
@@ -62,6 +62,26 @@ function formatSceneMapItems(mapItems: SceneBeatMapItems | undefined): string {
   return sections.length > 0 ? sections.join(" / ") : "なし";
 }
 
+function formatSceneProfiles(profiles: readonly SceneBeatProfile[] | undefined): string {
+  if (!profiles || profiles.length === 0) return "なし";
+  return profiles
+    .map((profile) => {
+      const sections = [`${profile.title} [${profile.profile_slug}]`];
+      const units = (profile.units ?? []).map((unit) =>
+        [SCENE_MAP_SIDE_LABELS[unit.side], unit.name, unit.strength, SCENE_MAP_UNIT_STATE_LABELS[unit.state], `d_m ${unit.d_m}`]
+          .filter((part) => part !== undefined)
+          .join(" "),
+      );
+      if (units.length > 0) sections.push(`部隊: ${units.join("、")}`);
+      const battles = (profile.battles ?? []).map((battle) => `${battle.label ?? "（label なし）"} d_m ${battle.d_m}`);
+      if (battles.length > 0) sections.push(`戦闘: ${battles.join("、")}`);
+      const ranges = (profile.ranges ?? []).map((range) => `${range.label} ${range.start_d_m}〜${range.end_d_m}`);
+      if (ranges.length > 0) sections.push(`範囲: ${ranges.join("、")}`);
+      return sections.join(" / ");
+    })
+    .join("；");
+}
+
 function formatScene(step: SeedData["steps"][number]): string {
   if (!step.scene) return "（なし）";
   const items = step.scene.beats
@@ -70,6 +90,7 @@ function formatScene(step: SeedData["steps"][number]): string {
         `出典: ${beat.source_slugs.join(", ")}`,
         `強調する史跡: ${formatHighlightedSiteList(beat.highlighted_sites)}`,
         `map_items: ${formatSceneMapItems(beat.map_items)}`,
+        `断面: ${formatSceneProfiles(beat.profiles)}`,
         `予想の候補: ${formatList(beat.guess?.candidate_site_slugs)}`,
         `reveal: ${beat.reveal?.label ?? "（なし）"}`,
       ];

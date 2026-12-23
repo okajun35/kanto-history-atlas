@@ -1159,7 +1159,92 @@
                   "label": "州崎"
                 }
               ]
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kiridoshi-gokurakuji-cross-section",
+                "title": "極楽寺の切通（横断面）",
+                "start_label": "A（南）",
+                "end_label": "B（北）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "大仏貞直",
+                    "state": "holding",
+                    "d_m": 45,
+                    "strength": "5万余騎"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "大館宗氏・江田行義",
+                    "state": "fighting",
+                    "d_m": 165,
+                    "strength": "10万余騎"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 150,
+                    "label": "極楽寺の切通"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kiridoshi-kewaizaka-cross-section",
+                "title": "粧坂（横断面）",
+                "start_label": "A（西）",
+                "end_label": "B（東）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "金沢越後左近太夫将監",
+                    "state": "holding",
+                    "d_m": 195,
+                    "strength": "3万余騎"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "新田義貞・脇屋義助",
+                    "state": "fighting",
+                    "d_m": 160,
+                    "strength": "50万7千余騎"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 150,
+                    "label": "粧坂"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kamakura-suzaki-section",
+                "title": "州崎（東西断面）",
+                "start_label": "西（低地）",
+                "end_label": "東（丘陵）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "赤橋守時",
+                    "state": "fighting",
+                    "d_m": 800,
+                    "strength": "6万余騎"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "攻め手",
+                    "state": "fighting",
+                    "d_m": 600
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 700,
+                    "label": "州崎"
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "5月18〜22日 『梅松論』",
@@ -1348,7 +1433,64 @@
                   "label": "粧坂"
                 }
               ]
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kamakura-suzaki-section",
+                "title": "州崎（東西断面）",
+                "start_label": "西（低地）",
+                "end_label": "東（丘陵）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "赤橋守時",
+                    "state": "defeated",
+                    "d_m": 800,
+                    "strength": "数万騎→300余騎"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "攻め手（山内へ）",
+                    "state": "advancing",
+                    "d_m": 1150
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 700,
+                    "label": "州崎"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kiridoshi-gokurakuji-cross-section",
+                "title": "極楽寺の切通（横断面）",
+                "start_label": "A（南）",
+                "end_label": "B（北）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "大仏貞直",
+                    "state": "holding",
+                    "d_m": 45,
+                    "strength": "極楽寺口を守る"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "大館宗氏の勢",
+                    "state": "retreated",
+                    "d_m": 165,
+                    "strength": "3万余騎"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 150,
+                    "label": "極楽寺口"
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "5月21日夜半 稲村ヶ崎",
@@ -1424,7 +1566,46 @@
                   ]
                 }
               ]
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kiridoshi-gokurakuji-cross-section",
+                "title": "極楽寺の切通（横断面）",
+                "start_label": "A（南）",
+                "end_label": "B（北）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "大仏貞直",
+                    "state": "holding",
+                    "d_m": 45,
+                    "strength": "2万余騎"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kamakura-gokurakuji-hama-section",
+                "title": "極楽寺切通から由比ヶ浜へ",
+                "start_label": "極楽寺切通",
+                "end_label": "由比ヶ浜の町側",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "大仏貞直",
+                    "state": "holding",
+                    "d_m": 0,
+                    "strength": "2万余騎"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "新田義貞",
+                    "state": "advancing",
+                    "d_m": 550,
+                    "strength": "6万余騎"
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "5月22日 浜の合戦",
@@ -1514,7 +1695,52 @@
                   "label": "浜の合戦"
                 }
               ]
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kamakura-gokurakuji-hama-section",
+                "title": "極楽寺切通から由比ヶ浜へ",
+                "start_label": "極楽寺切通",
+                "end_label": "由比ヶ浜の町側",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "大仏貞直",
+                    "state": "defeated",
+                    "d_m": 640,
+                    "strength": "2万→60余騎"
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "新田方",
+                    "state": "advancing",
+                    "d_m": 900,
+                    "strength": "浜から町へ"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 690,
+                    "label": "浜の合戦"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kiridoshi-kewaizaka-cross-section",
+                "title": "粧坂（横断面）",
+                "start_label": "A（西）",
+                "end_label": "B（東）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "普恩寺信忍",
+                    "state": "defeated",
+                    "d_m": 195,
+                    "strength": "20余騎"
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "峰から見下ろす",
@@ -1531,7 +1757,29 @@
               "zoom": 14.6,
               "pitch": 72,
               "bearing": 160
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kamakura-ew",
+                "title": "鎌倉 東西断面",
+                "start_label": "西",
+                "end_label": "東",
+                "units": [
+                  {
+                    "side": "attacker",
+                    "name": "寄せ手（峰に陣）",
+                    "state": "advancing",
+                    "d_m": 900
+                  },
+                  {
+                    "side": "attacker",
+                    "name": "寄せ手（峰に陣）",
+                    "state": "advancing",
+                    "d_m": 4350
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "5月22日 東勝寺",
@@ -1604,7 +1852,31 @@
                   ]
                 }
               ]
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kamakura-ew",
+                "title": "鎌倉 東西断面",
+                "start_label": "西",
+                "end_label": "東",
+                "units": [
+                  {
+                    "side": "attacker",
+                    "name": "新田方（太平記の数）",
+                    "state": "advancing",
+                    "d_m": 2230,
+                    "strength": "60万7千余騎"
+                  }
+                ],
+                "ranges": [
+                  {
+                    "start_d_m": 1830,
+                    "end_d_m": 2630,
+                    "label": "標高15 m以下 約0.8 km"
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "なぜ守りきれなかったのか",
@@ -1622,7 +1894,72 @@
               "zoom": 13.0,
               "pitch": 60,
               "bearing": 170
-            }
+            },
+            "profiles": [
+              {
+                "profile_slug": "kamakura-suzaki-section",
+                "title": "州崎（東西断面）",
+                "start_label": "西（低地）",
+                "end_label": "東（丘陵）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "赤橋守時",
+                    "state": "defeated",
+                    "d_m": 800,
+                    "strength": "18日に破れる"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 700,
+                    "label": "州崎"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kiridoshi-kewaizaka-cross-section",
+                "title": "粧坂（横断面）",
+                "start_label": "A（西）",
+                "end_label": "B（東）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "普恩寺信忍",
+                    "state": "holding",
+                    "d_m": 195,
+                    "strength": "数日もちこたえる"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 150,
+                    "label": "粧坂"
+                  }
+                ]
+              },
+              {
+                "profile_slug": "kiridoshi-gokurakuji-cross-section",
+                "title": "極楽寺の切通（横断面）",
+                "start_label": "A（南）",
+                "end_label": "B（北）",
+                "units": [
+                  {
+                    "side": "defender",
+                    "name": "大仏貞直",
+                    "state": "holding",
+                    "d_m": 45,
+                    "strength": "数日もちこたえる"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 150,
+                    "label": "極楽寺の切通"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

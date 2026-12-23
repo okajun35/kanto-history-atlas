@@ -2,6 +2,7 @@ import type { z } from "zod";
 
 import { isValidDateForPrecision } from "./dates";
 import { formatBounds, pointInBounds, type RegionRegistry } from "../history/regions";
+import { GRS80, vincentyInverse } from "../terrain/geodesy";
 import { seedDataSchema, type SeedData } from "./schema";
 
 export type { SeedData } from "./schema";
@@ -17,6 +18,7 @@ export type SeedTerrainProfileReference = {
   region_slug: string;
   generated: boolean;
   mode?: "cross_section" | "route";
+  geometry?: readonly (readonly [number, number])[];
 };
 
 export type SeedRadialSectionReference = {
@@ -69,6 +71,32 @@ function pushUniqueSlugErrors(records: readonly { slug: string }[], kind: "sourc
       message: `slug "${record.slug}" は ${kind}[${firstIndex}] と重複しています`,
     });
   });
+}
+
+function crossSectionLengthMeters(profile: { geometry?: readonly (readonly [number, number])[] }): number | null {
+  if (!profile.geometry || profile.geometry.length < 2) return null;
+  try {
+    return vincentyInverse(profile.geometry[0], profile.geometry[1], GRS80).distance_m;
+  } catch {
+    return null;
+  }
+}
+
+function formatProfileTotalLength(lengthM: number): string {
+  return String(Math.round(lengthM));
+}
+
+function validateSceneProfileDistance(
+  distanceM: number,
+  totalLengthM: number,
+  path: string,
+  subject: string,
+  profileSlug: string,
+  add: (path: string, message: string) => void,
+): void {
+  if (distanceM > totalLengthM + 1e-6) {
+    add(path, `${subject} の d_m ${distanceM} は断面 "${profileSlug}" の全長 約${formatProfileTotalLength(totalLengthM)} m を超えています`);
+  }
 }
 
 export function validateSeedData(
@@ -491,6 +519,88 @@ export function validateSeedData(
                 `戦闘 "${battle.label ?? "（label なし）"}" の座標 [${battle.coordinates.join(", ")}] は地域 "${region.slug}" の地図範囲（${formatBounds(region.max_bounds)}）の外です`,
               );
             }
+          });
+        }
+
+        if (beat.profiles) {
+          const profilesPath = `${beatPath}.profiles`;
+          const seenBeatProfileSlugs = new Set<string>();
+          beat.profiles.forEach((beatProfile, profileIndex) => {
+            const profilePath = `${profilesPath}[${profileIndex}]`;
+            if (seenBeatProfileSlugs.has(beatProfile.profile_slug)) {
+              add(`${profilePath}.profile_slug`, `コマの断面 "${beatProfile.profile_slug}" が重複しています`);
+            }
+            seenBeatProfileSlugs.add(beatProfile.profile_slug);
+
+            const units = beatProfile.units ?? [];
+            const battles = beatProfile.battles ?? [];
+            const ranges = beatProfile.ranges ?? [];
+            if (units.length + battles.length + ranges.length === 0) {
+              add(profilePath, "断面には units・battles・ranges のいずれかを 1 件以上指定してください");
+            }
+
+            const terrainProfile = terrainProfilesBySlug.get(beatProfile.profile_slug);
+            if (!terrainProfile) {
+              add(`${profilePath}.profile_slug`, `断面 "${beatProfile.profile_slug}" は地形断面定義に登録されていません`);
+              return;
+            }
+            if (terrainProfile.region_slug !== data.scenario.region_slug) {
+              add(`${profilePath}.profile_slug`, `断面 "${beatProfile.profile_slug}" は地域 "${data.scenario.region_slug}" に登録されていません`);
+              return;
+            }
+            if (terrainProfile.mode === "route") {
+              add(`${profilePath}.profile_slug`, `断面 "${beatProfile.profile_slug}" は route 断面です。コマの断面には cross_section の断面を指定してください`);
+              return;
+            }
+
+            const totalLengthM = crossSectionLengthMeters(terrainProfile);
+            if (totalLengthM === null) {
+              add(`${profilePath}.profile_slug`, `断面 "${beatProfile.profile_slug}" の 2 点の座標がないため、コマの断面の距離を検証できません`);
+              return;
+            }
+
+            units.forEach((unit, unitIndex) => {
+              validateSceneProfileDistance(
+                unit.d_m,
+                totalLengthM,
+                `${profilePath}.units[${unitIndex}].d_m`,
+                `部隊 "${unit.name}"`,
+                beatProfile.profile_slug,
+                add,
+              );
+            });
+            battles.forEach((battle, battleIndex) => {
+              validateSceneProfileDistance(
+                battle.d_m,
+                totalLengthM,
+                `${profilePath}.battles[${battleIndex}].d_m`,
+                `戦闘 "${battle.label ?? "（label なし）"}"`,
+                beatProfile.profile_slug,
+                add,
+              );
+            });
+            ranges.forEach((range, rangeIndex) => {
+              const rangePath = `${profilePath}.ranges[${rangeIndex}]`;
+              if (range.start_d_m >= range.end_d_m) {
+                add(`${rangePath}.start_d_m`, `範囲 "${range.label}" の start_d_m は end_d_m より小さい値にしてください`);
+              }
+              validateSceneProfileDistance(
+                range.start_d_m,
+                totalLengthM,
+                `${rangePath}.start_d_m`,
+                `範囲 "${range.label}" の始点`,
+                beatProfile.profile_slug,
+                add,
+              );
+              validateSceneProfileDistance(
+                range.end_d_m,
+                totalLengthM,
+                `${rangePath}.end_d_m`,
+                `範囲 "${range.label}" の終点`,
+                beatProfile.profile_slug,
+                add,
+              );
+            });
           });
         }
 

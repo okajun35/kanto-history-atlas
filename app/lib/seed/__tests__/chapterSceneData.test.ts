@@ -50,6 +50,25 @@ function validScene(): SceneInput {
           ],
           battles: [{ coordinates: [139.706, 35.206], label: "検証の戦闘" }],
         },
+        profiles: [
+          {
+            profile_slug: "test-cross-section",
+            title: "検証の断面",
+            start_label: "西",
+            end_label: "東",
+            units: [
+              {
+                side: "defender",
+                name: "検証の部隊",
+                strength: "1万余騎",
+                state: "holding",
+                d_m: 500,
+              },
+            ],
+            battles: [{ d_m: 600, label: "検証の戦闘" }],
+            ranges: [{ start_d_m: 100, end_d_m: 300, label: "検証の低地" }],
+          },
+        ],
       },
       {
         label: "地形を見る",
@@ -188,8 +207,36 @@ function inputWithScene(): SeedDataInput {
   };
 }
 
-function validationMessages(input: unknown): string[] {
-  const result = validateSeedData(input, testRegionRegistry());
+const testProfileGeometry: readonly (readonly [number, number])[] = [
+  [139.69, 35.2],
+  [139.71, 35.2],
+];
+
+function sceneTerrainProfiles(overrides: Partial<{
+  slug: string;
+  region_slug: string;
+  generated: boolean;
+  mode: "cross_section" | "route";
+  geometry: readonly (readonly [number, number])[];
+}> = {}) {
+  return [
+    {
+      slug: "test-cross-section",
+      region_slug: "tokyo-bay",
+      generated: true,
+      mode: "cross_section" as const,
+      geometry: testProfileGeometry,
+      ...overrides,
+    },
+  ];
+}
+
+function validateSceneInput(input: unknown, terrainProfiles = sceneTerrainProfiles()) {
+  return validateSeedData(input, testRegionRegistry(), { terrainProfiles });
+}
+
+function validationMessages(input: unknown, terrainProfiles = sceneTerrainProfiles()): string[] {
+  const result = validateSceneInput(input, terrainProfiles);
   expect(result.ok).toBe(false);
   if (result.ok) return [];
   return result.errors.map((error) => `${error.path}: ${error.message}`);
@@ -197,7 +244,7 @@ function validationMessages(input: unknown): string[] {
 
 describe("chapter scene data", () => {
   it("正しい scene を受け付けて保持する", () => {
-    const result = validateSeedData(inputWithScene(), testRegionRegistry());
+    const result = validateSceneInput(inputWithScene());
     expect(result).toMatchObject({ ok: true, errors: [] });
     if (!result.ok) return;
     expect(result.data.steps[0].scene).toEqual(validScene());
@@ -388,22 +435,141 @@ describe("chapter scene data", () => {
     expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].map_items.units[0].state") && message.includes("advancing"))).toBe(true);
   });
 
+  it("存在しない断面・別地域の断面・route 断面をコマの profiles で拒否する", () => {
+    const missingInput = inputWithScene();
+    missingInput.steps[0].scene!.beats[1].profiles![0].profile_slug = "missing-profile";
+    const missingMessages = validationMessages(missingInput);
+    expect(
+      missingMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].profiles[0].profile_slug") && message.includes("登録されていません"),
+      ),
+    ).toBe(true);
+
+    const regionMessages = validationMessages(inputWithScene(), sceneTerrainProfiles({ region_slug: "kyoto" }));
+    expect(
+      regionMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].profiles[0].profile_slug") && message.includes("地域"),
+      ),
+    ).toBe(true);
+
+    const routeMessages = validationMessages(inputWithScene(), sceneTerrainProfiles({ mode: "route" }));
+    expect(
+      routeMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].profiles[0].profile_slug") && message.includes("route 断面"),
+      ),
+    ).toBe(true);
+  });
+
+  it("負の d_m と断面の全長を超える d_m を部隊・戦闘・範囲で拒否する", () => {
+    const negativeInput = inputWithScene();
+    negativeInput.steps[0].scene!.beats[1].profiles![0].units![0].d_m = -1;
+    negativeInput.steps[0].scene!.beats[1].profiles![0].battles![0].d_m = -1;
+    negativeInput.steps[0].scene!.beats[1].profiles![0].ranges![0].start_d_m = -1;
+    const negativeMessages = validationMessages(negativeInput);
+    expect(negativeMessages.some((message) => message.includes("units[0].d_m") && message.includes("0 以上"))).toBe(true);
+    expect(negativeMessages.some((message) => message.includes("battles[0].d_m") && message.includes("0 以上"))).toBe(true);
+    expect(negativeMessages.some((message) => message.includes("ranges[0].start_d_m") && message.includes("0 以上"))).toBe(true);
+
+    const tooFarInput = inputWithScene();
+    tooFarInput.steps[0].scene!.beats[1].profiles![0].units![0].d_m = 5000;
+    tooFarInput.steps[0].scene!.beats[1].profiles![0].battles![0].d_m = 5000;
+    tooFarInput.steps[0].scene!.beats[1].profiles![0].ranges![0].end_d_m = 5000;
+    const tooFarMessages = validationMessages(tooFarInput);
+    expect(
+      tooFarMessages.some((message) => message.startsWith("steps[0].scene.beats[1].profiles[0].units[0].d_m") && message.includes("全長")),
+    ).toBe(true);
+    expect(
+      tooFarMessages.some((message) => message.startsWith("steps[0].scene.beats[1].profiles[0].battles[0].d_m") && message.includes("全長")),
+    ).toBe(true);
+    expect(
+      tooFarMessages.some((message) => message.startsWith("steps[0].scene.beats[1].profiles[0].ranges[0].end_d_m") && message.includes("全長")),
+    ).toBe(true);
+  });
+
+  it("範囲の start_d_m が end_d_m 以上の profiles を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].profiles![0].ranges![0].start_d_m = 300;
+    input.steps[0].scene!.beats[1].profiles![0].ranges![0].end_d_m = 300;
+    const messages = validationMessages(input);
+    expect(
+      messages.some((message) => message.startsWith("steps[0].scene.beats[1].profiles[0].ranges[0].start_d_m") && message.includes("end_d_m")),
+    ).toBe(true);
+  });
+
+  it("同じコマで同じ断面の重複と 4 件以上の profiles を拒否する", () => {
+    const duplicateInput = inputWithScene();
+    const profile = duplicateInput.steps[0].scene!.beats[1].profiles![0];
+    duplicateInput.steps[0].scene!.beats[1].profiles!.push({ ...profile, title: "重複した断面" });
+    const duplicateMessages = validationMessages(duplicateInput);
+    expect(
+      duplicateMessages.some((message) => message.startsWith("steps[0].scene.beats[1].profiles[1].profile_slug") && message.includes("重複")),
+    ).toBe(true);
+
+    const tooManyInput = inputWithScene();
+    const first = tooManyInput.steps[0].scene!.beats[1].profiles![0];
+    tooManyInput.steps[0].scene!.beats[1].profiles = [1, 2, 3, 4].map((index) => ({
+      ...first,
+      title: `断面${index}`,
+    }));
+    const tooManyMessages = validationMessages(tooManyInput);
+    expect(tooManyMessages.some((message) => message.includes("profiles") && message.includes("3 件以内"))).toBe(true);
+  });
+
+  it("units・battles・ranges がすべて空の断面を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].profiles![0].units = [];
+    input.steps[0].scene!.beats[1].profiles![0].battles = [];
+    input.steps[0].scene!.beats[1].profiles![0].ranges = [];
+    const messages = validationMessages(input);
+    expect(
+      messages.some((message) => message.startsWith("steps[0].scene.beats[1].profiles[0]") && message.includes("1 件以上")),
+    ).toBe(true);
+  });
+
+  it("長すぎる profiles の文字列と不正な side・state を日本語で拒否する", () => {
+    const input = inputWithScene();
+    const profile = input.steps[0].scene!.beats[1].profiles![0];
+    profile.title = "あ".repeat(25);
+    profile.start_label = "い".repeat(13);
+    profile.end_label = "う".repeat(13);
+    profile.units![0].name = "え".repeat(21);
+    profile.units![0].strength = "お".repeat(17);
+    profile.battles![0].label = "か".repeat(17);
+    profile.ranges![0].label = "き".repeat(25);
+    const messages = validationMessages(input);
+    expect(messages.some((message) => message.includes("profiles[0].title") && message.includes("24 字以内"))).toBe(true);
+    expect(messages.some((message) => message.includes("profiles[0].start_label") && message.includes("12 字以内"))).toBe(true);
+    expect(messages.some((message) => message.includes("profiles[0].end_label") && message.includes("12 字以内"))).toBe(true);
+    expect(messages.some((message) => message.includes("profiles[0].units[0].name") && message.includes("20 字以内"))).toBe(true);
+    expect(messages.some((message) => message.includes("profiles[0].units[0].strength") && message.includes("16 字以内"))).toBe(true);
+    expect(messages.some((message) => message.includes("profiles[0].battles[0].label") && message.includes("16 字以内"))).toBe(true);
+    expect(messages.some((message) => message.includes("profiles[0].ranges[0].label") && message.includes("24 字以内"))).toBe(true);
+
+    const invalidEnumInput = inputWithScene();
+    invalidEnumInput.steps[0].scene!.beats[1].profiles![0].units![0].side = "east" as never;
+    invalidEnumInput.steps[0].scene!.beats[1].profiles![0].units![0].state = "waiting" as never;
+    const invalidEnumMessages = validationMessages(invalidEnumInput);
+    expect(invalidEnumMessages.some((message) => message.includes("profiles[0].units[0].side") && message.includes("attacker"))).toBe(true);
+    expect(invalidEnumMessages.some((message) => message.includes("profiles[0].units[0].state") && message.includes("advancing"))).toBe(true);
+  });
+
   it("公開 JSON に scene を残し、コマだけが参照する出典を sources に含める", () => {
-    const result = validateSeedData(inputWithScene(), testRegionRegistry());
+    const result = validateSceneInput(inputWithScene());
     if (!result.ok) throw new Error(`fixture must validate: ${JSON.stringify(result.errors)}`);
     const publicScenario = buildPublicScenario(result.data);
 
     expect(publicScenario.steps[0].scene).toEqual(validScene());
     expect(publicScenario.sources.some((source) => source.slug === "source-scene-only")).toBe(true);
-    expect(validateSeedData(publicScenario, testRegionRegistry()).ok).toBe(true);
+    expect(validateSeedData(publicScenario, testRegionRegistry(), { terrainProfiles: sceneTerrainProfiles() }).ok).toBe(true);
   });
 
   it("SQL の章 JSON に scene を入れる", () => {
-    const result = validateSeedData(inputWithScene(), testRegionRegistry());
+    const result = validateSceneInput(inputWithScene());
     if (!result.ok) throw new Error(`fixture must validate: ${JSON.stringify(result.errors)}`);
     const sql = buildSeedSql(result.data);
     expect(sql).toContain('\"scene\":{\"beats\"');
     expect(sql).toContain('\"candidate_site_slugs\"');
     expect(sql).toContain('\"reveal\":{\"label\":\"史料が挙げる口\"}');
+    expect(sql).toContain('\"profiles\":[{\"profile_slug\":\"test-cross-section\"');
   });
 });

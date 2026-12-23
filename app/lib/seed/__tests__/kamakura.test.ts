@@ -4,23 +4,31 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import regionsJson from "../../../data/regions.json";
+import terrainProfilesJson from "../../../data/terrain/profiles.json";
 import { validateRegionRegistry } from "../../history/regions";
+import { interpolateElevationAtDistance } from "../../sceneProfiles";
 import type { SeedDataInput } from "../schema";
 import { validateSeedData } from "../validate";
 
 const regionValidation = validateRegionRegistry(regionsJson);
 if (!regionValidation.ok) throw new Error("regions.json must be valid for kamakura seed tests");
 
-const kamakuraProfiles = [
-  { slug: "kamakura-ew", region_slug: "kamakura", generated: true },
-  { slug: "kamakura-ns", region_slug: "kamakura", generated: true },
-  { slug: "kiridoshi-kobukurozaka-cross-section", region_slug: "kamakura", generated: true },
-  { slug: "kiridoshi-asaina-cross-section", region_slug: "kamakura", generated: true },
-  { slug: "kiridoshi-kamegayatsu-cross-section", region_slug: "kamakura", generated: true },
-  { slug: "kiridoshi-kewaizaka-cross-section", region_slug: "kamakura", generated: true },
-  { slug: "kiridoshi-daibutsu-cross-section", region_slug: "kamakura", generated: true },
-  { slug: "kiridoshi-gokurakuji-cross-section", region_slug: "kamakura", generated: true },
-];
+type TerrainProfileDefinitionJson = {
+  slug: string;
+  region_slug: string;
+  mode: "cross_section" | "route";
+  geometry?: [number, number][];
+};
+
+const kamakuraProfiles = (terrainProfilesJson.profiles as unknown as readonly TerrainProfileDefinitionJson[])
+  .filter((profile) => profile.region_slug === "kamakura")
+  .map((profile) => ({
+    slug: profile.slug,
+    region_slug: profile.region_slug,
+    generated: true,
+    mode: profile.mode,
+    geometry: profile.geometry,
+  }));
 const kamakuraRadials = [
   { slug: "kamakura-radial-tsurugaoka", region_slug: "kamakura" },
   { slug: "kamakura-radial-okura", region_slug: "kamakura" },
@@ -54,6 +62,18 @@ function kiridoshiRoundedMeasurements(profileSlug: string): { center: number; di
   const endSide = validSamples.filter((sample) => sample.d_m > center.d_m);
   const diffs = [startSide, endSide].map((side) => Math.round(Math.max(...side.map((sample) => sample.elev_m)) - center.elev_m));
   return { center: Math.round(center.elev_m), diffs: diffs.sort((left, right) => left - right) as [number, number] };
+}
+
+function loadTerrainProfileOutput(profileSlug: string): {
+  samples: Array<{ d_m: number; elev_m: number | null }>;
+  statistics: { total_length_m: number };
+} {
+  return JSON.parse(
+    readFileSync(path.resolve(__dirname, `../../../public/data/terrain/profiles/${profileSlug}.json`), "utf8"),
+  ) as {
+    samples: Array<{ d_m: number; elev_m: number | null }>;
+    statistics: { total_length_m: number };
+  };
 }
 
 const coordinateExpectations: Array<[string, string, number]> = [
@@ -284,6 +304,74 @@ describe("data/seed/kamakura.json", () => {
     expect(assertions).toContain("『吾妻鏡』に出る切通・坂の記事は、警固する道筋（1233）、坂の山上での商い（1251）、土石で埋まった道の修理（1250）で、防衛の戦闘の記事は無い。攻防の場としての切通は、14世紀の軍記（1333年）に出る");
     expect(assertions).toContain("関戸で軍勢を三手に分け、大館宗氏・江田行義が極楽寺の切通、堀口貞満・大島守之が巨福呂坂、義貞・義助が粧坂から向かったと書く（軍記の記述。既存 KC-90 は5月18日の三方からの攻めを書く）");
     expect(assertions).toContain("昭和31年（1956）3月建立の碑は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃って戦闘60数度の末に自刃したと書く。『太平記』（KC2-94）が堀口・大島を巨福呂坂に向かわせたとするのと、攻め口が食い違う。位置は寺分448付近");
+  });
+
+  it("fall-1333 の profiles は生成済み断面の全長内で、伝えたい高低関係と一致する", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+    if (!step?.scene) throw new Error("fall-1333 scene missing");
+    const outputs = new Map<string, ReturnType<typeof loadTerrainProfileOutput>>();
+    const outputFor = (slug: string) => {
+      const cached = outputs.get(slug);
+      if (cached) return cached;
+      const output = loadTerrainProfileOutput(slug);
+      outputs.set(slug, output);
+      return output;
+    };
+    const elevationAt = (slug: string, distanceM: number) => {
+      const elevation = interpolateElevationAtDistance(outputFor(slug).samples, distanceM);
+      if (elevation === null) throw new Error(`${slug} の標高を補間できません`);
+      return elevation;
+    };
+
+    for (const beat of step.scene.beats) {
+      for (const beatProfile of beat.profiles ?? []) {
+        const output = outputFor(beatProfile.profile_slug);
+        const distances = [
+          ...(beatProfile.units ?? []).map((unit) => unit.d_m),
+          ...(beatProfile.battles ?? []).map((battle) => battle.d_m),
+          ...(beatProfile.ranges ?? []).flatMap((range) => [range.start_d_m, range.end_d_m]),
+        ];
+        for (const distanceM of distances) {
+          expect(distanceM).toBeGreaterThanOrEqual(0);
+          expect(distanceM).toBeLessThanOrEqual(output.statistics.total_length_m);
+        }
+      }
+    }
+
+    const thirdBeat = step.scene.beats[2];
+    const kewaizaka = thirdBeat.profiles?.find((profile) => profile.profile_slug === "kiridoshi-kewaizaka-cross-section");
+    const kewaizakaAttacker = kewaizaka?.units?.find((unit) => unit.side === "attacker");
+    const kewaizakaDefender = kewaizaka?.units?.find((unit) => unit.side === "defender");
+    if (!kewaizaka || !kewaizakaAttacker || !kewaizakaDefender) throw new Error("粧坂の profiles fixture missing");
+    expect(elevationAt(kewaizaka.profile_slug, kewaizakaDefender.d_m)).toBeGreaterThan(
+      elevationAt(kewaizaka.profile_slug, kewaizakaAttacker.d_m),
+    );
+
+    const gokurakuji = thirdBeat.profiles?.find((profile) => profile.profile_slug === "kiridoshi-gokurakuji-cross-section");
+    const gokurakujiDefender = gokurakuji?.units?.find((unit) => unit.side === "defender");
+    const gokurakujiBattle = gokurakuji?.battles?.[0];
+    if (!gokurakuji || !gokurakujiDefender || !gokurakujiBattle) throw new Error("極楽寺切通の profiles fixture missing");
+    expect(elevationAt(gokurakuji.profile_slug, gokurakujiDefender.d_m)).toBeGreaterThan(
+      elevationAt(gokurakuji.profile_slug, gokurakujiBattle.d_m),
+    );
+
+    const suzaki = thirdBeat.profiles?.find((profile) => profile.profile_slug === "kamakura-suzaki-section");
+    if (!suzaki) throw new Error("州崎の profiles fixture missing");
+    for (const distanceM of [
+      ...(suzaki.units ?? []).map((unit) => unit.d_m),
+      ...(suzaki.battles ?? []).map((battle) => battle.d_m),
+    ]) {
+      expect(elevationAt(suzaki.profile_slug, distanceM)).toBeLessThan(15);
+    }
+
+    const sixthBeat = step.scene.beats[5];
+    const hama = sixthBeat.profiles?.find((profile) => profile.profile_slug === "kamakura-gokurakuji-hama-section");
+    const hamaAttacker = hama?.units?.find((unit) => unit.side === "attacker");
+    if (!hama || !hamaAttacker) throw new Error("由比ヶ浜の攻め手の profiles fixture missing");
+    expect(hama.title).toBe("極楽寺切通から由比ヶ浜へ");
+    expect(elevationAt(hama.profile_slug, hamaAttacker.d_m)).toBeLessThan(5);
   });
 
 });

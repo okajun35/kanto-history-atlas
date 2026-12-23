@@ -459,6 +459,24 @@
       }
     },
     {
+      "slug": "kamakura-suzaki-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "州崎古戦場（碑）付近 東西断面",
+        "en": "Suzaki battlefield monument east-west section"
+      }
+    },
+    {
+      "slug": "kamakura-gokurakuji-hama-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "極楽寺切通から由比ヶ浜へ 断面",
+        "en": "Section from Gokurakuji Kiridoshi to Yuigahama"
+      }
+    },
+    {
       "slug": "kyoto-ew",
       "region_slug": "kyoto",
       "mode": "cross_section",

@@ -217,6 +217,45 @@ export const sceneBeatMapItemsSchema = z
   })
   .strict();
 
+const sceneProfileDistanceSchema = z.number().finite().min(0, "d_m は 0 以上にしてください");
+
+export const sceneProfileUnitSchema = z
+  .object({
+    side: sceneMapSideSchema,
+    name: boundedNonEmptyString(20, "断面の部隊の name は 20 字以内にしてください"),
+    strength: boundedNonEmptyString(16, "断面の部隊の strength は 16 字以内にしてください").optional(),
+    state: z.enum(SCENE_MAP_UNIT_STATES, "state は advancing・fighting・holding・defeated・retreated のいずれかにしてください"),
+    d_m: sceneProfileDistanceSchema,
+  })
+  .strict();
+
+export const sceneProfileBattleSchema = z
+  .object({
+    d_m: sceneProfileDistanceSchema,
+    label: boundedNonEmptyString(16, "断面の戦闘の label は 16 字以内にしてください").optional(),
+  })
+  .strict();
+
+export const sceneProfileRangeSchema = z
+  .object({
+    start_d_m: sceneProfileDistanceSchema,
+    end_d_m: sceneProfileDistanceSchema,
+    label: boundedNonEmptyString(24, "断面の範囲の label は 24 字以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatProfileSchema = z
+  .object({
+    profile_slug: slugSchema,
+    title: boundedNonEmptyString(24, "断面の title は 24 字以内にしてください"),
+    start_label: boundedNonEmptyString(12, "断面の start_label は 12 字以内にしてください"),
+    end_label: boundedNonEmptyString(12, "断面の end_label は 12 字以内にしてください"),
+    units: z.array(sceneProfileUnitSchema).max(6, "断面の部隊は 6 件以内にしてください").optional(),
+    battles: z.array(sceneProfileBattleSchema).max(4, "断面の戦闘は 4 件以内にしてください").optional(),
+    ranges: z.array(sceneProfileRangeSchema).max(2, "断面の範囲は 2 件以内にしてください").optional(),
+  })
+  .strict();
+
 export const sceneBeatSchema = z
   .object({
     label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
@@ -226,6 +265,11 @@ export const sceneBeatSchema = z
     camera: cameraSchema,
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
     map_items: sceneBeatMapItemsSchema.optional(),
+    profiles: z
+      .array(sceneBeatProfileSchema)
+      .min(1, "コマの断面は 1 件以上にしてください")
+      .max(3, "コマの断面は 3 件以内にしてください")
+      .optional(),
     guess: sceneBeatGuessSchema.optional(),
     reveal: sceneBeatRevealSchema.optional(),
   })
@@ -312,6 +356,10 @@ export type SceneMapMovement = z.output<typeof sceneMapMovementSchema>;
 export type SceneMapUnit = z.output<typeof sceneMapUnitSchema>;
 export type SceneMapBattle = z.output<typeof sceneMapBattleSchema>;
 export type SceneBeatMapItems = z.output<typeof sceneBeatMapItemsSchema>;
+export type SceneProfileUnit = z.output<typeof sceneProfileUnitSchema>;
+export type SceneProfileBattle = z.output<typeof sceneProfileBattleSchema>;
+export type SceneProfileRange = z.output<typeof sceneProfileRangeSchema>;
+export type SceneBeatProfile = z.output<typeof sceneBeatProfileSchema>;
 export type SceneBeat = z.output<typeof sceneBeatSchema>;
 export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;

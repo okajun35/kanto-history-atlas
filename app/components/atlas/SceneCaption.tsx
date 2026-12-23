@@ -1,7 +1,13 @@
+"use client";
+
+import { useState } from "react";
+
 import { currentSceneBeat, sceneRevealAnswer, type ChapterSceneState } from "@/lib/chapterScene";
 import { CLAIM_TYPE_LABELS } from "@/lib/scenarioFormat";
 import { buildSceneMapItemsA11yText } from "@/lib/sceneMapItems";
-import type { SiteSeed, SourceSeed, StepSeed } from "@/lib/seed/schema";
+import { sceneBeatShowsAssumptionNote, sceneBeatShowsStrengthNote, type SceneProfileElevationProfile } from "@/lib/sceneProfiles";
+import type { SceneBeatProfile, SiteSeed, SourceSeed, StepSeed } from "@/lib/seed/schema";
+import SceneProfilesPanel, { type SceneProfilesLoadState } from "./SceneProfilesPanel";
 
 interface SceneCaptionProps {
   step: StepSeed;
@@ -13,6 +19,10 @@ interface SceneCaptionProps {
   onClose(): void;
   onFinish(): void;
   onSelectGuess(siteSlug: string): void;
+  sceneProfiles?: readonly SceneBeatProfile[];
+  sceneProfileOutputs?: readonly SceneProfileElevationProfile[];
+  sceneProfilesLoadState?: SceneProfilesLoadState;
+  sceneProfilesErrorMessage?: string | null;
 }
 
 export default function SceneCaption({
@@ -25,7 +35,12 @@ export default function SceneCaption({
   onClose,
   onFinish,
   onSelectGuess,
+  sceneProfiles: sceneProfilesProp,
+  sceneProfileOutputs = [],
+  sceneProfilesLoadState = "idle",
+  sceneProfilesErrorMessage = null,
 }: SceneCaptionProps) {
+  const [openProfilesBeatKey, setOpenProfilesBeatKey] = useState<string | null>(null);
   const scene = step.scene;
   const beat = currentSceneBeat(step, state);
   if (!scene || !beat) return null;
@@ -40,7 +55,11 @@ export default function SceneCaption({
   const answer = sceneRevealAnswer(step, state);
   const guessedSiteName = state.guessedSiteSlug === null ? null : siteName(state.guessedSiteSlug);
   const mapItemsA11yText = buildSceneMapItemsA11yText(beat.map_items);
-  const hasUnitStrength = (beat.map_items?.units ?? []).some((unit) => unit.strength !== undefined);
+  const hasAssumptionNote = sceneBeatShowsAssumptionNote(beat);
+  const hasUnitStrength = sceneBeatShowsStrengthNote(beat);
+  const sceneProfiles = sceneProfilesProp ?? beat.profiles ?? [];
+  const profilesBeatKey = `${state.stepSeq}:${state.beatIndex}`;
+  const sceneProfilesOpen = openProfilesBeatKey === profilesBeatKey;
 
   return (
     <aside className="scene-caption" aria-label="章のシーン">
@@ -50,7 +69,7 @@ export default function SceneCaption({
       <div className="scene-caption-text" aria-live="polite">
         <p className="scene-caption-label">{beat.label}</p>
         <p className="scene-caption-claim-type">{CLAIM_TYPE_LABELS[beat.claim_type]}</p>
-        {beat.map_items && (
+        {hasAssumptionNote && (
           <div className="scene-map-note">
             <p className="scene-map-note-tag">想定図</p>
             <p>進路と部隊の位置は、史料の記述をもとにした想定図です。実際の進路や位置ではありません。</p>
@@ -61,6 +80,31 @@ export default function SceneCaption({
         {mapItemsA11yText && <p className="sr-only">{mapItemsA11yText}</p>}
       </div>
       <p className="scene-caption-sources">出典: {sourceTitles}</p>
+
+      {sceneProfiles.length > 0 && (
+        <div className="scene-profiles-mobile">
+          <button
+            type="button"
+            className="scene-profiles-toggle"
+            aria-expanded={sceneProfilesOpen}
+            aria-controls="scene-profiles-inline"
+            onClick={() => setOpenProfilesBeatKey(sceneProfilesOpen ? null : profilesBeatKey)}
+          >
+            高さを見る
+          </button>
+          {sceneProfilesOpen && (
+            <div id="scene-profiles-inline">
+              <SceneProfilesPanel
+                embedded
+                definitions={sceneProfiles}
+                profiles={sceneProfileOutputs}
+                loadState={sceneProfilesLoadState}
+                errorMessage={sceneProfilesErrorMessage}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {beat.guess && (
         <section className="scene-guess" aria-label="予想を選ぶ">

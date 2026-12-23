@@ -44,6 +44,7 @@ export function buildProfileChartGeometry(
   samples: readonly ProfileChartSample[],
   width = 640,
   height = 220,
+  yDomainOverride?: readonly [number, number],
 ): ProfileChartGeometry {
   const plotLeft = 48;
   const plotRight = width - 14;
@@ -55,8 +56,15 @@ export function buildProfileChartGeometry(
   const rawMax = elevations.length > 0 ? Math.max(...elevations) : 10;
   const range = rawMax - rawMin;
   const padding = Math.max(range === 0 ? 10 : range * 0.08, 3);
-  const yMin = rawMin - padding;
-  const yMax = rawMax + padding;
+  const validOverride =
+    yDomainOverride !== undefined &&
+    Number.isFinite(yDomainOverride[0]) &&
+    Number.isFinite(yDomainOverride[1]) &&
+    yDomainOverride[1] > yDomainOverride[0]
+      ? yDomainOverride
+      : null;
+  const yMin = validOverride ? validOverride[0] : rawMin - padding;
+  const yMax = validOverride ? validOverride[1] : rawMax + padding;
   const xForDistance = (distanceM: number) => plotLeft + (distanceM / xMax) * (plotRight - plotLeft);
   const yForElevation = (elevationM: number) => plotBottom - ((elevationM - yMin) / (yMax - yMin)) * (plotBottom - plotTop);
 

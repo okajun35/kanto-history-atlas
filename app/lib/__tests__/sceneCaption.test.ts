@@ -97,7 +97,7 @@ function testStep(): StepSeed {
   };
 }
 
-function renderCaption(state: ChapterSceneState, step: StepSeed = testStep()): string {
+function renderCaption(state: ChapterSceneState, step: StepSeed = testStep(), profileProps = {}): string {
   return renderToStaticMarkup(
     createElement(SceneCaption, {
       step,
@@ -109,6 +109,7 @@ function renderCaption(state: ChapterSceneState, step: StepSeed = testStep()): s
       onClose: () => undefined,
       onFinish: () => undefined,
       onSelectGuess: () => undefined,
+      ...profileProps,
     }),
   );
 }
@@ -182,6 +183,56 @@ describe("SceneCaption", () => {
     expect(html).toContain("兵の数は軍記物語の記述で、実数とは限りません。");
     expect(html).toContain("この図の部隊: 攻め手 大館宗氏・江田行義 10万余騎 戦う");
     expect(html).toContain("sr-only");
+  });
+
+
+  it("profiles にだけ部隊があるコマでも想定図と兵数の注記を出す", () => {
+    const step = testStep();
+    step.scene!.beats[1].profiles = [
+      {
+        profile_slug: "test-profile",
+        title: "検証の断面",
+        start_label: "西",
+        end_label: "東",
+        units: [
+          {
+            side: "attacker",
+            name: "断面の部隊",
+            strength: "1万余騎",
+            state: "fighting",
+            d_m: 100,
+          },
+        ],
+      },
+    ];
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step);
+
+    expect(html).toContain("想定図");
+    expect(html).toContain("進路と部隊の位置は、史料の記述をもとにした想定図です。実際の進路や位置ではありません。");
+    expect(html).toContain("兵の数は軍記物語の記述で、実数とは限りません。");
+  });
+
+  it("幅の狭い画面向けに「高さを見る」ボタンを出し、既定では閉じる", () => {
+    const step = testStep();
+    step.scene!.beats[1].profiles = [
+      {
+        profile_slug: "test-profile",
+        title: "検証の断面",
+        start_label: "西",
+        end_label: "東",
+        units: [{ side: "attacker", name: "断面の部隊", state: "fighting", d_m: 100 }],
+      },
+    ];
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+      sceneProfiles: step.scene!.beats[1].profiles,
+      sceneProfileOutputs: [],
+      sceneProfilesLoadState: "loading",
+      sceneProfilesErrorMessage: null,
+    });
+
+    expect(html).toContain("高さを見る");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toContain("scene-profiles-panel--embedded");
   });
 
   it("strength の無い部隊だけのコマでは兵数の注記を出さず、map_items の無いコマでは想定図の注記を出さない", () => {
