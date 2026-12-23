@@ -3,13 +3,18 @@ import { describe, expect, it } from "vitest";
 import {
   buildSceneProfileA11yText,
   buildSceneProfileChartModel,
+  effectiveSceneCaptionTab,
   formatSceneProfileDistance,
   interpolateElevationAtDistance,
   layoutSceneProfileBattleLabel,
   layoutSceneProfileUnitLabels,
+  moveSceneProfileZoomIndex,
   sceneBeatShowsAssumptionNote,
   sceneBeatShowsStrengthNote,
+  sceneCaptionTabAfterArrowKey,
+  sceneProfileDistanceTicks,
   sharedSceneProfileElevationDomain,
+  shouldCloseSceneOnEscape,
   type SceneProfileElevationProfile,
 } from "../sceneProfiles";
 import type { SceneBeat, SceneBeatProfile } from "../seed/schema";
@@ -100,6 +105,62 @@ describe("sharedSceneProfileElevationDomain", () => {
     expect(domain[1]).toBeGreaterThan(72.6);
     expect(Number.isInteger(domain[1])).toBe(true);
     expect(sharedSceneProfileElevationDomain([profile([{ d_m: 0, elev_m: null }])])).toEqual([0, 10]);
+  });
+});
+
+
+describe("scene caption tab helpers", () => {
+  it("profiles の無いコマでは表示だけ説明に戻し、profiles 選択をコマをまたいで保てる", () => {
+    expect(effectiveSceneCaptionTab("profiles", true)).toBe("profiles");
+    expect(effectiveSceneCaptionTab("profiles", false)).toBe("description");
+    expect(effectiveSceneCaptionTab("profiles", true)).toBe("profiles");
+    expect(effectiveSceneCaptionTab("description", true)).toBe("description");
+  });
+
+  it("左右キーで2つのタブを移動し、Home と End でも選べる", () => {
+    expect(sceneCaptionTabAfterArrowKey("description", "ArrowRight")).toBe("profiles");
+    expect(sceneCaptionTabAfterArrowKey("profiles", "ArrowRight")).toBe("description");
+    expect(sceneCaptionTabAfterArrowKey("profiles", "ArrowLeft")).toBe("description");
+    expect(sceneCaptionTabAfterArrowKey("description", "ArrowLeft")).toBe("profiles");
+    expect(sceneCaptionTabAfterArrowKey("profiles", "Home")).toBe("description");
+    expect(sceneCaptionTabAfterArrowKey("description", "End")).toBe("profiles");
+    expect(sceneCaptionTabAfterArrowKey("profiles", "Enter")).toBe("profiles");
+  });
+});
+
+describe("sceneProfileDistanceTicks", () => {
+  it("300 m・1.1 km・2.1 km・4.5 kmで4〜8本の読みやすい距離目盛りを作る", () => {
+    const cases: Array<[number, string[]]> = [
+      [300, ["0", "100 m", "200 m", "300 m"]],
+      [1112, ["0", "250 m", "500 m", "750 m", "1 km", "1.1 km"]],
+      [2145, ["0", "500 m", "1 km", "1.5 km", "2 km", "2.1 km"]],
+      [4546, ["0", "1 km", "2 km", "3 km", "4 km", "4.5 km"]],
+    ];
+
+    for (const [totalLengthM, expectedLabels] of cases) {
+      const ticks = sceneProfileDistanceTicks(totalLengthM);
+      expect(ticks.length).toBeGreaterThanOrEqual(4);
+      expect(ticks.length).toBeLessThanOrEqual(8);
+      expect(ticks.map((tick) => tick.label)).toEqual(expectedLabels);
+      expect(ticks[0].distanceM).toBe(0);
+      expect(ticks.at(-1)?.distanceM).toBe(totalLengthM);
+    }
+  });
+});
+
+describe("scene profile zoom state helpers", () => {
+  it("前後の断面への移動を端で止める", () => {
+    expect(moveSceneProfileZoomIndex(0, -1, 3)).toBe(0);
+    expect(moveSceneProfileZoomIndex(0, 1, 3)).toBe(1);
+    expect(moveSceneProfileZoomIndex(1, 1, 3)).toBe(2);
+    expect(moveSceneProfileZoomIndex(2, 1, 3)).toBe(2);
+  });
+
+  it("拡大ダイアログが開いている Escape はシーンを閉じない", () => {
+    expect(shouldCloseSceneOnEscape({ key: "Escape", defaultPrevented: false, zoomDialogOpen: false })).toBe(true);
+    expect(shouldCloseSceneOnEscape({ key: "Escape", defaultPrevented: false, zoomDialogOpen: true })).toBe(false);
+    expect(shouldCloseSceneOnEscape({ key: "Escape", defaultPrevented: true, zoomDialogOpen: false })).toBe(false);
+    expect(shouldCloseSceneOnEscape({ key: "Enter", defaultPrevented: false, zoomDialogOpen: false })).toBe(false);
   });
 });
 
@@ -237,6 +298,53 @@ describe("buildSceneProfileChartModel", () => {
     expect(model.units[0].lane).not.toBe(model.units[1].lane);
     expect(model.battles[0].elevationM).toBe(30);
     expect(model.ranges[0].x1).toBeLessThan(model.ranges[0].x2);
+  });
+});
+
+
+describe("buildSceneProfileChartModel zoom size", () => {
+  it("大きい幅と高さで作り直しても座標をプロット内に保ち、近接した部隊札を重ねない", () => {
+    const model = buildSceneProfileChartModel(
+      definition({
+        units: [
+          { side: "attacker", name: "前の部隊", strength: "1万余騎", state: "advancing", d_m: 145 },
+          { side: "defender", name: "近い部隊", strength: "2万余騎", state: "holding", d_m: 150 },
+          { side: "defender", name: "後ろの部隊", state: "holding", d_m: 155 },
+        ],
+      }),
+      profile([
+        { d_m: 0, elev_m: 10 },
+        { d_m: 150, elev_m: 45 },
+        { d_m: 300, elev_m: 10 },
+      ]),
+      [0, 80],
+      1000,
+      400,
+      { fontScale: 1.45 },
+    );
+
+    expect(model.chart.width).toBe(1000);
+    expect(model.chart.height).toBe(400);
+    expect(model.fontScale).toBe(1.45);
+    for (const unit of model.units) {
+      expect(unit.x).toBeGreaterThanOrEqual(model.chart.plotLeft);
+      expect(unit.x).toBeLessThanOrEqual(model.chart.plotRight);
+      expect(unit.y).toBeGreaterThanOrEqual(model.chart.plotTop);
+      expect(unit.y).toBeLessThanOrEqual(model.chart.plotBottom);
+      expect(unit.labelCenterX - unit.labelWidth / 2).toBeGreaterThanOrEqual(model.chart.plotLeft);
+      expect(unit.labelCenterX + unit.labelWidth / 2).toBeLessThanOrEqual(model.chart.plotRight);
+      expect(unit.labelCenterY - unit.labelHeight / 2).toBeGreaterThanOrEqual(model.chart.plotTop);
+      expect(unit.labelCenterY + unit.labelHeight / 2).toBeLessThanOrEqual(model.chart.plotBottom);
+    }
+
+    const overlaps = (left: (typeof model.units)[number], right: (typeof model.units)[number]) =>
+      Math.abs(left.labelCenterX - right.labelCenterX) < (left.labelWidth + right.labelWidth) / 2 &&
+      Math.abs(left.labelCenterY - right.labelCenterY) < (left.labelHeight + right.labelHeight) / 2;
+    for (let leftIndex = 0; leftIndex < model.units.length; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < model.units.length; rightIndex += 1) {
+        expect(overlaps(model.units[leftIndex], model.units[rightIndex])).toBe(false);
+      }
+    }
   });
 });
 

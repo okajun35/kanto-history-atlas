@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { currentSceneBeat, sceneRevealAnswer, type ChapterSceneState } from "@/lib/chapterScene";
 import { CLAIM_TYPE_LABELS } from "@/lib/scenarioFormat";
 import { buildSceneMapItemsA11yText } from "@/lib/sceneMapItems";
-import { sceneBeatShowsAssumptionNote, sceneBeatShowsStrengthNote, type SceneProfileElevationProfile } from "@/lib/sceneProfiles";
+import {
+  effectiveSceneCaptionTab,
+  sceneBeatShowsAssumptionNote,
+  sceneBeatShowsStrengthNote,
+  sceneCaptionTabAfterArrowKey,
+  type SceneCaptionTab,
+  type SceneProfileElevationProfile,
+} from "@/lib/sceneProfiles";
 import type { SceneBeatProfile, SiteSeed, SourceSeed, StepSeed } from "@/lib/seed/schema";
 import SceneProfilesPanel, { type SceneProfilesLoadState } from "./SceneProfilesPanel";
 
@@ -23,6 +30,7 @@ interface SceneCaptionProps {
   sceneProfileOutputs?: readonly SceneProfileElevationProfile[];
   sceneProfilesLoadState?: SceneProfilesLoadState;
   sceneProfilesErrorMessage?: string | null;
+  initialSceneCaptionTab?: SceneCaptionTab;
 }
 
 export default function SceneCaption({
@@ -39,8 +47,13 @@ export default function SceneCaption({
   sceneProfileOutputs = [],
   sceneProfilesLoadState = "idle",
   sceneProfilesErrorMessage = null,
+  initialSceneCaptionTab = "description",
 }: SceneCaptionProps) {
-  const [openProfilesBeatKey, setOpenProfilesBeatKey] = useState<string | null>(null);
+  const captionRef = useRef<HTMLElement | null>(null);
+  const descriptionTabRef = useRef<HTMLButtonElement | null>(null);
+  const profilesTabRef = useRef<HTMLButtonElement | null>(null);
+  const [selectedCaptionTab, setSelectedCaptionTab] = useState<SceneCaptionTab>(initialSceneCaptionTab);
+  const reactId = useId();
   const scene = step.scene;
   const beat = currentSceneBeat(step, state);
   if (!scene || !beat) return null;
@@ -58,14 +71,31 @@ export default function SceneCaption({
   const hasAssumptionNote = sceneBeatShowsAssumptionNote(beat);
   const hasUnitStrength = sceneBeatShowsStrengthNote(beat);
   const sceneProfiles = sceneProfilesProp ?? beat.profiles ?? [];
+  const hasSceneProfiles = sceneProfiles.length > 0;
+  const activeCaptionTab = effectiveSceneCaptionTab(selectedCaptionTab, hasSceneProfiles);
   const profilesBeatKey = `${state.stepSeq}:${state.beatIndex}`;
-  const sceneProfilesOpen = openProfilesBeatKey === profilesBeatKey;
+  const descriptionTabId = `${reactId}-scene-caption-tab-description`;
+  const profilesTabId = `${reactId}-scene-caption-tab-profiles`;
+  const descriptionPanelId = `${reactId}-scene-caption-panel-description`;
+  const profilesPanelId = `${reactId}-scene-caption-panel-profiles`;
 
-  return (
-    <aside className="scene-caption" aria-label="章のシーン">
-      <p className="scene-caption-progress">
-        {step.title ?? "章"} <span>{beatNumber} / {scene.beats.length}</span>
-      </p>
+  const selectCaptionTab = (tab: SceneCaptionTab, moveFocus = false) => {
+    setSelectedCaptionTab(tab);
+    if (captionRef.current) captionRef.current.scrollTop = 0;
+    if (moveFocus) {
+      const button = tab === "description" ? descriptionTabRef.current : profilesTabRef.current;
+      button?.focus();
+    }
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    selectCaptionTab(sceneCaptionTabAfterArrowKey(activeCaptionTab, event.key), true);
+  };
+
+  const descriptionContent = (
+    <>
       <div className="scene-caption-text" aria-live="polite">
         <p className="scene-caption-label">{beat.label}</p>
         <p className="scene-caption-claim-type">{CLAIM_TYPE_LABELS[beat.claim_type]}</p>
@@ -80,31 +110,6 @@ export default function SceneCaption({
         {mapItemsA11yText && <p className="sr-only">{mapItemsA11yText}</p>}
       </div>
       <p className="scene-caption-sources">出典: {sourceTitles}</p>
-
-      {sceneProfiles.length > 0 && (
-        <div className="scene-profiles-mobile">
-          <button
-            type="button"
-            className="scene-profiles-toggle"
-            aria-expanded={sceneProfilesOpen}
-            aria-controls="scene-profiles-inline"
-            onClick={() => setOpenProfilesBeatKey(sceneProfilesOpen ? null : profilesBeatKey)}
-          >
-            高さを見る
-          </button>
-          {sceneProfilesOpen && (
-            <div id="scene-profiles-inline">
-              <SceneProfilesPanel
-                embedded
-                definitions={sceneProfiles}
-                profiles={sceneProfileOutputs}
-                loadState={sceneProfilesLoadState}
-                errorMessage={sceneProfilesErrorMessage}
-              />
-            </div>
-          )}
-        </div>
-      )}
 
       {beat.guess && (
         <section className="scene-guess" aria-label="予想を選ぶ">
@@ -131,6 +136,75 @@ export default function SceneCaption({
           あなたの予想（{guessedSiteName}）は、{beat.reveal.label}に入って{answer === "match" ? "います" : "いません"}。
         </p>
       )}
+    </>
+  );
+
+  return (
+    <aside
+      ref={captionRef}
+      className={`scene-caption scene-caption--mobile-tab-${activeCaptionTab}`}
+      aria-label="章のシーン"
+    >
+      <p className="scene-caption-progress">
+        {step.title ?? "章"} <span>{beatNumber} / {scene.beats.length}</span>
+      </p>
+      {hasSceneProfiles && (
+        <div className="scene-caption-tabs" role="tablist" aria-label="シーンの字幕カードの表示">
+          <button
+            ref={descriptionTabRef}
+            type="button"
+            role="tab"
+            id={descriptionTabId}
+            className="scene-caption-tab"
+            aria-selected={activeCaptionTab === "description"}
+            aria-controls={descriptionPanelId}
+            tabIndex={activeCaptionTab === "description" ? 0 : -1}
+            onClick={() => selectCaptionTab("description")}
+            onKeyDown={handleTabKeyDown}
+          >
+            説明
+          </button>
+          <button
+            ref={profilesTabRef}
+            type="button"
+            role="tab"
+            id={profilesTabId}
+            className="scene-caption-tab"
+            aria-selected={activeCaptionTab === "profiles"}
+            aria-controls={profilesPanelId}
+            tabIndex={activeCaptionTab === "profiles" ? 0 : -1}
+            onClick={() => selectCaptionTab("profiles")}
+            onKeyDown={handleTabKeyDown}
+          >
+            高さ（想定図）
+          </button>
+        </div>
+      )}
+
+      <div className="scene-caption-desktop-content">{descriptionContent}</div>
+      <div className="scene-caption-mobile-content">
+        {hasSceneProfiles ? (
+          <>
+            <div role="tabpanel" id={descriptionPanelId} aria-labelledby={descriptionTabId} hidden={activeCaptionTab !== "description"}>
+              {activeCaptionTab === "description" ? descriptionContent : null}
+            </div>
+            <div role="tabpanel" id={profilesPanelId} aria-labelledby={profilesTabId} hidden={activeCaptionTab !== "profiles"}>
+              {activeCaptionTab === "profiles" ? (
+                <SceneProfilesPanel
+                  embedded
+                  beatKey={profilesBeatKey}
+                  definitions={sceneProfiles}
+                  profiles={sceneProfileOutputs}
+                  loadState={sceneProfilesLoadState}
+                  errorMessage={sceneProfilesErrorMessage}
+                />
+              ) : null}
+            </div>
+          </>
+        ) : (
+          descriptionContent
+        )}
+      </div>
 
       <div className="scene-caption-controls">
         <button type="button" className="scene-control-button" disabled={isFirst} onClick={onPrev}>

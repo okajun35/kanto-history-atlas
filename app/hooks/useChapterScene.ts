@@ -12,6 +12,7 @@ import {
 } from "@/lib/chapterScene";
 import type { MapCamera } from "@/lib/map/camera";
 import type { ScenarioPlaybackState, ScenarioPlayer } from "@/lib/scenarioPlayer";
+import { shouldCloseSceneOnEscape } from "@/lib/sceneProfiles";
 
 const SCENE_CAMERA_DURATION_MS = 2000;
 
@@ -105,7 +106,8 @@ export function useChapterScene({ playback, playerRef, mapReady, requestCamera }
   useEffect(() => {
     if (!sceneState) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      const zoomDialogOpen = document.querySelector("[data-scene-profile-zoom-dialog]") !== null;
+      if (!shouldCloseSceneOnEscape({ key: event.key, defaultPrevented: event.defaultPrevented, zoomDialogOpen })) return;
       event.preventDefault();
       closeScene();
     };

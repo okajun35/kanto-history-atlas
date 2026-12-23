@@ -212,7 +212,7 @@ describe("SceneCaption", () => {
     expect(html).toContain("兵の数は軍記物語の記述で、実数とは限りません。");
   });
 
-  it("幅の狭い画面向けに「高さを見る」ボタンを出し、既定では閉じる", () => {
+  it("profiles のあるコマでは狭い画面向けに「説明」「高さ（想定図）」のタブを出し、既定は説明にする", () => {
     const step = testStep();
     step.scene!.beats[1].profiles = [
       {
@@ -230,9 +230,65 @@ describe("SceneCaption", () => {
       sceneProfilesErrorMessage: null,
     });
 
-    expect(html).toContain("高さを見る");
-    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain(">説明</button>");
+    expect(html).toContain(">高さ（想定図）</button>");
+    expect(html).toContain('role="tab"');
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain("scene-caption-controls");
+    for (const label of ["説明", "高さ（想定図）"]) {
+      const tab = html.match(new RegExp(`<button[^>]*>${label}</button>`))?.[0] ?? "";
+      const controlledPanelId = tab.match(/aria-controls="([^"]+)"/)?.[1];
+      expect(controlledPanelId).toBeTruthy();
+      expect(html).toContain(`id="${controlledPanelId}"`);
+    }
+    expect(html).not.toContain("高さを見る");
     expect(html).not.toContain("scene-profiles-panel--embedded");
+  });
+
+  it("profiles の無いコマではタブを出さず説明を出す", () => {
+    const html = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null });
+
+    expect(html).not.toContain('role="tablist"');
+    expect(html).toContain("検証用の地形の本文");
+  });
+
+  it("高さ（想定図）タブでは本文と出典を出さず、断面パネルと注記を出す", () => {
+    const step = testStep();
+    step.scene!.beats[1].profiles = [
+      {
+        profile_slug: "test-profile",
+        title: "検証の断面",
+        start_label: "西",
+        end_label: "東",
+        units: [{ side: "attacker", name: "断面の部隊", state: "fighting", d_m: 100 }],
+      },
+    ];
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+      initialSceneCaptionTab: "profiles",
+      sceneProfiles: step.scene!.beats[1].profiles,
+      sceneProfileOutputs: [],
+      sceneProfilesLoadState: "loading",
+      sceneProfilesErrorMessage: null,
+    });
+    const mobileContent = html.slice(html.indexOf('class="scene-caption-mobile-content"'));
+    const profilesTab = html.match(/<button[^>]*>高さ（想定図）<\/button>/)?.[0] ?? "";
+
+    expect(profilesTab).toContain('aria-selected="true"');
+    expect(mobileContent).toContain("scene-profiles-panel--embedded");
+    expect(mobileContent).toContain("高さで見る（想定図）");
+    expect(mobileContent).toContain("部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。");
+    expect(mobileContent).not.toContain("検証用の答えの本文");
+    expect(mobileContent).not.toContain("出典:");
+  });
+
+  it("profiles 選択中でも profiles の無いコマではタブを出さず説明を出す", () => {
+    const html = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null }, testStep(), {
+      initialSceneCaptionTab: "profiles",
+    });
+
+    expect(html).not.toContain('role="tablist"');
+    expect(html).toContain("検証用の地形の本文");
   });
 
   it("strength の無い部隊だけのコマでは兵数の注記を出さず、map_items の無いコマでは想定図の注記を出さない", () => {

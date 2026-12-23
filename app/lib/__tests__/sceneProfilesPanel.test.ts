@@ -65,6 +65,17 @@ describe("SceneProfilesPanel", () => {
     expect(html).toContain("sr-only");
   });
 
+
+  it("各グラフにアクセシブルな名前の拡大ボタンとクリックできるSVGを出す", () => {
+    const html = renderPanel();
+
+    expect(html).toContain('aria-label="検証の断面を拡大"');
+    expect(html).toContain('data-scene-profile-zoom-key="test-profile"');
+    expect(html).toContain(">拡大</button>");
+    expect(html).toContain("scene-profile-chart--clickable");
+    expect(html).not.toContain('role="button"');
+  });
+
   it("profiles の無いコマでは何も描かない", () => {
     expect(renderPanel([])).toBe("");
   });

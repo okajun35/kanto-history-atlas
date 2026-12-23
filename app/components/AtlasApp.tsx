@@ -533,6 +533,7 @@ export default function AtlasApp() {
       <TerrainModeBadge mode={terrainMode} exaggeration={terrainExaggeration} />
       {sceneProfilesVisible && (
         <SceneProfilesPanel
+          beatKey={chapterSceneState ? `${chapterSceneState.stepSeq}:${chapterSceneState.beatIndex}` : undefined}
           definitions={sceneBeatProfiles}
           profiles={sceneProfileOutputs}
           loadState={sceneProfilesLoadState}

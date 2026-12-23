@@ -79,12 +79,58 @@ export function sceneProfileElevationTicks(domain: readonly [number, number]): n
   return [...new Set([0, middle, max])];
 }
 
+export type SceneCaptionTab = "description" | "profiles";
+
+export function effectiveSceneCaptionTab(selectedTab: SceneCaptionTab, hasProfiles: boolean): SceneCaptionTab {
+  return hasProfiles ? selectedTab : "description";
+}
+
+export function sceneCaptionTabAfterArrowKey(currentTab: SceneCaptionTab, key: string): SceneCaptionTab {
+  if (key === "Home") return "description";
+  if (key === "End") return "profiles";
+  if (key === "ArrowLeft" || key === "ArrowRight") return currentTab === "description" ? "profiles" : "description";
+  return currentTab;
+}
+
 export function formatSceneProfileDistance(distanceM: number): string {
   if (distanceM >= 1000) {
     const km = (distanceM / 1000).toFixed(1).replace(/\.0$/, "");
     return `約${km} km`;
   }
   return `約${Math.round(distanceM)} m`;
+}
+
+export function formatSceneProfileDistanceTick(distanceM: number): string {
+  if (distanceM === 0) return "0";
+  if (distanceM >= 1000) {
+    const km = (distanceM / 1000).toFixed(1).replace(/\.0$/, "");
+    return `${km} km`;
+  }
+  return `${Math.round(distanceM)} m`;
+}
+
+export interface SceneProfileDistanceTick {
+  distanceM: number;
+  label: string;
+}
+
+function sceneProfileDistanceTickStep(totalLengthM: number): number {
+  const roughStep = totalLengthM / 5;
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const normalized = roughStep / magnitude;
+  const stepMultiplier = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  return stepMultiplier * magnitude;
+}
+
+export function sceneProfileDistanceTicks(totalLengthM: number): SceneProfileDistanceTick[] {
+  if (!Number.isFinite(totalLengthM) || totalLengthM <= 0) return [];
+  const step = sceneProfileDistanceTickStep(totalLengthM);
+  const distances: number[] = [];
+  for (let distanceM = 0; distanceM <= totalLengthM + 1e-9; distanceM += step) {
+    distances.push(Math.round(distanceM * 1000) / 1000);
+  }
+  if ((distances.at(-1) ?? 0) < totalLengthM - 1e-9) distances.push(totalLengthM);
+  return distances.map((distanceM) => ({ distanceM, label: formatSceneProfileDistanceTick(distanceM) }));
 }
 
 export function formatSceneProfileElevation(elevationM: number | null): string {
@@ -125,13 +171,25 @@ function visualLength(text: string): number {
   return [...text].reduce((length, character) => length + (character.charCodeAt(0) < 128 ? 0.55 : 1), 0);
 }
 
-export function estimateSceneProfileUnitLabelWidth(unit: SceneProfileUnit): number {
+export function estimateSceneProfileUnitLabelWidth(unit: SceneProfileUnit, fontScale = 1): number {
   const longest = Math.max(...[unit.name, unit.strength ?? "", "約000 m"].map(visualLength));
-  return Math.ceil(Math.min(210, Math.max(64, longest * 9 + 18)));
+  return Math.ceil(Math.min(210 * fontScale, Math.max(64 * fontScale, longest * 9 * fontScale + 18 * fontScale)));
 }
 
-export function sceneProfileUnitLabelHeight(unit: SceneProfileUnit): number {
-  return unit.strength === undefined ? 32 : 43;
+export function sceneProfileUnitLabelHeight(unit: SceneProfileUnit, fontScale = 1): number {
+  return Math.ceil((unit.strength === undefined ? 32 : 43) * fontScale);
+}
+
+export function sceneProfileUnitTextOffsets(unit: SceneProfileUnit, fontScale = 1): {
+  name: number;
+  strength: number;
+  elevation: number;
+} {
+  return {
+    name: 12 * fontScale,
+    strength: 23 * fontScale,
+    elevation: (unit.strength === undefined ? 23 : 34) * fontScale,
+  };
 }
 
 export interface SceneProfileUnitLabelLayoutInput {
@@ -240,6 +298,7 @@ export interface SceneProfileBattleLabelLayoutInput {
   plotTop: number;
   plotBottom: number;
   chartHeight: number;
+  fontScale?: number;
   unitLabels: readonly {
     labelCenterX: number;
     labelCenterY: number;
@@ -255,30 +314,31 @@ export interface SceneProfileBattleLabelLayout {
 }
 
 export function layoutSceneProfileBattleLabel(input: SceneProfileBattleLabelLayoutInput): SceneProfileBattleLabelLayout {
+  const fontScale = input.fontScale ?? 1;
   const anchor = input.x < input.plotLeft + 55 ? "start" : input.x > input.plotRight - 55 ? "end" : "middle";
-  const x = anchor === "start" ? input.x + 7 : anchor === "end" ? input.x - 7 : input.x;
-  const labelWidth = Math.max(24, [...input.label].length * 9 + 8);
+  const x = anchor === "start" ? input.x + 7 * fontScale : anchor === "end" ? input.x - 7 * fontScale : input.x;
+  const labelWidth = Math.max(24 * fontScale, [...input.label].length * 9 * fontScale + 8 * fontScale);
   const textLeft = anchor === "start" ? x : anchor === "end" ? x - labelWidth : x - labelWidth / 2;
   const textRight = textLeft + labelWidth;
   const middleY = (input.plotTop + input.plotBottom) / 2;
-  const preferredOffset = input.y < middleY ? 24 : -14;
+  const preferredOffset = input.y < middleY ? 24 * fontScale : -14 * fontScale;
   const candidates = [
     input.y + preferredOffset,
     input.y - preferredOffset,
-    input.y + (preferredOffset > 0 ? 38 : -38),
-    input.plotBottom + 15,
+    input.y + (preferredOffset > 0 ? 38 * fontScale : -38 * fontScale),
+    input.plotBottom + 15 * fontScale,
   ]
-    .map((y) => clamp(y, input.plotTop + 9, input.chartHeight - 9))
+    .map((y) => clamp(y, input.plotTop + 9 * fontScale, input.chartHeight - 9 * fontScale))
     .filter((y, index, values) => values.indexOf(y) === index);
 
   const overlapsUnit = (y: number) => {
-    const textTop = y - 9;
-    const textBottom = y + 3;
+    const textTop = y - 9 * fontScale;
+    const textBottom = y + 3 * fontScale;
     return input.unitLabels.some((unit) => {
-      const unitLeft = unit.labelCenterX - unit.labelWidth / 2 - 2;
-      const unitRight = unit.labelCenterX + unit.labelWidth / 2 + 2;
-      const unitTop = unit.labelCenterY - unit.labelHeight / 2 - 2;
-      const unitBottom = unit.labelCenterY + unit.labelHeight / 2 + 2;
+      const unitLeft = unit.labelCenterX - unit.labelWidth / 2 - 2 * fontScale;
+      const unitRight = unit.labelCenterX + unit.labelWidth / 2 + 2 * fontScale;
+      const unitTop = unit.labelCenterY - unit.labelHeight / 2 - 2 * fontScale;
+      const unitBottom = unit.labelCenterY + unit.labelHeight / 2 + 2 * fontScale;
       return textLeft < unitRight && textRight > unitLeft && textTop < unitBottom && textBottom > unitTop;
     });
   };
@@ -319,6 +379,7 @@ export interface SceneProfileChartModel {
   definition: SceneBeatProfile;
   chart: ProfileChartGeometry;
   totalLengthM: number;
+  fontScale: number;
   units: SceneProfileUnitMarker[];
   battles: SceneProfileBattleMarker[];
   ranges: SceneProfileRangeBand[];
@@ -330,7 +391,9 @@ export function buildSceneProfileChartModel(
   yDomain: readonly [number, number],
   width: number,
   height: number,
+  options: { fontScale?: number } = {},
 ): SceneProfileChartModel {
+  const fontScale = options.fontScale ?? 1;
   const chart = buildProfileChartGeometry(profile.samples, width, height, yDomain);
   const terrainY = (elevationM: number | null) => (elevationM === null ? chart.plotBottom : chart.yForElevation(elevationM));
 
@@ -343,8 +406,8 @@ export function buildSceneProfileChartModel(
       elevationM,
       x,
       terrainY: terrainY(elevationM),
-      width: estimateSceneProfileUnitLabelWidth(unit),
-      height: sceneProfileUnitLabelHeight(unit),
+      width: estimateSceneProfileUnitLabelWidth(unit, fontScale),
+      height: sceneProfileUnitLabelHeight(unit, fontScale),
     };
   });
   const labelLayouts = new Map(
@@ -353,6 +416,7 @@ export function buildSceneProfileChartModel(
       plotRight: chart.plotRight,
       plotTop: chart.plotTop,
       plotBottom: chart.plotBottom,
+      gap: 6 * fontScale,
     }).map((layout) => [layout.key, layout]),
   );
   const units = unitInputs.map((input) => {
@@ -394,10 +458,28 @@ export function buildSceneProfileChartModel(
     definition,
     chart,
     totalLengthM: profile.statistics.total_length_m,
+    fontScale,
     units,
     battles,
     ranges,
   };
+}
+
+export function moveSceneProfileZoomIndex(currentIndex: number, direction: -1 | 1, totalCount: number): number {
+  if (totalCount <= 0) return 0;
+  return Math.min(totalCount - 1, Math.max(0, currentIndex + direction));
+}
+
+export function shouldCloseSceneOnEscape({
+  key,
+  defaultPrevented,
+  zoomDialogOpen,
+}: {
+  key: string;
+  defaultPrevented: boolean;
+  zoomDialogOpen: boolean;
+}): boolean {
+  return key === "Escape" && !defaultPrevented && !zoomDialogOpen;
 }
 
 export function sceneBeatShowsAssumptionNote(beat: Pick<SceneBeat, "map_items" | "profiles">): boolean {
