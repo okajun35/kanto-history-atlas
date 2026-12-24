@@ -2,6 +2,8 @@ import type { SceneBeat, SceneBeatNarration } from "./seed/schema";
 
 export const SCENE_NARRATION_ENDED_ADVANCE_DELAY_MS = 1500;
 export const SCENE_NARRATION_FALLBACK_ADVANCE_DELAY_MS = 8000;
+export const SCENE_NARRATION_GUESS_ADVANCE_DELAY_MS = 6000;
+export const SCENE_NARRATION_GUESS_SELECTED_ADVANCE_DELAY_MS = 3000;
 export const SCENE_NARRATION_ERROR_MESSAGE = "音声を再生できませんでした";
 
 export type SceneNarrationPlaybackState = "idle" | "playing" | "ended" | "error";
@@ -20,6 +22,7 @@ export interface SceneNarrationSnapshot {
   enabled: boolean;
   autoAdvance: boolean;
   playbackState: SceneNarrationPlaybackState;
+  playbackStateBeatIndex: number | null;
   errorMessage: string | null;
 }
 
@@ -31,6 +34,8 @@ export interface SceneNarrationContext {
   beatCount: number;
   beat: Pick<SceneBeat, "narration" | "guess"> | null;
   progressionBlocked: boolean;
+  guessSelected: boolean;
+  nextNarrationAudioSrc: string | null;
 }
 
 export interface SceneNarrationController {
@@ -44,15 +49,20 @@ export interface SceneNarrationController {
 interface SceneNarrationControllerOptions {
   createAudio(): SceneNarrationAudio;
   onAdvance(): void;
+  preloadAudio?(audioSrc: string): void;
   onStateChange?(snapshot: SceneNarrationSnapshot): void;
 }
 
-export function sceneNarrationAutoAdvanceDelayMs(reason: SceneNarrationAdvanceReason): number {
+export function sceneNarrationAutoAdvanceDelayMs(
+  reason: SceneNarrationAdvanceReason,
+  { hasGuess = false }: { hasGuess?: boolean } = {},
+): number {
+  if (reason === "ended" && hasGuess) return SCENE_NARRATION_GUESS_ADVANCE_DELAY_MS;
   return reason === "ended" ? SCENE_NARRATION_ENDED_ADVANCE_DELAY_MS : SCENE_NARRATION_FALLBACK_ADVANCE_DELAY_MS;
 }
 
 function initialSnapshot(): SceneNarrationSnapshot {
-  return { enabled: false, autoAdvance: false, playbackState: "idle", errorMessage: null };
+  return { enabled: false, autoAdvance: false, playbackState: "idle", playbackStateBeatIndex: null, errorMessage: null };
 }
 
 function inactiveContext(): SceneNarrationContext {
@@ -64,6 +74,8 @@ function inactiveContext(): SceneNarrationContext {
     beatCount: 0,
     beat: null,
     progressionBlocked: false,
+    guessSelected: false,
+    nextNarrationAudioSrc: null,
   };
 }
 
@@ -87,6 +99,9 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
   private advanceTimer: ReturnType<typeof setTimeout> | null = null;
   private activeAdvanceDelayMs: number | null = null;
   private pendingAdvanceDelayMs: number | null = null;
+  private activeAdvanceIsGuessSelection = false;
+  private pendingAdvanceIsGuessSelection = false;
+  private readonly preloadedAudioSrcs = new Set<string>();
 
   constructor(private readonly options: SceneNarrationControllerOptions) {}
 
@@ -107,6 +122,7 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     if (sceneChanged) {
       this.context = nextContext;
       this.resetSession();
+      this.preloadCurrentAndNextNarrationAudio();
       return;
     }
 
@@ -119,14 +135,17 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
 
     if (beatChanged) {
       this.beginBeat();
+      this.preloadCurrentAndNextNarrationAudio();
       return;
     }
-    if (!progressionBlockedChanged) return;
-    if (nextContext.progressionBlocked) {
-      this.pauseAdvanceTimer();
-    } else {
-      this.resumeAdvanceTimer();
+    if (progressionBlockedChanged) {
+      if (nextContext.progressionBlocked) {
+        this.pauseAdvanceTimer();
+      } else {
+        this.resumeAdvanceTimer();
+      }
     }
+    this.syncGuessSelectionAdvance();
   }
 
   toggleNarration(): void {
@@ -134,7 +153,7 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     if (this.snapshot.enabled) {
       this.clearAdvanceWait();
       this.stopPlayback();
-      this.setSnapshot({ enabled: false, autoAdvance: false, playbackState: "idle", errorMessage: null });
+      this.setSnapshot({ enabled: false, autoAdvance: false, playbackState: "idle", playbackStateBeatIndex: null, errorMessage: null });
       return;
     }
 
@@ -143,7 +162,7 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     if (narration) {
       this.startPlayback(narration);
     } else {
-      this.setSnapshot({ playbackState: "idle" });
+      this.setSnapshot({ playbackState: "idle", playbackStateBeatIndex: null });
     }
   }
 
@@ -158,21 +177,28 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     this.setSnapshot({ enabled: true, autoAdvance: true });
     const narration = this.currentNarration();
     if (!narration) {
-      this.setSnapshot({ playbackState: "idle", errorMessage: null });
+      this.setSnapshot({ playbackState: "idle", playbackStateBeatIndex: null, errorMessage: null });
       this.requestAutoAdvance("missing");
+      this.syncGuessSelectionAdvance();
       return;
     }
 
-    if (this.snapshot.playbackState === "playing") return;
+    if (this.snapshot.playbackState === "playing") {
+      this.syncGuessSelectionAdvance();
+      return;
+    }
     if (this.snapshot.playbackState === "ended") {
       this.handleTerminalPlayback("ended");
+      this.syncGuessSelectionAdvance();
       return;
     }
     if (this.snapshot.playbackState === "error") {
       this.requestAutoAdvance("error");
+      this.syncGuessSelectionAdvance();
       return;
     }
     this.startPlayback(narration);
+    this.syncGuessSelectionAdvance();
   }
 
   dispose(): void {
@@ -197,6 +223,7 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
       next.enabled !== this.snapshot.enabled ||
       next.autoAdvance !== this.snapshot.autoAdvance ||
       next.playbackState !== this.snapshot.playbackState ||
+      next.playbackStateBeatIndex !== this.snapshot.playbackStateBeatIndex ||
       next.errorMessage !== this.snapshot.errorMessage;
     if (!changed) return;
     this.snapshot = next;
@@ -206,6 +233,7 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
   private resetSession(): void {
     this.clearAdvanceWait();
     this.stopPlayback();
+    this.preloadedAudioSrcs.clear();
     this.snapshot = initialSnapshot();
     this.emitStateChange();
   }
@@ -215,11 +243,12 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     const narration = this.currentNarration();
     if (this.snapshot.enabled && narration) {
       this.startPlayback(narration);
-      return;
+    } else {
+      this.stopPlayback();
+      this.setSnapshot({ playbackState: "idle", playbackStateBeatIndex: null, errorMessage: null });
+      if (this.snapshot.autoAdvance && !narration) this.requestAutoAdvance("missing");
     }
-    this.stopPlayback();
-    this.setSnapshot({ playbackState: "idle", errorMessage: null });
-    if (this.snapshot.autoAdvance && !narration) this.requestAutoAdvance("missing");
+    this.syncGuessSelectionAdvance();
   }
 
   private getAudio(): SceneNarrationAudio {
@@ -252,7 +281,8 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     this.errorListener = () => this.handleAudioError(token);
     audio.addEventListener("ended", this.endedListener);
     audio.addEventListener("error", this.errorListener);
-    this.setSnapshot({ playbackState: "playing", errorMessage: null });
+    this.setSnapshot({ playbackState: "playing", playbackStateBeatIndex: this.context.beatIndex, errorMessage: null });
+    this.preloadCurrentAndNextNarrationAudio();
 
     let playResult: Promise<void>;
     try {
@@ -262,6 +292,16 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
       return;
     }
     void playResult.catch((reason) => this.handlePlayRejected(token, reason));
+  }
+
+  private preloadCurrentAndNextNarrationAudio(): void {
+    const preloadAudio = this.options.preloadAudio;
+    if (!preloadAudio) return;
+    for (const audioSrc of [narrationSrc(this.context.beat), this.context.nextNarrationAudioSrc]) {
+      if (audioSrc === null || this.preloadedAudioSrcs.has(audioSrc)) continue;
+      this.preloadedAudioSrcs.add(audioSrc);
+      preloadAudio(audioSrc);
+    }
   }
 
   private handlePlayRejected(token: number, reason: unknown): void {
@@ -276,21 +316,28 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
       enabled: false,
       autoAdvance: false,
       playbackState: "error",
+      playbackStateBeatIndex: this.context.beatIndex,
       errorMessage: SCENE_NARRATION_ERROR_MESSAGE,
     });
   }
 
   private handleAudioEnded(token: number): void {
     if (token !== this.playbackToken || !this.context.active || !this.snapshot.enabled) return;
-    this.setSnapshot({ playbackState: "ended", errorMessage: null });
+    this.setSnapshot({ playbackState: "ended", playbackStateBeatIndex: this.context.beatIndex, errorMessage: null });
     this.handleTerminalPlayback("ended");
+    this.syncGuessSelectionAdvance();
   }
 
   private handleAudioError(token: number): void {
     if (token !== this.playbackToken || !this.context.active || !this.snapshot.enabled) return;
     this.clearAdvanceWait();
-    this.setSnapshot({ playbackState: "error", errorMessage: SCENE_NARRATION_ERROR_MESSAGE });
+    this.setSnapshot({
+      playbackState: "error",
+      playbackStateBeatIndex: this.context.beatIndex,
+      errorMessage: SCENE_NARRATION_ERROR_MESSAGE,
+    });
     this.requestAutoAdvance("error");
+    this.syncGuessSelectionAdvance();
   }
 
   private handleTerminalPlayback(reason: SceneNarrationAdvanceReason): void {
@@ -305,9 +352,40 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     this.requestAutoAdvance(reason);
   }
 
+  private shouldUseGuessSelectionAdvance(): boolean {
+    return Boolean(
+      this.context.active &&
+        this.snapshot.autoAdvance &&
+        !this.isLastBeat() &&
+        this.context.beat?.guess &&
+        this.context.guessSelected,
+    );
+  }
+
+  private hasGuessSelectionAdvance(): boolean {
+    return this.activeAdvanceIsGuessSelection || this.pendingAdvanceIsGuessSelection;
+  }
+
+  private syncGuessSelectionAdvance(): void {
+    const shouldAdvance = this.shouldUseGuessSelectionAdvance();
+    if (!shouldAdvance) {
+      if (this.hasGuessSelectionAdvance()) this.clearAdvanceWait();
+      return;
+    }
+    if (this.hasGuessSelectionAdvance()) return;
+
+    this.clearAdvanceWait();
+    if (this.context.progressionBlocked) {
+      this.pendingAdvanceDelayMs = SCENE_NARRATION_GUESS_SELECTED_ADVANCE_DELAY_MS;
+      this.pendingAdvanceIsGuessSelection = true;
+      return;
+    }
+    this.startAdvanceTimer(SCENE_NARRATION_GUESS_SELECTED_ADVANCE_DELAY_MS, true);
+  }
+
   private requestAutoAdvance(reason: SceneNarrationAdvanceReason): void {
-    if (!this.snapshot.autoAdvance || this.isLastBeat()) return;
-    const delayMs = sceneNarrationAutoAdvanceDelayMs(reason);
+    if (!this.snapshot.autoAdvance || this.isLastBeat() || this.hasGuessSelectionAdvance()) return;
+    const delayMs = sceneNarrationAutoAdvanceDelayMs(reason, { hasGuess: this.context.beat?.guess !== undefined });
     this.clearAdvanceWait();
     if (this.context.progressionBlocked) {
       this.pendingAdvanceDelayMs = delayMs;
@@ -316,20 +394,24 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     this.startAdvanceTimer(delayMs);
   }
 
-  private startAdvanceTimer(delayMs: number): void {
+  private startAdvanceTimer(delayMs: number, isGuessSelection = false): void {
     this.clearAdvanceTimer();
     const token = this.playbackToken;
     this.activeAdvanceDelayMs = delayMs;
+    this.activeAdvanceIsGuessSelection = isGuessSelection;
     this.advanceTimer = setTimeout(() => {
       if (token !== this.playbackToken) return;
       this.advanceTimer = null;
       this.activeAdvanceDelayMs = null;
+      this.activeAdvanceIsGuessSelection = false;
       if (!this.context.active || !this.snapshot.autoAdvance || this.isLastBeat()) return;
       if (this.context.progressionBlocked) {
         this.pendingAdvanceDelayMs = delayMs;
+        this.pendingAdvanceIsGuessSelection = isGuessSelection;
         return;
       }
       this.pendingAdvanceDelayMs = null;
+      this.pendingAdvanceIsGuessSelection = false;
       this.options.onAdvance();
     }, delayMs);
   }
@@ -338,23 +420,31 @@ class SceneNarrationControllerImpl implements SceneNarrationController {
     if (this.advanceTimer !== null) clearTimeout(this.advanceTimer);
     this.advanceTimer = null;
     this.activeAdvanceDelayMs = null;
+    this.activeAdvanceIsGuessSelection = false;
   }
 
   private clearAdvanceWait(): void {
     this.clearAdvanceTimer();
     this.pendingAdvanceDelayMs = null;
+    this.pendingAdvanceIsGuessSelection = false;
   }
 
   private pauseAdvanceTimer(): void {
-    if (this.activeAdvanceDelayMs !== null) this.pendingAdvanceDelayMs = this.activeAdvanceDelayMs;
+    const wasGuessSelection = this.activeAdvanceIsGuessSelection;
+    if (this.activeAdvanceDelayMs !== null) {
+      this.pendingAdvanceDelayMs = this.activeAdvanceDelayMs;
+      this.pendingAdvanceIsGuessSelection = wasGuessSelection;
+    }
     this.clearAdvanceTimer();
   }
 
   private resumeAdvanceTimer(): void {
     if (this.pendingAdvanceDelayMs === null) return;
     const delayMs = this.pendingAdvanceDelayMs;
+    const isGuessSelection = this.pendingAdvanceIsGuessSelection;
     this.pendingAdvanceDelayMs = null;
-    this.startAdvanceTimer(delayMs);
+    this.pendingAdvanceIsGuessSelection = false;
+    this.startAdvanceTimer(delayMs, isGuessSelection);
   }
 }
 

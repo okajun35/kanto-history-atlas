@@ -14,6 +14,7 @@ export interface SceneNarrationControlState {
   enabled: boolean;
   autoAdvance: boolean;
   playbackState: SceneNarrationPlaybackState;
+  playbackStateBeatIndex: number | null;
   errorMessage: string | null;
   toggleNarration(): void;
   toggleAutoAdvance(): void;
@@ -26,16 +27,30 @@ interface UseSceneNarrationOptions {
   beat: SceneBeat | null;
   beatIndex: number;
   beatCount: number;
+  guessSelected: boolean;
+  nextNarrationAudioSrc: string | null;
   onAdvance(): void;
   createAudio?: () => SceneNarrationAudio;
+  preloadAudio?: (audioSrc: string) => void;
 }
 
 function createBrowserAudio(): SceneNarrationAudio {
   return new Audio();
 }
 
+const browserAudioPreloadsInFlight = new Set<string>();
+
+function preloadBrowserAudio(audioSrc: string): void {
+  if (typeof fetch === "undefined" || browserAudioPreloadsInFlight.has(audioSrc)) return;
+  browserAudioPreloadsInFlight.add(audioSrc);
+  void fetch(audioSrc, { cache: "force-cache", credentials: "same-origin" })
+    .then((response) => (response.ok ? response.blob() : null))
+    .catch(() => null)
+    .finally(() => browserAudioPreloadsInFlight.delete(audioSrc));
+}
+
 function initialSnapshot(): SceneNarrationSnapshot {
-  return { enabled: false, autoAdvance: false, playbackState: "idle", errorMessage: null };
+  return { enabled: false, autoAdvance: false, playbackState: "idle", playbackStateBeatIndex: null, errorMessage: null };
 }
 
 function useSceneProfileZoomDialogOpen(): boolean {
@@ -62,8 +77,11 @@ export function useSceneNarration({
   beat,
   beatIndex,
   beatCount,
+  guessSelected,
+  nextNarrationAudioSrc,
   onAdvance,
   createAudio = createBrowserAudio,
+  preloadAudio = preloadBrowserAudio,
 }: UseSceneNarrationOptions): SceneNarrationControlState {
   const progressionBlocked = useSceneProfileZoomDialogOpen();
   const [snapshot, setSnapshot] = useState<SceneNarrationSnapshot>(initialSnapshot);
@@ -71,6 +89,7 @@ export function useSceneNarration({
     let advanceCallback = onAdvance;
     const controller = createSceneNarrationController({
       createAudio,
+      preloadAudio,
       onAdvance: () => advanceCallback(),
       onStateChange: setSnapshot,
     });
@@ -96,8 +115,10 @@ export function useSceneNarration({
       beatIndex,
       beatCount,
       progressionBlocked,
+      guessSelected,
+      nextNarrationAudioSrc,
     });
-  }, [active, beat, beatCount, beatIndex, controller, narrationAvailable, progressionBlocked, sceneKey]);
+  }, [active, beat, beatCount, beatIndex, controller, guessSelected, narrationAvailable, nextNarrationAudioSrc, progressionBlocked, sceneKey]);
 
   useEffect(() => () => controller.dispose(), [controller]);
 
@@ -108,6 +129,7 @@ export function useSceneNarration({
     enabled: snapshot.enabled,
     autoAdvance: snapshot.autoAdvance,
     playbackState: snapshot.playbackState,
+    playbackStateBeatIndex: snapshot.playbackStateBeatIndex,
     errorMessage: snapshot.errorMessage,
     toggleNarration,
     toggleAutoAdvance,

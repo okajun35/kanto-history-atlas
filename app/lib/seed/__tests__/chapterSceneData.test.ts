@@ -341,6 +341,79 @@ describe("chapter scene data", () => {
     expect(messages.some((message) => message.startsWith("steps[0].scene.beats[0].narration"))).toBe(true);
   });
 
+  it("正しい focus と subtitle を受け付けて保持する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].focus = "profile";
+    input.steps[0].scene!.beats[1].subtitle = "高い切通と低い浜を見比べる。";
+
+    const result = validateSceneInput(input);
+    expect(result).toMatchObject({ ok: true, errors: [] });
+    if (!result.ok) return;
+    expect(result.data.steps[0].scene?.beats[1].focus).toBe("profile");
+    expect(result.data.steps[0].scene?.beats[1].subtitle).toBe("高い切通と低い浜を見比べる。");
+  });
+
+  it("focus が map のコマは profiles がなくても受け付ける", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].focus = "map";
+    input.steps[0].scene!.beats[0].subtitle = "地図で進路をたどる。";
+
+    expect(validateSceneInput(input)).toMatchObject({ ok: true, errors: [] });
+  });
+
+  it("61 字と空文字の subtitle を日本語で拒否する", () => {
+    const longInput = inputWithScene();
+    longInput.steps[0].scene!.beats[1].focus = "profile";
+    longInput.steps[0].scene!.beats[1].subtitle = "あ".repeat(61);
+    const longMessages = validationMessages(longInput);
+    expect(
+      longMessages.some((message) => message.startsWith("steps[0].scene.beats[1].subtitle") && message.includes("60 字以内")),
+    ).toBe(true);
+
+    const emptyInput = inputWithScene();
+    emptyInput.steps[0].scene!.beats[1].focus = "profile";
+    emptyInput.steps[0].scene!.beats[1].subtitle = "";
+    const emptyMessages = validationMessages(emptyInput);
+    expect(
+      emptyMessages.some((message) => message.startsWith("steps[0].scene.beats[1].subtitle") && message.includes("空文字")),
+    ).toBe(true);
+  });
+
+  it("不正な focus を日本語で拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].focus = "text" as never;
+    input.steps[0].scene!.beats[1].subtitle = "検証用の字幕";
+    const messages = validationMessages(input);
+    expect(
+      messages.some((message) => message.startsWith("steps[0].scene.beats[1].focus") && message.includes("map・profile")),
+    ).toBe(true);
+  });
+
+  it("focus があるのに subtitle が無いコマを日本語で拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].focus = "profile";
+
+    const messages = validationMessages(input);
+    expect(
+      messages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].focus") && message.includes("subtitle"),
+      ),
+    ).toBe(true);
+  });
+
+  it("focus が profile なのに profiles が無いコマを日本語で拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].focus = "profile";
+    input.steps[0].scene!.beats[0].subtitle = "断面を主役にする。";
+
+    const messages = validationMessages(input);
+    expect(
+      messages.some(
+        (message) => message.startsWith("steps[0].scene.beats[0].focus") && message.includes("profiles"),
+      ),
+    ).toBe(true);
+  });
+
   it("reading の空の text と 401 字の text を日本語で拒否する", () => {
     const emptyInput = inputWithScene();
     emptyInput.steps[0].scene!.beats[0].reading = {

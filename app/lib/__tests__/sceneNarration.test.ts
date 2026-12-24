@@ -53,12 +53,14 @@ function sceneContext({
   beatCount = 3,
   includeNarration = true,
   includeGuess = false,
+  guessSelected = false,
   progressionBlocked = false,
 }: {
   beatIndex?: number;
   beatCount?: number;
   includeNarration?: boolean;
   includeGuess?: boolean;
+  guessSelected?: boolean;
   progressionBlocked?: boolean;
 } = {}): SceneNarrationContext {
   return {
@@ -68,6 +70,8 @@ function sceneContext({
     beatIndex,
     beatCount,
     progressionBlocked,
+    guessSelected,
+    nextNarrationAudioSrc: beatIndex + 1 < beatCount && includeNarration ? narrationSrc(beatIndex + 1) : null,
     beat: {
       ...(includeNarration ? { narration: { audio_src: narrationSrc(beatIndex), duration_s: 10 } } : {}),
       ...(includeGuess ? { guess: { candidate_site_slugs: ["candidate-a", "candidate-b"] } } : {}),
@@ -84,15 +88,18 @@ function inactiveContext(): SceneNarrationContext {
     beatCount: 0,
     beat: null,
     progressionBlocked: false,
+    guessSelected: false,
+    nextNarrationAudioSrc: null,
   };
 }
 
 function createController() {
   const audio = new FakeSceneNarrationAudio();
   const onAdvance = vi.fn();
+  const preloadAudio = vi.fn();
   const createAudio = vi.fn(() => audio);
-  const controller = createSceneNarrationController({ createAudio, onAdvance });
-  return { audio, controller, createAudio, onAdvance };
+  const controller = createSceneNarrationController({ createAudio, onAdvance, preloadAudio });
+  return { audio, controller, createAudio, onAdvance, preloadAudio };
 }
 
 describe("sceneNarrationAutoAdvanceDelayMs", () => {
@@ -100,6 +107,7 @@ describe("sceneNarrationAutoAdvanceDelayMs", () => {
     expect(sceneNarrationAutoAdvanceDelayMs("ended")).toBe(1500);
     expect(sceneNarrationAutoAdvanceDelayMs("missing")).toBe(8000);
     expect(sceneNarrationAutoAdvanceDelayMs("error")).toBe(8000);
+    expect(sceneNarrationAutoAdvanceDelayMs("ended", { hasGuess: true })).toBe(6000);
   });
 });
 
@@ -209,14 +217,42 @@ describe("scene narration controller", () => {
     expect(onAdvance).toHaveBeenCalledTimes(1);
   });
 
-  it("予想のコマでも止まらずに次へ進む", () => {
+  it("予想のコマでは音声終了から 6 秒待って次へ進む", () => {
     const { audio, controller, onAdvance } = createController();
     controller.updateContext(sceneContext({ includeGuess: true }));
     controller.toggleAutoAdvance();
 
     audio.emit("ended");
-    vi.advanceTimersByTime(1500);
+    vi.advanceTimersByTime(5999);
+    expect(onAdvance).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onAdvance).toHaveBeenCalledTimes(1);
+  });
 
+  it("予想を 6 秒の待ちの間に選ぶと、選んだ時点から 3 秒で次へ進む", () => {
+    const { audio, controller, onAdvance } = createController();
+    controller.updateContext(sceneContext({ includeGuess: true }));
+    controller.toggleAutoAdvance();
+
+    audio.emit("ended");
+    vi.advanceTimersByTime(2000);
+    controller.updateContext(sceneContext({ includeGuess: true, guessSelected: true }));
+    vi.advanceTimersByTime(2999);
+    expect(onAdvance).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onAdvance).toHaveBeenCalledTimes(1);
+  });
+
+  it("予想を読み上げ中に選んでも、選んだ時点から 3 秒で次へ進む", () => {
+    const { controller, onAdvance } = createController();
+    controller.updateContext(sceneContext({ includeGuess: true }));
+    controller.toggleAutoAdvance();
+
+    vi.advanceTimersByTime(1000);
+    controller.updateContext(sceneContext({ includeGuess: true, guessSelected: true }));
+    vi.advanceTimersByTime(2999);
+    expect(onAdvance).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(onAdvance).toHaveBeenCalledTimes(1);
   });
 
@@ -321,6 +357,29 @@ describe("scene narration controller", () => {
     expect(onAdvance).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(onAdvance).toHaveBeenCalledTimes(1);
+  });
+
+  it("シーンを開くと最初のコマと次のコマの音声を先読みする", () => {
+    const { controller, preloadAudio } = createController();
+
+    controller.updateContext(sceneContext());
+
+    expect(preloadAudio).toHaveBeenCalledWith(narrationSrc(0));
+    expect(preloadAudio).toHaveBeenCalledWith(narrationSrc(1));
+    expect(preloadAudio).toHaveBeenCalledTimes(2);
+  });
+
+  it("コマが変わると次のコマの音声を先読みし、再生要素は 1 つのままにする", () => {
+    const { audio, controller, createAudio, preloadAudio } = createController();
+    controller.updateContext(sceneContext());
+    controller.toggleNarration();
+    preloadAudio.mockClear();
+
+    controller.updateContext(sceneContext({ beatIndex: 1 }));
+
+    expect(preloadAudio).toHaveBeenCalledWith(narrationSrc(2));
+    expect(createAudio).toHaveBeenCalledTimes(1);
+    expect(audio.src).toBe(narrationSrc(1));
   });
 
   it("音声要素はコマをまたいで 1 つだけ使い回す", () => {

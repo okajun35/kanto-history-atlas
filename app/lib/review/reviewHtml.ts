@@ -87,6 +87,10 @@ function formatSceneNarration(narration: SceneBeatNarration | undefined): string
   return `音声: ${narration.audio_src}（${narration.duration_s}秒）`;
 }
 
+function formatSceneFocusAndSubtitle(beat: { focus?: "map" | "profile"; subtitle?: string }): string {
+  return `focus: ${beat.focus ?? "（なし）"} / subtitle: ${beat.subtitle ?? "（なし）"}`;
+}
+
 function formatSceneReading(
   reading: SceneBeatReading,
   sourcesBySlug: ReadonlyMap<string, SourceSeed>,
@@ -125,8 +129,9 @@ function formatScene(
         `reveal: ${beat.reveal?.label ?? "（なし）"}`,
       ];
       const readingHtml = beat.reading ? formatSceneReading(beat.reading, sourcesBySlug, briefClaimsById) : "";
+      const focusHtml = `<br><span class="muted">${escapeHtml(formatSceneFocusAndSubtitle(beat))}</span>`;
       const narrationHtml = `<br><span class="muted">${escapeHtml(formatSceneNarration(beat.narration))}</span>`;
-      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span>${narrationHtml}${readingHtml}</li>`;
+      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span>${focusHtml}${narrationHtml}${readingHtml}</li>`;
     })
     .join("\n");
   return `<ol class="scene-beats">${items}</ol>`;

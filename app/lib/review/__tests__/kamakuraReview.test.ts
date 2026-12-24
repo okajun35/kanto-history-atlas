@@ -300,6 +300,8 @@ describe("renderScenarioReviewHtml", () => {
     expect(fallSection).toContain("部隊: 守り手 金沢越後左近太夫将監 3万余騎 守る d_m 195");
     expect(fallSection).toContain("戦闘: 粧坂 d_m 150");
     expect(fallSection).toContain("範囲: 標高15 m以下 約0.8 km 1830〜2630");
+    expect(fallSection).toContain("focus: profile / subtitle: 粧坂と極楽寺の切通は、道の両側が高い。州崎には、その高みがない。");
+    expect(fallSection).toContain("focus: map / subtitle: 切通の上は固められていた。義貞は、高さ0 m近い浜を回った（伝承）。");
     expect(fallSection).toMatch(/音声: \/audio\/scenes\/kamakura\/fall-1333\/beat-01\.mp3（\d+(?:\.\d+)?秒）/);
     expect(fallSection.match(/音声: \/audio\/scenes\/kamakura\/fall-1333\/beat-\d{2}\.mp3（\d+(?:\.\d+)?秒）/g)).toHaveLength(11);
   });

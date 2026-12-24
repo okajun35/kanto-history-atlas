@@ -35,6 +35,7 @@ interface SceneCaptionProps {
   narrationControls?: SceneNarrationControlsProps;
   initialSceneCaptionTab?: SceneCaptionTab;
   initialSceneReadingOpen?: boolean;
+  initialSceneDetailsOpen?: boolean;
 }
 
 export default function SceneCaption({
@@ -52,14 +53,18 @@ export default function SceneCaption({
   sceneProfilesLoadState = "idle",
   sceneProfilesErrorMessage = null,
   narrationControls,
-  initialSceneCaptionTab = "description",
+  initialSceneCaptionTab,
   initialSceneReadingOpen = false,
+  initialSceneDetailsOpen = false,
 }: SceneCaptionProps) {
   const captionRef = useRef<HTMLElement | null>(null);
   const descriptionTabRef = useRef<HTMLButtonElement | null>(null);
   const profilesTabRef = useRef<HTMLButtonElement | null>(null);
-  const [selectedCaptionTab, setSelectedCaptionTab] = useState<SceneCaptionTab>(initialSceneCaptionTab);
+  const [selectedCaptionTab, setSelectedCaptionTab] = useState<SceneCaptionTab>(initialSceneCaptionTab ?? "description");
+  const [focusCaptionTabSelections, setFocusCaptionTabSelections] = useState<Record<string, SceneCaptionTab>>({});
   const [sceneReadingOpen, setSceneReadingOpen] = useState(initialSceneReadingOpen);
+  const profilesBeatKey = `${state.stepSeq}:${state.beatIndex}`;
+  const [sceneDetailsOpenState, setSceneDetailsOpenState] = useState({ beatKey: profilesBeatKey, open: initialSceneDetailsOpen });
   const reactId = useId();
   const scene = step.scene;
   const beat = currentSceneBeat(step, state);
@@ -80,8 +85,21 @@ export default function SceneCaption({
   const sceneProfiles = sceneProfilesProp ?? beat.profiles ?? [];
   const hasSceneProfiles = sceneProfiles.length > 0;
   const sceneHasNarration = scene.beats.some((sceneBeat) => sceneBeat.narration !== undefined);
-  const activeCaptionTab = effectiveSceneCaptionTab(selectedCaptionTab, hasSceneProfiles);
-  const profilesBeatKey = `${state.stepSeq}:${state.beatIndex}`;
+  const narrationPlaybackState =
+    narrationControls === undefined ||
+    narrationControls.playbackState === "idle" ||
+    narrationControls.playbackStateBeatIndex === undefined ||
+    narrationControls.playbackStateBeatIndex === state.beatIndex
+      ? (narrationControls?.playbackState ?? "idle")
+      : "idle";
+  const narrationControlsForBeat = narrationControls ? { ...narrationControls, playbackState: narrationPlaybackState } : undefined;
+  const showGuessAutoAdvanceNotice = Boolean(
+    beat.guess && narrationControlsForBeat?.autoAdvance && narrationControlsForBeat.playbackState === "ended",
+  );
+  const sceneDetailsOpen = sceneDetailsOpenState.beatKey === profilesBeatKey && sceneDetailsOpenState.open;
+  const selectedCaptionTabForBeat =
+    beat.focus === "profile" ? (focusCaptionTabSelections[profilesBeatKey] ?? initialSceneCaptionTab ?? "profiles") : selectedCaptionTab;
+  const activeCaptionTab = effectiveSceneCaptionTab(selectedCaptionTabForBeat, hasSceneProfiles);
   const descriptionTabId = `${reactId}-scene-caption-tab-description`;
   const profilesTabId = `${reactId}-scene-caption-tab-profiles`;
   const descriptionPanelId = `${reactId}-scene-caption-panel-description`;
@@ -99,6 +117,9 @@ export default function SceneCaption({
 
   const selectCaptionTab = (tab: SceneCaptionTab, moveFocus = false) => {
     setSelectedCaptionTab(tab);
+    if (beat.focus === "profile") {
+      setFocusCaptionTabSelections((current) => ({ ...current, [profilesBeatKey]: tab }));
+    }
     if (captionRef.current) captionRef.current.scrollTop = 0;
     if (moveFocus) {
       const button = tab === "description" ? descriptionTabRef.current : profilesTabRef.current;
@@ -110,6 +131,37 @@ export default function SceneCaption({
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     selectCaptionTab(sceneCaptionTabAfterArrowKey(activeCaptionTab, event.key), true);
+  };
+
+  const focusedDescriptionContent = (readingPlacement: "desktop" | "mobile-description") => {
+    const detailsId = `${reactId}-scene-focused-details-${readingPlacement}`;
+    return (
+      <>
+        <div className="scene-focused-summary" aria-live="polite">
+          <p className="scene-focused-subtitle">{beat.subtitle ?? beat.caption}</p>
+          {hasAssumptionNote || hasUnitStrength ? (
+            <p className="scene-focused-short-notes">
+              {hasAssumptionNote && <span>想定図：進路と部隊の位置は史料をもとにした想定です。</span>}
+              {hasUnitStrength && <span>兵の数は軍記物語の記述です。</span>}
+            </p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className="scene-focused-details-toggle"
+          aria-expanded={sceneDetailsOpen}
+          aria-controls={detailsId}
+          onClick={() => setSceneDetailsOpenState({ beatKey: profilesBeatKey, open: !sceneDetailsOpen })}
+        >
+          くわしく
+        </button>
+        {sceneDetailsOpen ? (
+          <div id={detailsId} className="scene-focused-details">
+            {descriptionContent(readingPlacement)}
+          </div>
+        ) : null}
+      </>
+    );
   };
 
   const descriptionContent = (readingPlacement: "desktop" | "mobile-description") => (
@@ -147,6 +199,7 @@ export default function SceneCaption({
             ))}
           </div>
           {state.guessedSiteSlug !== null && guessedSiteName !== null && <p className="scene-guess-result">あなたの予想: {guessedSiteName}</p>}
+          {showGuessAutoAdvanceNotice && <p className="scene-guess-auto-advance-notice">6秒後に次へ進みます（選んでも進みます）</p>}
         </section>
       )}
 
@@ -161,13 +214,24 @@ export default function SceneCaption({
   return (
     <aside
       ref={captionRef}
-      className={`scene-caption scene-caption--mobile-tab-${activeCaptionTab}`}
+      className={`scene-caption scene-caption--mobile-tab-${activeCaptionTab}${beat.focus ? ` scene-caption--focused scene-caption--focus-${beat.focus}` : ""}${beat.focus && sceneDetailsOpen ? " scene-caption--focus-details-open" : ""}`}
       aria-label="章のシーン"
       data-scene-beat-index={state.beatIndex}
-      data-narration-state={narrationControls?.playbackState ?? "idle"}
+      data-narration-state={narrationPlaybackState}
     >
       <p className="scene-caption-progress">
-        {step.title ?? "章"} <span>{beatNumber} / {scene.beats.length}</span>
+        {beat.focus ? (
+          <>
+            <span className="scene-caption-progress-title">
+              {step.title ?? "章"} <span>{beatNumber} / {scene.beats.length}</span>
+            </span>
+            <span className="scene-focused-progress-label">{beat.label}</span>
+          </>
+        ) : (
+          <>
+            {step.title ?? "章"} <span>{beatNumber} / {scene.beats.length}</span>
+          </>
+        )}
       </p>
       {hasSceneProfiles && (
         <div className="scene-caption-tabs" role="tablist" aria-label="シーンの字幕カードの表示">
@@ -202,12 +266,12 @@ export default function SceneCaption({
         </div>
       )}
 
-      <div className="scene-caption-desktop-content">{descriptionContent("desktop")}</div>
+      <div className="scene-caption-desktop-content">{beat.focus ? focusedDescriptionContent("desktop") : descriptionContent("desktop")}</div>
       <div className="scene-caption-mobile-content">
         {hasSceneProfiles ? (
           <>
             <div role="tabpanel" id={descriptionPanelId} aria-labelledby={descriptionTabId} hidden={activeCaptionTab !== "description"}>
-              {activeCaptionTab === "description" ? descriptionContent("mobile-description") : null}
+              {activeCaptionTab === "description" ? (beat.focus ? focusedDescriptionContent("mobile-description") : descriptionContent("mobile-description")) : null}
             </div>
             <div role="tabpanel" id={profilesPanelId} aria-labelledby={profilesTabId} hidden={activeCaptionTab !== "profiles"}>
               {activeCaptionTab === "profiles" ? (
@@ -224,12 +288,12 @@ export default function SceneCaption({
             </div>
           </>
         ) : (
-          descriptionContent("mobile-description")
+          beat.focus ? focusedDescriptionContent("mobile-description") : descriptionContent("mobile-description")
         )}
       </div>
 
       <div className="scene-caption-footer">
-        {sceneHasNarration && narrationControls ? <SceneNarrationControls {...narrationControls} /> : null}
+        {sceneHasNarration && narrationControlsForBeat ? <SceneNarrationControls {...narrationControlsForBeat} /> : null}
 
         <div className="scene-caption-controls">
           <button type="button" className="scene-control-button" disabled={isFirst} onClick={onPrev}>

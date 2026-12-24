@@ -1119,7 +1119,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-01.mp3",
-              "duration_s": 20.27
+              "duration_s": 15.65
             }
           },
           {
@@ -1164,7 +1164,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-02.mp3",
-              "duration_s": 17.55
+              "duration_s": 15.07
             }
           },
           {
@@ -1465,8 +1465,10 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-03.mp3",
-              "duration_s": 21.16
-            }
+              "duration_s": 19.41
+            },
+            "focus": "profile",
+            "subtitle": "粧坂と極楽寺の切通は、道の両側が高い。州崎には、その高みがない。"
           },
           {
             "label": "5月18〜22日 『梅松論』",
@@ -1561,7 +1563,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-04.mp3",
-              "duration_s": 21.0
+              "duration_s": 19.23
             }
           },
           {
@@ -1741,7 +1743,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-05.mp3",
-              "duration_s": 23.33
+              "duration_s": 20.11
             }
           },
           {
@@ -1754,10 +1756,10 @@
             ],
             "camera": {
               "center": [
-                139.527,
-                35.305
+                139.5275,
+                35.3045
               ],
-              "zoom": 15.0,
+              "zoom": 15.6,
               "pitch": 65,
               "bearing": 70
             },
@@ -1909,8 +1911,10 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-06.mp3",
-              "duration_s": 25.73
-            }
+              "duration_s": 23.17
+            },
+            "focus": "map",
+            "subtitle": "切通の上は固められていた。義貞は、高さ0 m近い浜を回った（伝承）。"
           },
           {
             "label": "5月22日 浜の合戦",
@@ -2059,7 +2063,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-07.mp3",
-              "duration_s": 21.71
+              "duration_s": 18.44
             }
           },
           {
@@ -2113,7 +2117,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-08.mp3",
-              "duration_s": 16.77
+              "duration_s": 14.11
             }
           },
           {
@@ -2183,7 +2187,7 @@
             ],
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-09.mp3",
-              "duration_s": 23.33
+              "duration_s": 20.04
             }
           },
           {
@@ -2252,7 +2256,7 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-10.mp3",
-              "duration_s": 19.15
+              "duration_s": 17.48
             }
           },
           {
@@ -2366,8 +2370,10 @@
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-11.mp3",
-              "duration_s": 24.11
-            }
+              "duration_s": 22.6
+            },
+            "focus": "profile",
+            "subtitle": "高い切通は数日もちこたえた。低い州崎は初日に、浜から回られた極楽寺口も崩れた。"
           }
         ]
       }

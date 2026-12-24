@@ -176,6 +176,7 @@ function narrationControlProps(overrides: Partial<{
   autoAdvance: boolean;
   playbackState: "idle" | "playing" | "ended" | "error";
   errorMessage: string | null;
+  playbackStateBeatIndex: number | null;
 }> = {}) {
   return {
     narrationControls: {
@@ -533,20 +534,49 @@ describe("SceneCaption", () => {
     expect(html).toContain('data-narration-state="idle"');
   });
 
-  it("読み上げ中はトグルを aria-pressed=true にし、小さく「読み上げ中」を出す", () => {
+  it("読み上げ中は「読み上げ」ボタンの中に動く印と「読み上げ中」を出し、下の小さな文字は出さない", () => {
     const step = stepWithNarration();
     const html = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null }, step, narrationControlProps({
       enabled: true,
       autoAdvance: true,
       playbackState: "playing",
+      playbackStateBeatIndex: 0,
     }));
-    const statusTag = html.match(/<p[^>]*class="scene-narration-status"[^>]*>/)?.[0] ?? "";
+    const toggleTags = [...html.matchAll(/<button[^>]*class="scene-narration-toggle"[^>]*>.*?<\/button>/g)].map((match) => match[0]);
+    const narrationTag = toggleTags.find((tag) => tag.includes("読み上げ")) ?? "";
 
-    expect(exactButtonTag(html, "読み上げ")).toContain('aria-pressed="true"');
+    expect(narrationTag).toContain('aria-pressed="true"');
+    expect(narrationTag).toContain("scene-narration-playing-indicator");
+    expect(narrationTag).toContain("読み上げ中");
     expect(exactButtonTag(html, "自動で進む")).toContain('aria-pressed="true"');
-    expect(html).toContain("読み上げ中");
     expect(html).toContain('data-narration-state="playing"');
-    expect(statusTag).not.toContain("aria-live");
+    expect(html).not.toContain('class="scene-narration-status"');
+  });
+
+  it("前のコマの再生状態は新しいコマでは idle とみなす", () => {
+    const step = stepWithNarration();
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, narrationControlProps({
+      enabled: true,
+      autoAdvance: true,
+      playbackState: "ended",
+      playbackStateBeatIndex: 0,
+    }));
+
+    expect(html).toContain('data-scene-beat-index="1"');
+    expect(html).toContain('data-narration-state="idle"');
+  });
+
+  it("予想のコマで自動進行の待ち中は、予想の欄に決められた文言を出す", () => {
+    const step = stepWithNarration();
+    const html = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null }, step, narrationControlProps({
+      enabled: true,
+      autoAdvance: true,
+      playbackState: "ended",
+      playbackStateBeatIndex: 0,
+    }));
+
+    expect(html).toContain("6秒後に次へ進みます（選んでも進みます）");
+    expect(html).toContain("scene-guess-auto-advance-notice");
   });
 
   it("再生できなかったときは指定の文言と data-narration-state=error を出す", () => {

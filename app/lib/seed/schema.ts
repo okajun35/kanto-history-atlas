@@ -288,6 +288,8 @@ export const sceneBeatSchema = z
     claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
     caption: boundedNonEmptyString(140, "caption は 140 字以内にしてください"),
     source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
+    focus: z.enum(["map", "profile"], "focus は map・profile のいずれかにしてください").optional(),
+    subtitle: boundedNonEmptyString(60, "subtitle は 60 字以内にしてください").optional(),
     reading: sceneBeatReadingSchema.optional(),
     narration: sceneBeatNarrationSchema.optional(),
     camera: cameraSchema,

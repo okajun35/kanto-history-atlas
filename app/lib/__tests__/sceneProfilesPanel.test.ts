@@ -91,4 +91,21 @@ describe("SceneProfilesPanel", () => {
     expect(html).toContain("scene-profile-chart-loading");
     expect(html).not.toContain("network error");
   });
+
+  it("一部だけ読み込み済みなら、その断面は灰色の枠にせず未読込の断面だけ枠を出す", () => {
+    const secondDefinition: SceneBeatProfile = { ...beatProfile, profile_slug: "second-profile", title: "二つ目の断面" };
+    const html = renderToStaticMarkup(
+      createElement(SceneProfilesPanel, {
+        definitions: [beatProfile, secondDefinition],
+        profiles: [terrainProfile],
+        loadState: "loading",
+        errorMessage: null,
+      }),
+    );
+
+    expect(html).toContain("scene-profile-chart");
+    expect(html).toContain("検証の部隊");
+    expect((html.match(/scene-profile-chart-loading/g) ?? [])).toHaveLength(1);
+    expect(html).toContain("二つ目の断面");
+  });
 });
