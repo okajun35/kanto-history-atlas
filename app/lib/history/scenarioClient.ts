@@ -9,6 +9,7 @@ type TerrainProfileDefinitionReference = {
   slug: string;
   region_slug: string;
   mode?: "cross_section" | "route";
+  geometry?: readonly (readonly [number, number])[];
 };
 
 const defaultTerrainProfileDefinitions = terrainProfilesJson.profiles as readonly TerrainProfileDefinitionReference[];
@@ -21,11 +22,24 @@ export function terrainProfileReferencesForScenarioValidation(
   const terrainProfilesBySlug = new Map(
     definitions.map((profile) => [
       profile.slug,
-      { slug: profile.slug, region_slug: profile.region_slug, generated: generatedProfileSlugs.has(profile.slug), mode: profile.mode },
+      {
+        slug: profile.slug,
+        region_slug: profile.region_slug,
+        generated: generatedProfileSlugs.has(profile.slug),
+        mode: profile.mode,
+        geometry: profile.geometry,
+      },
     ]),
   );
   for (const profile of registry.terrain_profiles) {
-    terrainProfilesBySlug.set(profile.slug, { slug: profile.slug, region_slug: profile.region_slug, generated: true, mode: profile.mode });
+    const definition = terrainProfilesBySlug.get(profile.slug);
+    terrainProfilesBySlug.set(profile.slug, {
+      slug: profile.slug,
+      region_slug: profile.region_slug,
+      generated: true,
+      mode: profile.mode,
+      geometry: definition?.geometry,
+    });
   }
   return [...terrainProfilesBySlug.values()];
 }

@@ -13,5 +13,6 @@ export function terrainProfileValidationReferences(
     region_slug: definition.region_slug,
     generated: existsSync(path.join(generatedProfilesDir, `${definition.slug}.json`)),
     mode: definition.mode,
+    geometry: definition.geometry?.map((point) => [...point] as [number, number]),
   }));
 }

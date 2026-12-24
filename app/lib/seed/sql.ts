@@ -51,6 +51,7 @@ function stepChapterJson(step: StepSeed): Record<string, unknown> {
   if (step.radial_slug !== undefined) chapter.radial_slug = step.radial_slug;
   if (step.road_slugs !== undefined) chapter.road_slugs = step.road_slugs;
   if (step.highlighted_sites !== undefined) chapter.highlighted_sites = step.highlighted_sites;
+  if (step.scene !== undefined) chapter.scene = step.scene;
   return chapter;
 }
 

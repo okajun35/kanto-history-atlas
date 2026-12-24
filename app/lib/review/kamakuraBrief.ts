@@ -125,7 +125,7 @@ export function parseKamakuraBrief(markdown: string, options: { required?: boole
   const lines = markdown.split(/\r?\n/u);
   const claims: BriefClaim[] = [];
   for (const line of lines) {
-    if (!/^\|\s*KC\d*-\d+/u.test(line)) continue;
+    if (!/^\|\s*K[CH]\d*-\d+/u.test(line)) continue;
     const cells = line.trim().replace(/^\|/u, "").replace(/\|$/u, "").split("|").map(cleanCell);
     if (cells.length !== 11 && cells.length !== 10) continue;
     const [id, entityType, entitySlug, sourceSlug, locator, assertion, certainty, claimType, aspect, profileOrConfirmation, maybeConfirmation] = cells;

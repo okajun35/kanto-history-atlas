@@ -1,7 +1,7 @@
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { describe, expect, it } from "vitest";
 
-import { buildChapterHighlightedSitesFeatureCollection, buildSitesFeatureCollection } from "../../scenarioGeojson";
+import { buildChapterHighlightedSitesFeatureCollection, buildHighlightedSitesFeatureCollection, buildSitesFeatureCollection } from "../../scenarioGeojson";
 import type { SiteSeed, StepSeed } from "../../seed/schema";
 import { createMapStyle, MAP_LAYER_IDS } from "../layerCatalog";
 
@@ -40,6 +40,17 @@ function step(highlightedSites?: StepSeed["highlighted_sites"]): StepSeed {
 }
 
 describe("buildChapterHighlightedSitesFeatureCollection", () => {
+  it("任意の強調一覧を座標つきの GeoJSON にし、シーンのラベルを保持する", () => {
+    const collection = buildHighlightedSitesFeatureCollection(sites, [
+      { site_slug: "first-site", label: "？" },
+      { site_slug: "second-site", label: "あなたの予想" },
+    ]);
+
+    expect(collection.features).toHaveLength(2);
+    expect(collection.features[0].properties.display_label).toBe("第一の地点\n？");
+    expect(collection.features[1].properties.display_label).toBe("第二の地点\nあなたの予想");
+  });
+
   it("章の highlighted_sites を座標つきの GeoJSON にし、ラベルを保持する", () => {
     const collection = buildChapterHighlightedSitesFeatureCollection(
       sites,

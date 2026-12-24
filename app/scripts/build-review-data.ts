@@ -19,6 +19,10 @@ const outputDir = path.resolve(appRoot, "..", "tmp", "review");
 const kamakuraBriefPath = path.resolve(appRoot, "..", "tmp", "kamakura-input", "kamakura-brief.md");
 const kamakuraBrief2Path = path.resolve(appRoot, "..", "tmp", "kamakura-input", "kamakura-brief-2.md");
 const kamakuraK3BriefPath = path.resolve(appRoot, "..", "tmp", "k3-supplemental-claims.md");
+const kamakuraK4BriefPath = path.resolve(appRoot, "..", "tmp", "k4-scene-claims.md");
+const kamakuraHeightBriefPaths = ["claims-primary.md", "claims-sites.md", "claims-scholarship.md", "claims-kiro-measurements.md"].map((fileName) =>
+  path.resolve(appRoot, "..", "docs", "research", "kamakura-1333-height", fileName),
+);
 const hakoneBriefPath = path.resolve(appRoot, "..", "tmp", "hakone-input", "hakone-brief.md");
 const terrainDatasetsPath = path.join(appRoot, "data", "terrain", "datasets.json");
 const terrainProfilesPath = path.join(appRoot, "data", "terrain", "profiles.json");
@@ -78,13 +82,19 @@ function main(): void {
     ? requireBriefClaims(parseKamakuraBrief(readFileSync(kamakuraBrief2Path, "utf8"), { required: false }), KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS)
     : undefined;
   const kamakuraK3Brief = existsSync(kamakuraK3BriefPath) ? parseKamakuraBrief(readFileSync(kamakuraK3BriefPath, "utf8")) : undefined;
+  const kamakuraK4Brief = existsSync(kamakuraK4BriefPath) ? parseKamakuraBrief(readFileSync(kamakuraK4BriefPath, "utf8")) : undefined;
+  const kamakuraHeightBriefs = kamakuraHeightBriefPaths
+    .filter((briefPath) => existsSync(briefPath))
+    .map((briefPath) => parseKamakuraBrief(readFileSync(briefPath, "utf8"), { required: false }));
   const kamakuraBrief =
-    kamakuraBaseBrief || kamakuraBrief2 || kamakuraK3Brief
+    kamakuraBaseBrief || kamakuraBrief2 || kamakuraK3Brief || kamakuraK4Brief || kamakuraHeightBriefs.length > 0
       ? {
           claims: [
             ...(kamakuraBaseBrief?.claims ?? []),
             ...(kamakuraBrief2?.claims ?? []),
             ...(kamakuraK3Brief?.claims ?? []),
+            ...(kamakuraK4Brief?.claims ?? []),
+            ...kamakuraHeightBriefs.flatMap((brief) => brief.claims),
           ],
           chapters: kamakuraBaseBrief?.chapters ?? [],
         }

@@ -1,7 +1,7 @@
 import type { Feature, FeatureCollection, Point } from "geojson";
 
 import { siteSymbolText } from "./map/siteSymbols";
-import type { SiteSeed, StepSeed } from "./seed/schema";
+import type { SiteSeed, StepHighlightedSite, StepSeed } from "./seed/schema";
 
 export interface SiteFeatureProperties {
   slug: string;
@@ -90,12 +90,12 @@ function highlightLabelPlacements(features: readonly Feature<Point, ChapterHighl
 
 export type ChapterHighlightedSitesFeatureCollection = FeatureCollection<Point, ChapterHighlightedSiteFeatureProperties>;
 
-export function buildChapterHighlightedSitesFeatureCollection(
+export function buildHighlightedSitesFeatureCollection(
   sites: readonly SiteSeed[],
-  step: StepSeed | null | undefined,
+  highlightedSites: readonly StepHighlightedSite[] | null | undefined,
 ): ChapterHighlightedSitesFeatureCollection {
   const sitesBySlug = new Map(sites.map((site) => [site.slug, site]));
-  const features: Array<Feature<Point, ChapterHighlightedSiteFeatureProperties>> = (step?.highlighted_sites ?? []).flatMap((highlight) => {
+  const features: Array<Feature<Point, ChapterHighlightedSiteFeatureProperties>> = (highlightedSites ?? []).flatMap((highlight) => {
     const site = sitesBySlug.get(highlight.site_slug);
     if (!site) return [];
     return [
@@ -122,4 +122,11 @@ export function buildChapterHighlightedSitesFeatureCollection(
     if (placement) Object.assign(feature.properties, placement);
   }
   return { type: "FeatureCollection", features };
+}
+
+export function buildChapterHighlightedSitesFeatureCollection(
+  sites: readonly SiteSeed[],
+  step: StepSeed | null | undefined,
+): ChapterHighlightedSitesFeatureCollection {
+  return buildHighlightedSitesFeatureCollection(sites, step?.highlighted_sites);
 }

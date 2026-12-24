@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import CommandForm from "@/components/atlas/CommandForm";
 import ElevationTintLegend from "@/components/atlas/ElevationTintLegend";
@@ -16,10 +16,13 @@ import ElevationProfile from "@/components/ElevationProfile";
 import RadialSection from "@/components/RadialSection";
 import RoadComparison from "@/components/RoadComparison";
 import ScenarioPanel from "@/components/ScenarioPanel";
+import SceneCaption from "@/components/atlas/SceneCaption";
+import SceneProfilesPanel from "@/components/atlas/SceneProfilesPanel";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
 import { useAtlasMap } from "@/hooks/useAtlasMap";
 import { useChapterDisplay } from "@/hooks/useChapterDisplay";
+import { useChapterScene } from "@/hooks/useChapterScene";
 import { useAtlasRegistry } from "@/hooks/useAtlasRegistry";
 import { useElevationProfile, useElevationProfiles } from "@/hooks/useElevationProfile";
 import { useProfileLinesMapSync } from "@/hooks/useProfileLinesMapSync";
@@ -29,12 +32,18 @@ import { useRadialSection } from "@/hooks/useRadialSection";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
+import { useSceneMapItems } from "@/hooks/useSceneMapItems";
+import { useSceneTerrainExaggeration } from "@/hooks/useSceneTerrainExaggeration";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
 import { shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
+import { currentSceneBeat } from "@/lib/chapterScene";
 import { defaultLayerVisibility, type LayerVisibility } from "@/lib/map/layerState";
 import { roadsForDisplay, usesRoisEdoRoadDataset } from "@/lib/roadGeojson";
 import type { TerrainMode } from "@/lib/mapCommands";
+import type { SceneBeatProfile } from "@/lib/seed/schema";
+
+const EMPTY_SCENE_BEAT_PROFILES: readonly SceneBeatProfile[] = [];
 
 export default function AtlasApp() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -76,7 +85,6 @@ export default function AtlasApp() {
   }, [playerRef]);
 
   const [terrainMode, setTerrainModeState] = useState<TerrainMode>("2d");
-  const [terrainExaggeration, setTerrainExaggeration] = useState(1.5);
   const [terrainFeedback, setTerrainFeedback] = useState<string | null>(null);
   const applyTerrainMode = useCallback((mode: TerrainMode) => {
     setTerrainModeState(mode);
@@ -240,18 +248,6 @@ export default function AtlasApp() {
     includeHistoricalRoadDatasetAttribution,
   });
 
-  useScenarioMapSync({
-    mapRef,
-    mapReady,
-    region,
-    layers,
-    scenario,
-    playback,
-    playerRef,
-    selectedRoadSlug,
-    onSelectRoad: selectRoad,
-  });
-
   const handleDemFailure = useCallback(() => {
     setTerrainModeState("2d");
     setTerrainFeedback(
@@ -264,18 +260,7 @@ export default function AtlasApp() {
     }
   }, [applyLayerVisibility, layers, region, terrainMode]);
 
-  useTerrainMapSync({
-    mapRef,
-    mapReady,
-    region,
-    layers,
-    terrainMode,
-    exaggeration: terrainExaggeration,
-    reducedMotion,
-    onDemFailure: handleDemFailure,
-  });
-
-  const applyChapterDisplay = useChapterDisplay({
+  const { applyChapterDisplay, requestCamera } = useChapterDisplay({
     playback,
     region,
     layers,
@@ -288,6 +273,82 @@ export default function AtlasApp() {
     showElevationComparison: applyElevationComparisonSelection,
     showRadialSection: applyRadialSectionSelection,
   });
+
+  const {
+    sceneState: chapterSceneState,
+    startScene: startChapterScenePlayback,
+    closeScene: closeChapterScene,
+    goToNextBeat: goToNextChapterSceneBeat,
+    goToPrevBeat: goToPrevChapterSceneBeat,
+    selectGuess: selectChapterSceneGuess,
+  } = useChapterScene({
+    playback,
+    playerRef,
+    mapReady,
+    requestCamera,
+  });
+
+  const [terrainExaggeration, handleTerrainExaggerationChange] = useSceneTerrainExaggeration(chapterSceneState !== null);
+
+  const currentChapterSceneBeat = useMemo(() => {
+    if (!playback || !chapterSceneState) return null;
+    return currentSceneBeat(playback.currentStep, chapterSceneState);
+  }, [playback, chapterSceneState]);
+  const sceneBeatProfiles = useMemo(
+    () => currentChapterSceneBeat?.profiles ?? EMPTY_SCENE_BEAT_PROFILES,
+    [currentChapterSceneBeat],
+  );
+  const sceneProfileSlugs = useMemo(() => sceneBeatProfiles.map((profile) => profile.profile_slug), [sceneBeatProfiles]);
+  const {
+    profiles: sceneProfileOutputs,
+    loadState: sceneProfilesLoadState,
+    errorMessage: sceneProfilesErrorMessage,
+  } = useElevationProfiles(sceneProfileSlugs);
+
+  useTerrainMapSync({
+    mapRef,
+    mapReady,
+    region,
+    layers,
+    terrainMode,
+    exaggeration: terrainExaggeration,
+    reducedMotion,
+    onDemFailure: handleDemFailure,
+  });
+
+  useScenarioMapSync({
+    mapRef,
+    mapReady,
+    region,
+    layers,
+    scenario,
+    playback,
+    playerRef,
+    sceneState: chapterSceneState,
+    selectedRoadSlug,
+    onSelectRoad: selectRoad,
+    onSelectSceneGuess: selectChapterSceneGuess,
+  });
+
+  useSceneMapItems({
+    mapRef,
+    mapReady,
+    playback,
+    sceneState: chapterSceneState,
+    reducedMotion,
+  });
+
+  const chapterExplanationScrollPendingRef = useRef(false);
+  const finishChapterScene = useCallback(() => {
+    chapterExplanationScrollPendingRef.current = true;
+    closeChapterScene();
+  }, [closeChapterScene]);
+
+  useEffect(() => {
+    if (chapterSceneState || !chapterExplanationScrollPendingRef.current) return;
+    chapterExplanationScrollPendingRef.current = false;
+    document.getElementById("chapter-explanation")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }, [chapterSceneState, reducedMotion]);
 
   const {
     radial: radialSection,
@@ -315,7 +376,20 @@ export default function AtlasApp() {
     loadState: elevationProfileLoadState,
     errorMessage: elevationProfileError,
   } = useElevationProfile(activeProfileSlug);
-  const profileLineSlugs = useMemo(() => profilesForRegion.map((profile) => profile.slug), [profilesForRegion]);
+  const stepSceneProfileSlugs = useMemo(() => {
+    const slugs = new Set<string>();
+    for (const beat of playback?.currentStep.scene?.beats ?? []) {
+      for (const profile of beat.profiles ?? []) slugs.add(profile.profile_slug);
+    }
+    return [...slugs];
+  }, [playback?.currentStep]);
+  const profileLineSlugs = useMemo(() => {
+    const slugs = profilesForRegion.map((profile) => profile.slug);
+    for (const slug of stepSceneProfileSlugs) {
+      if (!slugs.includes(slug)) slugs.push(slug);
+    }
+    return slugs;
+  }, [profilesForRegion, stepSceneProfileSlugs]);
   const { profiles: profileLineProfiles } = useElevationProfiles(profileLineSlugs);
   const comparisonProfileSlugs = useMemo(() => activeComparisonSlugs ?? [], [activeComparisonSlugs]);
   const {
@@ -372,11 +446,34 @@ export default function AtlasApp() {
     onMapHighlight: handleMapProfileHighlight,
   });
 
+  const sceneMapLineSlugs = useMemo(
+    () =>
+      chapterSceneState
+        ? sceneBeatProfiles.length > 0
+          ? sceneProfileSlugs
+          : (playback?.currentStep.profile_slugs ?? [])
+        : null,
+    [chapterSceneState, playback?.currentStep, sceneBeatProfiles, sceneProfileSlugs],
+  );
+  const profileLinesForMap = useMemo(() => {
+    if (!sceneMapLineSlugs) return profileLineProfiles;
+    const profilesBySlug = new Map(profileLineProfiles.map((profile) => [profile.slug, profile]));
+    for (const profile of sceneProfileOutputs) profilesBySlug.set(profile.slug, profile);
+    return sceneMapLineSlugs
+      .map((slug) => profilesBySlug.get(slug))
+      .filter((profile): profile is (typeof profileLineProfiles)[number] => profile !== undefined);
+  }, [profileLineProfiles, sceneMapLineSlugs, sceneProfileOutputs]);
+  const selectedProfileSlugForLines = sceneMapLineSlugs
+    ? activeProfileSlug && sceneMapLineSlugs.includes(activeProfileSlug)
+      ? activeProfileSlug
+      : (sceneMapLineSlugs[0] ?? null)
+    : activeProfileSlug;
+
   useProfileLinesMapSync({
     mapRef,
     mapReady,
-    profiles: profileLineProfiles,
-    selectedProfileSlug: activeProfileSlug,
+    profiles: profileLinesForMap,
+    selectedProfileSlug: selectedProfileSlugForLines,
     enabled: layers?.["profile-lines"] === true,
     onSelectProfile: selectElevationProfile,
   });
@@ -423,8 +520,10 @@ export default function AtlasApp() {
   const highlightedProfileSampleIndex =
     activeProfileSlug && profileHighlight?.profileSlug === activeProfileSlug ? profileHighlight.sampleIndex : null;
 
+  const sceneProfilesVisible = Boolean(scenario && playback && chapterSceneState && sceneBeatProfiles.length > 0);
+
   return (
-    <main className="atlas-shell">
+    <main className={`${chapterSceneState ? "atlas-shell scene-active" : "atlas-shell"}${sceneProfilesVisible ? " scene-profiles-active" : ""}`}>
       {selection?.draftData === true && (
         <div className="draft-banner" role="status">
           下書き（確認前）
@@ -432,6 +531,32 @@ export default function AtlasApp() {
       )}
       <div ref={containerRef} className="map-container" aria-label={`${region?.name.ja ?? "地域"}の歴史地図`} />
       <TerrainModeBadge mode={terrainMode} exaggeration={terrainExaggeration} />
+      {sceneProfilesVisible && (
+        <SceneProfilesPanel
+          beatKey={chapterSceneState ? `${chapterSceneState.stepSeq}:${chapterSceneState.beatIndex}` : undefined}
+          definitions={sceneBeatProfiles}
+          profiles={sceneProfileOutputs}
+          loadState={sceneProfilesLoadState}
+          errorMessage={sceneProfilesErrorMessage}
+        />
+      )}
+      {scenario && playback && chapterSceneState && (
+        <SceneCaption
+          step={playback.currentStep}
+          sites={scenario.sites}
+          sources={scenario.sources}
+          state={chapterSceneState}
+          onPrev={goToPrevChapterSceneBeat}
+          onNext={goToNextChapterSceneBeat}
+          onClose={closeChapterScene}
+          onFinish={finishChapterScene}
+          onSelectGuess={selectChapterSceneGuess}
+          sceneProfiles={sceneBeatProfiles}
+          sceneProfileOutputs={sceneProfileOutputs}
+          sceneProfilesLoadState={sceneProfilesLoadState}
+          sceneProfilesErrorMessage={sceneProfilesErrorMessage}
+        />
+      )}
       <section className="control-panel" aria-labelledby="atlas-title">
         <div>
           <p className="eyebrow">地形から歴史を読み解く</p>
@@ -469,7 +594,7 @@ export default function AtlasApp() {
             mode={terrainMode}
             exaggeration={terrainExaggeration}
             onModeChange={handleTerrainModeChange}
-            onExaggerationChange={setTerrainExaggeration}
+            onExaggerationChange={handleTerrainExaggerationChange}
           />
         )}
         {region && (
@@ -555,6 +680,7 @@ export default function AtlasApp() {
           onShowRadialSection={selectRadialSection}
           selectedRoadSlug={selectedRoadSlug}
           onClearRoadSelection={clearRoadSelection}
+          onStartScene={startChapterScenePlayback}
         />
       )}
       {playback && (

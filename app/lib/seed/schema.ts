@@ -147,10 +147,148 @@ export const roadSchema = z
   })
   .strict();
 
+export const CLAIM_TYPES = ["historical_fact", "geographic_observation", "interpretation", "tradition"] as const;
+
 export const stepHighlightedSiteSchema = z
   .object({
     site_slug: slugSchema,
     label: nonEmptyString,
+  })
+  .strict();
+
+function boundedNonEmptyString(maxLength: number, maxMessage: string) {
+  return z.string().max(maxLength, maxMessage).refine((value) => value.trim().length > 0, "空文字にできません");
+}
+
+export const sceneBeatGuessSchema = z
+  .object({
+    candidate_site_slugs: z
+      .array(slugSchema)
+      .min(2, "予想の候補は 2 件以上にしてください")
+      .max(10, "予想の候補は 10 件以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatRevealSchema = z
+  .object({
+    label: boundedNonEmptyString(24, "reveal の label は 24 字以内にしてください"),
+  })
+  .strict();
+
+export const SCENE_MAP_SIDES = ["attacker", "defender"] as const;
+export const SCENE_MAP_UNIT_STATES = ["advancing", "fighting", "holding", "defeated", "retreated"] as const;
+
+const sceneMapSideSchema = z.enum(SCENE_MAP_SIDES, "side は attacker・defender のいずれかにしてください");
+const sceneMapCoordinateSchema = z.tuple([longitudeSchema, latitudeSchema]);
+
+export const sceneMapMovementSchema = z
+  .object({
+    side: sceneMapSideSchema,
+    label: boundedNonEmptyString(24, "進路の label は 24 字以内にしてください"),
+    coordinates: z
+      .array(sceneMapCoordinateSchema)
+      .min(2, "進路の座標列は 2 点以上にしてください")
+      .max(20, "進路の座標列は 20 点以内にしてください"),
+  })
+  .strict();
+
+export const sceneMapUnitSchema = z
+  .object({
+    side: sceneMapSideSchema,
+    name: boundedNonEmptyString(20, "部隊の name は 20 字以内にしてください"),
+    strength: boundedNonEmptyString(16, "部隊の strength は 16 字以内にしてください").optional(),
+    state: z.enum(SCENE_MAP_UNIT_STATES, "state は advancing・fighting・holding・defeated・retreated のいずれかにしてください"),
+    coordinates: sceneMapCoordinateSchema,
+  })
+  .strict();
+
+export const sceneMapBattleSchema = z
+  .object({
+    coordinates: sceneMapCoordinateSchema,
+    label: boundedNonEmptyString(16, "戦闘の label は 16 字以内にしてください").optional(),
+  })
+  .strict();
+
+export const sceneBeatMapItemsSchema = z
+  .object({
+    movements: z.array(sceneMapMovementSchema).optional(),
+    units: z.array(sceneMapUnitSchema).optional(),
+    battles: z.array(sceneMapBattleSchema).optional(),
+  })
+  .strict();
+
+const sceneProfileDistanceSchema = z.number().finite().min(0, "d_m は 0 以上にしてください");
+
+export const sceneProfileUnitSchema = z
+  .object({
+    side: sceneMapSideSchema,
+    name: boundedNonEmptyString(20, "断面の部隊の name は 20 字以内にしてください"),
+    strength: boundedNonEmptyString(16, "断面の部隊の strength は 16 字以内にしてください").optional(),
+    state: z.enum(SCENE_MAP_UNIT_STATES, "state は advancing・fighting・holding・defeated・retreated のいずれかにしてください"),
+    d_m: sceneProfileDistanceSchema,
+  })
+  .strict();
+
+export const sceneProfileBattleSchema = z
+  .object({
+    d_m: sceneProfileDistanceSchema,
+    label: boundedNonEmptyString(16, "断面の戦闘の label は 16 字以内にしてください").optional(),
+  })
+  .strict();
+
+export const sceneProfileRangeSchema = z
+  .object({
+    start_d_m: sceneProfileDistanceSchema,
+    end_d_m: sceneProfileDistanceSchema,
+    label: boundedNonEmptyString(24, "断面の範囲の label は 24 字以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatProfileSchema = z
+  .object({
+    profile_slug: slugSchema,
+    title: boundedNonEmptyString(24, "断面の title は 24 字以内にしてください"),
+    start_label: boundedNonEmptyString(12, "断面の start_label は 12 字以内にしてください"),
+    end_label: boundedNonEmptyString(12, "断面の end_label は 12 字以内にしてください"),
+    units: z.array(sceneProfileUnitSchema).max(6, "断面の部隊は 6 件以内にしてください").optional(),
+    battles: z.array(sceneProfileBattleSchema).max(4, "断面の戦闘は 4 件以内にしてください").optional(),
+    ranges: z.array(sceneProfileRangeSchema).max(2, "断面の範囲は 2 件以内にしてください").optional(),
+  })
+  .strict();
+
+export const sceneBeatReadingSchema = z
+  .object({
+    text: boundedNonEmptyString(400, "reading の text は 400 字以内にしてください"),
+    source_slugs: z.array(slugSchema).min(1, "reading の出典は 1 件以上にしてください").max(12, "reading の出典は 12 件以内にしてください"),
+    claim_ids: z
+      .array(z.string().regex(/^K[CH]\d+-\d{2}$/u, "claim id は KH1-04 や KC4-09 の形式にしてください"))
+      .max(16, "reading の claim_ids は 16 件以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatSchema = z
+  .object({
+    label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
+    claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
+    caption: boundedNonEmptyString(140, "caption は 140 字以内にしてください"),
+    source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
+    reading: sceneBeatReadingSchema.optional(),
+    camera: cameraSchema,
+    highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
+    map_items: sceneBeatMapItemsSchema.optional(),
+    profiles: z
+      .array(sceneBeatProfileSchema)
+      .min(1, "コマの断面は 1 件以上にしてください")
+      .max(3, "コマの断面は 3 件以内にしてください")
+      .optional(),
+    guess: sceneBeatGuessSchema.optional(),
+    reveal: sceneBeatRevealSchema.optional(),
+  })
+  .strict();
+
+export const stepSceneSchema = z
+  .object({
+    beats: z.array(sceneBeatSchema).min(2, "シーンのコマは 2 件以上にしてください").max(12, "シーンのコマは 12 件以内にしてください"),
   })
   .strict();
 
@@ -178,11 +316,10 @@ export const stepSchema = z
     radial_slug: slugSchema.optional(),
     road_slugs: z.array(slugSchema).optional(),
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
+    scene: stepSceneSchema.optional(),
     camera: cameraSchema,
   })
   .strict();
-
-export const CLAIM_TYPES = ["historical_fact", "geographic_observation", "interpretation", "tradition"] as const;
 
 export const claimSchema = z
   .object({
@@ -221,5 +358,21 @@ export type RoadSegmentOrigin = z.output<typeof roadSegmentOriginSchema>;
 export type RoadSegmentSeed = z.output<typeof roadSegmentSchema>;
 export type RoadSeed = z.output<typeof roadSchema>;
 export type StepNarrative = z.output<typeof stepNarrativeSchema>;
+export type StepHighlightedSite = z.output<typeof stepHighlightedSiteSchema>;
+export type SceneBeatGuess = z.output<typeof sceneBeatGuessSchema>;
+export type SceneBeatReveal = z.output<typeof sceneBeatRevealSchema>;
+export type SceneMapSide = z.output<typeof sceneMapSideSchema>;
+export type SceneMapUnitState = z.output<typeof sceneMapUnitSchema>["state"];
+export type SceneMapMovement = z.output<typeof sceneMapMovementSchema>;
+export type SceneMapUnit = z.output<typeof sceneMapUnitSchema>;
+export type SceneMapBattle = z.output<typeof sceneMapBattleSchema>;
+export type SceneBeatMapItems = z.output<typeof sceneBeatMapItemsSchema>;
+export type SceneProfileUnit = z.output<typeof sceneProfileUnitSchema>;
+export type SceneProfileBattle = z.output<typeof sceneProfileBattleSchema>;
+export type SceneProfileRange = z.output<typeof sceneProfileRangeSchema>;
+export type SceneBeatProfile = z.output<typeof sceneBeatProfileSchema>;
+export type SceneBeatReading = z.output<typeof sceneBeatReadingSchema>;
+export type SceneBeat = z.output<typeof sceneBeatSchema>;
+export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;
 export type ClaimSeed = z.output<typeof claimSchema>;
