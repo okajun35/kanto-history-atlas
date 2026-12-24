@@ -160,6 +160,39 @@ function profilePropsFor(step: StepSeed) {
   };
 }
 
+function stepWithNarration(beatIndexes: readonly number[] = [0, 1, 2]): StepSeed {
+  const step = testStep();
+  for (const beatIndex of beatIndexes) {
+    step.scene!.beats[beatIndex].narration = {
+      audio_src: `/audio/scenes/test/scene/beat-${String(beatIndex + 1).padStart(2, "0")}.mp3`,
+      duration_s: 10 + beatIndex,
+    };
+  }
+  return step;
+}
+
+function narrationControlProps(overrides: Partial<{
+  enabled: boolean;
+  autoAdvance: boolean;
+  playbackState: "idle" | "playing" | "ended" | "error";
+  errorMessage: string | null;
+}> = {}) {
+  return {
+    narrationControls: {
+      enabled: false,
+      autoAdvance: false,
+      playbackState: "idle" as const,
+      errorMessage: null,
+      onToggleNarration: () => undefined,
+      onToggleAutoAdvance: () => undefined,
+      ...overrides,
+    },
+  };
+}
+
+function exactButtonTag(html: string, label: string): string {
+  return html.match(new RegExp(`<button[^>]*>${label}</button>`))?.[0] ?? "";
+}
 
 describe("SceneCaption", () => {
   it("章名・進み具合・label・claim_type の日本語名・caption・出典を表示する", () => {
@@ -477,6 +510,73 @@ describe("SceneCaption", () => {
     expect(mobileContent).toContain("scene-profiles-panel--embedded");
     expect(mobileContent).toContain("高さの読み（解釈）");
     expect(mobileContent.indexOf("scene-profiles-panel--embedded")).toBeLessThan(mobileContent.indexOf("高さの読み（解釈）"));
+  });
+
+  it("narration のあるシーンでは操作行のすぐ上に「読み上げ」「自動で進む」を出す", () => {
+    const step = stepWithNarration();
+    const html = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null }, step, narrationControlProps());
+
+    expect(html).toContain("scene-narration-controls");
+    expect(html).toContain("読み上げ");
+    expect(html).toContain("自動で進む");
+    expect(exactButtonTag(html, "読み上げ")).toContain('aria-pressed="false"');
+    expect(exactButtonTag(html, "自動で進む")).toContain('aria-pressed="false"');
+    expect(html.indexOf("scene-narration-controls")).toBeLessThan(html.indexOf("scene-caption-controls"));
+  });
+
+  it("narration の無いシーンでは読み上げの操作を出さず、録画用の data 属性は idle にする", () => {
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, testStep(), narrationControlProps());
+
+    expect(html).not.toContain("scene-narration-controls");
+    expect(html).not.toContain("自動で進む");
+    expect(html).toContain('data-scene-beat-index="1"');
+    expect(html).toContain('data-narration-state="idle"');
+  });
+
+  it("読み上げ中はトグルを aria-pressed=true にし、小さく「読み上げ中」を出す", () => {
+    const step = stepWithNarration();
+    const html = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null }, step, narrationControlProps({
+      enabled: true,
+      autoAdvance: true,
+      playbackState: "playing",
+    }));
+    const statusTag = html.match(/<p[^>]*class="scene-narration-status"[^>]*>/)?.[0] ?? "";
+
+    expect(exactButtonTag(html, "読み上げ")).toContain('aria-pressed="true"');
+    expect(exactButtonTag(html, "自動で進む")).toContain('aria-pressed="true"');
+    expect(html).toContain("読み上げ中");
+    expect(html).toContain('data-narration-state="playing"');
+    expect(statusTag).not.toContain("aria-live");
+  });
+
+  it("再生できなかったときは指定の文言と data-narration-state=error を出す", () => {
+    const step = stepWithNarration();
+    const html = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null }, step, narrationControlProps({
+      playbackState: "error",
+      errorMessage: "音声を再生できませんでした",
+    }));
+
+    expect(html).toContain("音声を再生できませんでした");
+    expect(html).toContain('data-scene-beat-index="2"');
+    expect(html).toContain('data-narration-state="error"');
+    expect(html).not.toContain("読み上げ中");
+  });
+
+  it("狭い画面のタブの外側に読み上げ操作を置き、どちらのタブでも操作行の上に見えるようにする", () => {
+    const step = stepWithProfilesAndReading();
+    step.scene!.beats[1].narration = { audio_src: "/audio/scenes/test/scene/beat-02.mp3", duration_s: 11 };
+
+    for (const initialSceneCaptionTab of ["description", "profiles"] as const) {
+      const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+        ...profilePropsFor(step),
+        ...narrationControlProps(),
+        initialSceneCaptionTab,
+      });
+
+      expect(html).toContain("scene-caption-mobile-content");
+      expect(html.indexOf("scene-caption-mobile-content")).toBeLessThan(html.indexOf("scene-narration-controls"));
+      expect(html.indexOf("scene-narration-controls")).toBeLessThan(html.indexOf("scene-caption-controls"));
+    }
   });
 
 });

@@ -268,6 +268,79 @@ describe("chapter scene data", () => {
     });
   });
 
+  it("正しい narration を受け付けて保持する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].narration = {
+      audio_src: "/audio/scenes/scene-test/scene-chapter/beat-01.mp3",
+      duration_s: 12.5,
+    };
+
+    const result = validateSceneInput(input);
+    expect(result).toMatchObject({ ok: true, errors: [] });
+    if (!result.ok) return;
+    expect(result.data.steps[0].scene?.beats[0].narration).toEqual({
+      audio_src: "/audio/scenes/scene-test/scene-chapter/beat-01.mp3",
+      duration_s: 12.5,
+    });
+  });
+
+  it.each([
+    "audio/scenes/scene-test/beat-01.mp3",
+    "https://example.com/beat-01.mp3",
+    "/audio/scenes/scene-test/beat-01.wav",
+    "/audio/scenes/scene-test/Beat-01.mp3",
+    "/audio/other/scene-test/beat-01.mp3",
+  ])("narration の不正なパス %s を日本語で拒否する", (audioSrc) => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].narration = { audio_src: audioSrc, duration_s: 12.5 };
+    const messages = validationMessages(input);
+    expect(
+      messages.some(
+        (message) =>
+          message.startsWith("steps[0].scene.beats[0].narration.audio_src") &&
+          message.includes("/audio/scenes/") &&
+          message.includes(".mp3"),
+      ),
+    ).toBe(true);
+  });
+
+  it("narration の長さ 0 と 121 を日本語で拒否する", () => {
+    const zeroInput = inputWithScene();
+    zeroInput.steps[0].scene!.beats[0].narration = {
+      audio_src: "/audio/scenes/scene-test/beat-01.mp3",
+      duration_s: 0,
+    };
+    const zeroMessages = validationMessages(zeroInput);
+    expect(
+      zeroMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[0].narration.duration_s") && message.includes("0 より大きく"),
+      ),
+    ).toBe(true);
+
+    const longInput = inputWithScene();
+    longInput.steps[0].scene!.beats[0].narration = {
+      audio_src: "/audio/scenes/scene-test/beat-01.mp3",
+      duration_s: 121,
+    };
+    const longMessages = validationMessages(longInput);
+    expect(
+      longMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[0].narration.duration_s") && message.includes("120 以下"),
+      ),
+    ).toBe(true);
+  });
+
+  it("narration の未定義の項目を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].narration = {
+      audio_src: "/audio/scenes/scene-test/beat-01.mp3",
+      duration_s: 12.5,
+      note: "余計な項目",
+    } as never;
+    const messages = validationMessages(input);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[0].narration"))).toBe(true);
+  });
+
   it("reading の空の text と 401 字の text を日本語で拒否する", () => {
     const emptyInput = inputWithScene();
     emptyInput.steps[0].scene!.beats[0].reading = {

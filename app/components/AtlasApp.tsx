@@ -33,6 +33,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
 import { useSceneMapItems } from "@/hooks/useSceneMapItems";
+import { useSceneNarration } from "@/hooks/useSceneNarration";
 import { useSceneTerrainExaggeration } from "@/hooks/useSceneTerrainExaggeration";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
@@ -294,6 +295,19 @@ export default function AtlasApp() {
     if (!playback || !chapterSceneState) return null;
     return currentSceneBeat(playback.currentStep, chapterSceneState);
   }, [playback, chapterSceneState]);
+  const chapterSceneBeats = playback?.currentStep.scene?.beats ?? [];
+  const sceneNarration = useSceneNarration({
+    active: chapterSceneState !== null && currentChapterSceneBeat !== null,
+    sceneKey:
+      playback && chapterSceneState
+        ? `${playback.scenario.scenario.slug}:${chapterSceneState.stepSeq}:${playback.stepDisplayRevision}`
+        : null,
+    narrationAvailable: chapterSceneBeats.some((beat) => beat.narration !== undefined),
+    beat: currentChapterSceneBeat,
+    beatIndex: chapterSceneState?.beatIndex ?? 0,
+    beatCount: chapterSceneBeats.length,
+    onAdvance: goToNextChapterSceneBeat,
+  });
   const sceneBeatProfiles = useMemo(
     () => currentChapterSceneBeat?.profiles ?? EMPTY_SCENE_BEAT_PROFILES,
     [currentChapterSceneBeat],
@@ -555,6 +569,14 @@ export default function AtlasApp() {
           sceneProfileOutputs={sceneProfileOutputs}
           sceneProfilesLoadState={sceneProfilesLoadState}
           sceneProfilesErrorMessage={sceneProfilesErrorMessage}
+          narrationControls={{
+            enabled: sceneNarration.enabled,
+            autoAdvance: sceneNarration.autoAdvance,
+            playbackState: sceneNarration.playbackState,
+            errorMessage: sceneNarration.errorMessage,
+            onToggleNarration: sceneNarration.toggleNarration,
+            onToggleAutoAdvance: sceneNarration.toggleAutoAdvance,
+          }}
         />
       )}
       <section className="control-panel" aria-labelledby="atlas-title">

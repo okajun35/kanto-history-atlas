@@ -51,6 +51,9 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 章にはさらに任意で `scene` を持たせられます。`scene` は 2〜12 件の `beats`（コマ）を持ち、1 コマは `label`（24 字以内）、`claim_type`、`caption`（140 字以内）、1 件以上の `source_slugs`、`camera`、任意の `highlighted_sites`（章と同じ形）、任意の `map_items`、`guess: { candidate_site_slugs }`（2〜10 件）、`reveal: { label }`（24 字以内）を持ちます。コマのカメラ中心が地域の `max_bounds` に入ること、出典と史跡の参照が存在すること、コマ内で重複しないことを検証します。`guess` のコマはシーン内で 1 件までで、`highlighted_sites` と `reveal` を付けられません。`reveal` は前に `guess` のコマがあり、`reveal` を付けるコマ自身に 1 件以上の `highlighted_sites` があるときだけ付けられます。published のシナリオでは、コマで強調する史跡と予想候補も published の史跡だけです。`claim_type` が `geographic_observation` のコマは、claim と同様に `kind: "dataset"` の出典を 1 件以上含めます。公開 JSON では、コマだけが参照する出典も公開用 `sources` に含めます。SQL では `scene` を章の `chapter` JSON に入れます。レビュー HTML では章の定義にコマの label・分類・caption・出典・強調・`map_items`・`profiles`・予想候補・reveal を出します。
 
+コマには任意で `narration`（`audio_src` / `duration_s`）を持たせられます。音声は `public` 配下の mp3 で、レビュー HTML ではコマごとにパスと長さを出します。
+シーン内に `narration` があるとき、字幕カードに「読み上げ」「自動で進む」を出します。読み上げはコマごとの音声を先頭から再生し、自動では音声終了から 1.5 秒後に次のコマへ進みます（音声のないコマでは表示から 8 秒）。
+
 コマには任意で `reading`（高さの読みなど、史料や調査からの解釈）を持たせられます。`text` は空でなく 400 字以内、`source_slugs` は 1〜12 件で重複なし、`claim_ids` は 0〜16 件で `KH1-04` / `KC4-09` の形です。
 字幕カードでは出典の下に「高さの読み（解釈）」をたたんで出し、開くと「解釈」札・本文・出典を読めます。開閉状態はコマをまたいで保ち、シーンを閉じると閉じた状態に戻します。`claim_ids` は利用者向け画面には出さず、レビュー HTML に本文・出典と一緒に出します。
 鎌倉第5章 `fall-1333` の高さの読みの調査資料は `docs/research/kamakura-1333-height/` にあり、KH 行の claim はレビュー対応づけにも使います。

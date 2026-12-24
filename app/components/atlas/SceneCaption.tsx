@@ -14,6 +14,7 @@ import {
   type SceneProfileElevationProfile,
 } from "@/lib/sceneProfiles";
 import type { SceneBeatProfile, SiteSeed, SourceSeed, StepSeed } from "@/lib/seed/schema";
+import SceneNarrationControls, { type SceneNarrationControlsProps } from "./SceneNarrationControls";
 import SceneProfilesPanel, { type SceneProfilesLoadState } from "./SceneProfilesPanel";
 import SceneReading from "./SceneReading";
 
@@ -31,6 +32,7 @@ interface SceneCaptionProps {
   sceneProfileOutputs?: readonly SceneProfileElevationProfile[];
   sceneProfilesLoadState?: SceneProfilesLoadState;
   sceneProfilesErrorMessage?: string | null;
+  narrationControls?: SceneNarrationControlsProps;
   initialSceneCaptionTab?: SceneCaptionTab;
   initialSceneReadingOpen?: boolean;
 }
@@ -49,6 +51,7 @@ export default function SceneCaption({
   sceneProfileOutputs = [],
   sceneProfilesLoadState = "idle",
   sceneProfilesErrorMessage = null,
+  narrationControls,
   initialSceneCaptionTab = "description",
   initialSceneReadingOpen = false,
 }: SceneCaptionProps) {
@@ -76,6 +79,7 @@ export default function SceneCaption({
   const hasUnitStrength = sceneBeatShowsStrengthNote(beat);
   const sceneProfiles = sceneProfilesProp ?? beat.profiles ?? [];
   const hasSceneProfiles = sceneProfiles.length > 0;
+  const sceneHasNarration = scene.beats.some((sceneBeat) => sceneBeat.narration !== undefined);
   const activeCaptionTab = effectiveSceneCaptionTab(selectedCaptionTab, hasSceneProfiles);
   const profilesBeatKey = `${state.stepSeq}:${state.beatIndex}`;
   const descriptionTabId = `${reactId}-scene-caption-tab-description`;
@@ -159,6 +163,8 @@ export default function SceneCaption({
       ref={captionRef}
       className={`scene-caption scene-caption--mobile-tab-${activeCaptionTab}`}
       aria-label="章のシーン"
+      data-scene-beat-index={state.beatIndex}
+      data-narration-state={narrationControls?.playbackState ?? "idle"}
     >
       <p className="scene-caption-progress">
         {step.title ?? "章"} <span>{beatNumber} / {scene.beats.length}</span>
@@ -222,22 +228,26 @@ export default function SceneCaption({
         )}
       </div>
 
-      <div className="scene-caption-controls">
-        <button type="button" className="scene-control-button" disabled={isFirst} onClick={onPrev}>
-          ← 前へ
-        </button>
-        {isLast ? (
-          <button type="button" className="scene-control-button scene-control-primary" onClick={onFinish}>
-            解説を読む
+      <div className="scene-caption-footer">
+        {sceneHasNarration && narrationControls ? <SceneNarrationControls {...narrationControls} /> : null}
+
+        <div className="scene-caption-controls">
+          <button type="button" className="scene-control-button" disabled={isFirst} onClick={onPrev}>
+            ← 前へ
           </button>
-        ) : (
-          <button type="button" className="scene-control-button scene-control-primary" onClick={onNext}>
-            次へ →
+          {isLast ? (
+            <button type="button" className="scene-control-button scene-control-primary" onClick={onFinish}>
+              解説を読む
+            </button>
+          ) : (
+            <button type="button" className="scene-control-button scene-control-primary" onClick={onNext}>
+              次へ →
+            </button>
+          )}
+          <button type="button" className="scene-control-button" onClick={onClose}>
+            シーンを閉じる
           </button>
-        )}
-        <button type="button" className="scene-control-button" onClick={onClose}>
-          シーンを閉じる
-        </button>
+        </div>
       </div>
     </aside>
   );

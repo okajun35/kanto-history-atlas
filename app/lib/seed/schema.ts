@@ -266,6 +266,22 @@ export const sceneBeatReadingSchema = z
   })
   .strict();
 
+export const sceneBeatNarrationSchema = z
+  .object({
+    audio_src: z
+      .string()
+      .regex(
+        /^\/audio\/scenes\/[a-z0-9/_-]+\.mp3$/,
+        "audio_src は /audio/scenes/ で始まり、英小文字・数字・ハイフン・アンダースコア・スラッシュだけを使う .mp3 のパスにしてください",
+      ),
+    duration_s: z
+      .number()
+      .finite()
+      .positive("duration_s は 0 より大きくしてください")
+      .max(120, "duration_s は 120 以下にしてください"),
+  })
+  .strict();
+
 export const sceneBeatSchema = z
   .object({
     label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
@@ -273,6 +289,7 @@ export const sceneBeatSchema = z
     caption: boundedNonEmptyString(140, "caption は 140 字以内にしてください"),
     source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
     reading: sceneBeatReadingSchema.optional(),
+    narration: sceneBeatNarrationSchema.optional(),
     camera: cameraSchema,
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
     map_items: sceneBeatMapItemsSchema.optional(),
@@ -372,6 +389,7 @@ export type SceneProfileBattle = z.output<typeof sceneProfileBattleSchema>;
 export type SceneProfileRange = z.output<typeof sceneProfileRangeSchema>;
 export type SceneBeatProfile = z.output<typeof sceneBeatProfileSchema>;
 export type SceneBeatReading = z.output<typeof sceneBeatReadingSchema>;
+export type SceneBeatNarration = z.output<typeof sceneBeatNarrationSchema>;
 export type SceneBeat = z.output<typeof sceneBeatSchema>;
 export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;
