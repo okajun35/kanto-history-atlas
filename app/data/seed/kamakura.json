@@ -396,6 +396,160 @@
       "license": "国土地理院コンテンツ利用規約（令和7年11月20日改正）: 公共データ利用規約第1.0版（PDL1.0）を適用",
       "kind": "dataset",
       "citation": "国土地理院「標高タイルの作成方法と地理院地図で表示される標高値について」（DEM5A の測量方法・標高精度の表）"
+    },
+    {
+      "slug": "zushi-city-nagoe",
+      "title": "国指定史跡 名越切通",
+      "publisher": "逗子市(ページ番号1004538、更新日 2026年6月4日。担当課の表示は未確認)",
+      "url": "https://www.city.zushi.kanagawa.jp/shiminkatsudo/bunkazai/1004537/1004538.html",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "逗子市サイトの著作権・利用条件ページは未確認 → リンクと要約で使う",
+      "kind": "secondary",
+      "citation": "国指定史跡 名越切通"
+    },
+    {
+      "slug": "zushi-nagoe-hozon-kanri-ch3",
+      "title": "国指定史跡名越切通 保存管理計画 第3節 史跡の歴史的条件(抜粋 PDF)",
+      "publisher": "逗子市教育委員会(保存管理計画。策定は平成13年3月の第2次計画と推定、この PDF の作成日 2014-04-08)",
+      "url": "https://www.city.zushi.kanagawa.jp/_res/projects/default_project/_page_/001/004/586/1-20140814113929.pdf",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "逗子市サイトの利用条件ページは未確認 → リンクと要約",
+      "kind": "secondary",
+      "citation": "国指定史跡名越切通 保存管理計画 第3節 史跡の歴史的条件(抜粋 PDF)"
+    },
+    {
+      "slug": "kamakura-kyoi-gogomasu-butsuhoji-2003",
+      "title": "五合桝遺跡(仏法寺跡)発掘調査報告書",
+      "publisher": "鎌倉市教育委員会(2003年3月。原稿執筆 福田誠)。全国文化財総覧(奈良文化財研究所・島根大学附属図書館)で公開",
+      "url": "https://sitereports.nabunken.go.jp/42878",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "全国文化財総覧の各報告書の利用条件は未確認 → リンクと要約で使う",
+      "kind": "secondary",
+      "citation": "五合桝遺跡(仏法寺跡)発掘調査報告書"
+    },
+    {
+      "slug": "bunka-online-butsuhojiato",
+      "title": "仏法寺跡",
+      "publisher": "文化庁 文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/174015",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "文化遺産オンライン: 無断の転用・引用・改変を禁止、リンクは自由(https://online.bunka.go.jp/about 、既存 slug の記載による)→ リンクのみ、事実だけを自分の言葉で使う",
+      "kind": "secondary",
+      "citation": "仏法寺跡"
+    },
+    {
+      "slug": "bunka-online-isshomasu",
+      "title": "一升桝遺跡",
+      "publisher": "文化庁 文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/163188",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "文化遺産オンライン: 無断の転用・引用・改変を禁止、リンクは自由(https://online.bunka.go.jp/about 、既存 slug の記載による)→ リンクのみ、事実だけを自分の言葉で使う",
+      "kind": "secondary",
+      "citation": "一升桝遺跡"
+    },
+    {
+      "slug": "ota-city-manga-nitta",
+      "title": "まんが太田の歴史・新田義貞の活躍",
+      "publisher": "群馬県太田市（教育部文化財課）。ページID 0004179、更新日 2022年12月6日。「まんが太田の歴史」（発行／太田市）68・71ページの画像を添えたページ",
+      "url": "https://www.city.ota.gunma.jp/page/4179.html",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "ページ末尾「Copyright Ota City All Rights Reserved.」→ 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "太田市「まんが太田の歴史・新田義貞の活躍」"
+    },
+    {
+      "slug": "kotobank-inamuragasaki",
+      "title": "稲村ヶ崎(イナムラガサキ)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。各項目の出典: 平凡社『日本歴史地名大系』（コトバンクは本文の一部のみ掲載）、小学館『日本大百科全書(ニッポニカ)』（［浅香幸雄］）、平凡社『改訂新版 世界大百科事典』（執筆者 伊倉退蔵）、『ブリタニカ国際大百科事典 小項目事典』",
+      "url": "https://kotobank.jp/word/%E7%A8%B2%E6%9D%91%E3%83%B6%E5%B4%8E-31838",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「稲村ヶ崎」（日本歴史地名大系・日本大百科全書・改訂新版 世界大百科事典・ブリタニカ）"
+    },
+    {
+      "slug": "kotobank-nitta-yoshisada",
+      "title": "新田義貞(ニッタヨシサダ)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。出典: 小学館『日本大百科全書(ニッポニカ)』、平凡社『改訂新版 世界大百科事典』（執筆者 森茂暁）、平凡社『世界大百科事典（旧版）』内の言及（【武蔵国】【稲村ヶ崎】ほか）など",
+      "url": "https://kotobank.jp/word/%E6%96%B0%E7%94%B0%E7%BE%A9%E8%B2%9E-17450",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「新田義貞」"
+    },
+    {
+      "slug": "yoshikawa-toshi-kamakura-chuseishi",
+      "title": "都市鎌倉の中世史 吾妻鏡の舞台と主役たち（歴史文化ライブラリー 301）",
+      "publisher": "株式会社吉川弘文館（著者 秋山哲雄、2010/07/20、四六・240ページ、ISBN 9784642057011、品切れ・重版未定、POD版あり）",
+      "url": "https://www.yoshikawa-k.co.jp/book/b62907.html",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "未確認 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "都市鎌倉の中世史（吉川弘文館 書籍ページ）"
+    },
+    {
+      "slug": "kotobank-hojo-tokiyuki",
+      "title": "北条時行(ホウジョウトキユキ)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。出典: 小学館『デジタル大辞泉』、平凡社『百科事典マイペディア』、平凡社『改訂新版 世界大百科事典』、講談社『日本人名大辞典+Plus』、山川出版社『山川 日本史小辞典 改訂新版』ほか",
+      "url": "https://kotobank.jp/word/%E5%8C%97%E6%9D%A1%E6%99%82%E8%A1%8C-132164",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「北条時行」"
+    },
+    {
+      "slug": "kotobank-kitabatake-akiie",
+      "title": "北畠顕家(キタバタケアキイエ)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。出典: 『ブリタニカ国際大百科事典 小項目事典』、平凡社『世界大百科事典（旧版）』内の言及【青野ヶ原の戦】ほか",
+      "url": "https://kotobank.jp/word/%E5%8C%97%E7%95%A0%E9%A1%95%E5%AE%B6-16170",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「北畠顕家」"
+    },
+    {
+      "slug": "kotobank-kanno",
+      "title": "観応の擾乱(カンノウノジョウラン)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。出典: 平凡社『改訂新版 世界大百科事典』、小学館『日本大百科全書(ニッポニカ)』、山川出版社『山川 日本史小辞典 改訂新版』ほか",
+      "url": "https://kotobank.jp/word/%E8%A6%B3%E5%BF%9C%E3%81%AE%E6%93%BE%E4%B9%B1-49450",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「観応の擾乱」"
+    },
+    {
+      "slug": "kotobank-ashikaga-shigeuji",
+      "title": "足利成氏(アシカガシゲウジ)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。出典: 小学館『日本大百科全書(ニッポニカ)』（［小要 博］）、平凡社『改訂新版 世界大百科事典』（執筆者 佐藤博信）、『旺文社日本史事典 三訂版』ほか",
+      "url": "https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E6%88%90%E6%B0%8F-25208",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「足利成氏」"
+    },
+    {
+      "slug": "kotobank-nitta-yoshioki",
+      "title": "新田義興(ニッタヨシオキ)とは？ 意味や使い方 - コトバンク",
+      "publisher": "コトバンク（株式会社C-POT）。出典: 平凡社『改訂新版 世界大百科事典』、小学館『日本大百科全書(ニッポニカ)』、山川出版社『山川 日本史小辞典 改訂新版』ほか",
+      "url": "https://kotobank.jp/word/%E6%96%B0%E7%94%B0%E7%BE%A9%E8%88%88-109892",
+      "published": "未確認（2026-12-22 閲覧時）",
+      "accessed_at": "2026-12-22",
+      "license": "「Copyright © C-POT Inc. All Rights Reserved.」。本文の著作権は各出版社 → 公開物ではリンクと要約のみ。",
+      "kind": "secondary",
+      "citation": "コトバンク「新田義興」"
     }
   ],
   "sites": [
@@ -567,6 +721,26 @@
       "lat": 35.33506365,
       "location_basis": "monument",
       "description": "1956年建立の碑。碑文は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃ったと書く。『太平記』は、赤橋守時が州崎の敵に向かったと書く。点は碑の位置で、戦場の範囲ではない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "butsuhoji-ato",
+      "name": "仏法寺跡（霊山）",
+      "site_type": "ruins",
+      "lon": 139.53098514,
+      "lat": 35.30735768,
+      "location_basis": "ruins",
+      "description": "極楽寺切通の南の霊山にある寺院跡で国史跡。文化庁は、元弘3年の鎌倉攻め関係史料に「鎌倉霊山寺」とあり一帯は激戦地の一つだったとする。切通を見下ろす五合桝の土塁も鎌倉期の防御施設と考えられている。点は国指定文化財等データベースの地図の点で、遺構の範囲や中心ではない。",
+      "publish_status": "draft"
+    },
+    {
+      "slug": "isshomasu-iseki",
+      "name": "一升桝遺跡",
+      "site_type": "ruins",
+      "lon": 139.52758283,
+      "lat": 35.31460511,
+      "location_basis": "ruins",
+      "description": "極楽寺地区と大仏切通を結ぶ尾根の道を見張る、土塁で囲まれた13世紀後半〜14世紀前半頃の城郭遺構で国史跡（標高約86 m）。点は国指定文化財等データベースの地図の点で、遺構の範囲や中心ではない。",
       "publish_status": "draft"
     }
   ],
@@ -928,6 +1102,20 @@
                 "kiridoshi-gokurakuji",
                 "inamuragasaki-monument"
               ]
+            },
+            "reading": {
+              "text": "東西断面では、町の低地を最高で約97 mの尾根が囲んでいる（現代の標高）。陸から入る道は、この尾根を切り下げた切通を通る。ただし切通は、まず人と物を通すための道として造られた。国の史跡としても「交通」の遺跡として指定されている。守りにどれだけ効いたかは、この先のコマで見ていく。",
+              "source_slugs": [
+                "kunishitei-db",
+                "zushi-city-nagoe",
+                "bunka-rekishinomichi-29"
+              ],
+              "claim_ids": [
+                "KH2-01",
+                "KH2-03",
+                "KH2-04",
+                "KH2-05"
+              ]
             }
           },
           {
@@ -959,6 +1147,15 @@
                     35.372
                   ]
                 }
+              ]
+            },
+            "reading": {
+              "text": "攻め手は、尾根を越える口ごとに軍勢を分けた。どの口も尾根を切り下げた狭い道で、大軍を一つの口から一度には通せない。分けたのはそのためだという読みができる。ただし、分けた理由を『太平記』は書いていない。",
+              "source_slugs": [
+                "taiheiki-10-wikisource"
+              ],
+              "claim_ids": [
+                "KC4-04"
               ]
             }
           },
@@ -1244,7 +1441,20 @@
                   }
                 ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "断面で比べると、粧坂と極楽寺の切通は、道の両側が約15〜30 m高い。州崎は丘陵の外の低地で、そうした高みがない。『太平記』は、鎌倉方が攻めをしのげたのは「防場殺所」だったからだと書く（「殺所」を険しい場所と読むのは解釈）。また、極楽寺坂の当時の道は今より高い所を通っていたとされ、高低差は今ほど大きくなかったかもしれない。",
+              "source_slugs": [
+                "taiheiki-10-wikisource",
+                "zushi-nagoe-hozon-kanri-ch3",
+                "kamakura-city-keikan100"
+              ],
+              "claim_ids": [
+                "KH1-01",
+                "KH2-18",
+                "KH2-19"
+              ]
+            }
           },
           {
             "label": "5月18〜22日 『梅松論』",
@@ -1324,6 +1534,17 @@
                   ],
                   "label": "極楽寺の切通"
                 }
+              ]
+            },
+            "reading": {
+              "text": "『梅松論』は、18日に早くも稲村崎を経て前浜に入ったと書き、『太平記』の21日夜とずれる。どちらの記述でも、浜は高みのない入口として出てくる。",
+              "source_slugs": [
+                "baishoron-gunsho-13",
+                "taiheiki-10-wikisource"
+              ],
+              "claim_ids": [
+                "KH1-14",
+                "KC4-09"
               ]
             }
           },
@@ -1490,7 +1711,18 @@
                   }
                 ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "同じ18〜19日でも、低地の州崎は一日一夜で破れた。切通の極楽寺口では、攻め手が腰越まで押し返された。高さが勝ち負けを分けたと書いた史料はないが、筋はその読みと合う。",
+              "source_slugs": [
+                "taiheiki-10-wikisource"
+              ],
+              "claim_ids": [
+                "KH1-02",
+                "KH1-03",
+                "KH1-13"
+              ]
+            }
           },
           {
             "label": "5月21日夜半 稲村ヶ崎",
@@ -1513,6 +1745,14 @@
               {
                 "site_slug": "inamuragasaki-monument",
                 "label": "徒渉の伝承"
+              },
+              {
+                "site_slug": "butsuhoji-ato",
+                "label": "霊山（激戦地の一つ）"
+              },
+              {
+                "site_slug": "isshomasu-iseki",
+                "label": "尾根の道の見張り"
               }
             ],
             "map_items": {
@@ -1604,8 +1844,49 @@
                     "strength": "6万余騎"
                   }
                 ]
+              },
+              {
+                "profile_slug": "kamakura-ryozen-gokurakuji-section",
+                "title": "霊山から極楽寺切通へ",
+                "start_label": "霊山（南）",
+                "end_label": "極楽寺側（北）",
+                "ranges": [
+                  {
+                    "start_d_m": 0,
+                    "end_d_m": 150,
+                    "label": "霊山（激戦地の一つ）"
+                  }
+                ],
+                "battles": [
+                  {
+                    "d_m": 225,
+                    "label": "切通の道"
+                  }
+                ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "義貞は、山が高く道の険しい切通と、逆茂木と船で固めた浜を見て、攻め手が退いたのも当然だと思った、と『太平記』は書く。書き手自身が、地形と構えを守りの強さの理由にしている。切通の南の霊山（約80 m）には、切通を見下ろす五合桝の土塁（約72 m）があり、鎌倉期の防御施設と考えられている。文化庁は霊山一帯を元弘3年の激戦地の一つとする。北西の尾根には、極楽寺と大仏切通を結ぶ道を見張る一升桝遺跡（約86 m）もある。一方で、突破されたのは高さ0 m近い浜だった。海側の崖と浜は1923年の関東大震災で崩れ、今の形は当時と違う。",
+              "source_slugs": [
+                "taiheiki-10-wikisource",
+                "kamakura-kyoi-gogomasu-butsuhoji-2003",
+                "bunka-online-butsuhojiato",
+                "bunka-online-isshomasu",
+                "gsi-dem5a"
+              ],
+              "claim_ids": [
+                "KH1-04",
+                "KH1-05",
+                "KH2-22",
+                "KH2-23",
+                "KH2-25",
+                "KH2-26",
+                "KH2-28",
+                "KH4-03",
+                "KH4-04",
+                "KH4-05"
+              ]
+            }
           },
           {
             "label": "5月22日 浜の合戦",
@@ -1740,7 +2021,18 @@
                   }
                 ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "大仏貞直は切通を前日まで支えていたが、浜から後ろに回られて崩れた。正面の高みを守れても、低い道から背後を取られると、高さは助けにならなかった。",
+              "source_slugs": [
+                "taiheiki-10-wikisource"
+              ],
+              "claim_ids": [
+                "KH1-06",
+                "KH1-08",
+                "KH1-10"
+              ]
+            }
           },
           {
             "label": "峰から見下ろす",
@@ -1779,7 +2071,18 @@
                   }
                 ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "高さは守り手だけのものではなかった。『梅松論』は、攻め手が峰続きに陣を取り、退いた攻め手も霊山の頂に陣を取ったと書く。町は標高15 m以下の谷にあり、尾根を取られると上から見下ろされる。文化庁は、霊山一帯を元弘3年の激戦地の一つとしている。",
+              "source_slugs": [
+                "baishoron-gunsho-13",
+                "bunka-online-butsuhojiato"
+              ],
+              "claim_ids": [
+                "KH1-14",
+                "KH2-23"
+              ]
+            }
           },
           {
             "label": "5月22日 東勝寺",
@@ -1820,7 +2123,32 @@
                   ]
                 }
               ]
-            }
+            },
+            "reading": {
+              "text": "東勝寺跡は、町の低地（標高約8 m）から一段上がった約25 mの谷戸の中にあり、東の背後は約50 mの尾根で閉じている（現代の標高で測った値）。北条一門が最後に集まったのは、町を見下ろす尾根の上ではなく、尾根を背にした谷の奥だった。ここでは高さが、敵を防ぐより外から隔てる形として働いたと読めるが、史料がそう書いているわけではない。",
+              "source_slugs": [
+                "gsi-dem5a",
+                "kamakura-city-toshojiato"
+              ],
+              "claim_ids": [
+                "KH4-06"
+              ]
+            },
+            "profiles": [
+              {
+                "profile_slug": "kamakura-toshoji-section",
+                "title": "小町から東勝寺跡へ",
+                "start_label": "小町（低地）",
+                "end_label": "東の尾根",
+                "ranges": [
+                  {
+                    "start_d_m": 440,
+                    "end_d_m": 520,
+                    "label": "東勝寺跡のあたり"
+                  }
+                ]
+              }
+            ]
           },
           {
             "label": "数を地形で確かめる",
@@ -1876,7 +2204,16 @@
                   }
                 ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "狭い切通では、大軍でも一度に前に出られるのは道幅の分だけになる。『太平記』は、寄せ手が新手を入れ替えながら攻めたと書いており、この形と合う。",
+              "source_slugs": [
+                "taiheiki-10-wikisource"
+              ],
+              "claim_ids": [
+                "KH1-01"
+              ]
+            }
           },
           {
             "label": "なぜ守りきれなかったのか",
@@ -1959,7 +2296,34 @@
                   }
                 ]
               }
-            ]
+            ],
+            "reading": {
+              "text": "切通の口では、高い所を押さえた守り手が数日もちこたえた。しかし峰は攻め手にも取られ、最後は海沿いの低い道から入られた。鎌倉市や辞典は、滅亡の理由を、六波羅の陥落、足利尊氏の離反、関東の武士の離反に求める。鎌倉はその後も、1335年・1337年・1352年・1455年と何度も取られている。高さは、口を守る時間を稼いだ。言えるのはそこまでである。",
+              "source_slugs": [
+                "taiheiki-10-wikisource",
+                "ota-city-manga-nitta",
+                "kotobank-inamuragasaki",
+                "kamakura-city-metsubou-2024",
+                "kotobank-nitta-yoshisada",
+                "yoshikawa-toshi-kamakura-chuseishi",
+                "kotobank-hojo-tokiyuki",
+                "kotobank-kitabatake-akiie",
+                "kotobank-kanno",
+                "kotobank-ashikaga-shigeuji"
+              ],
+              "claim_ids": [
+                "KH3-11",
+                "KH3-14",
+                "KH3-16",
+                "KH3-18",
+                "KH3-19",
+                "KH3-24",
+                "KH3-25",
+                "KH3-26",
+                "KH3-27",
+                "KH3-28"
+              ]
+            }
           }
         ]
       }
@@ -3485,6 +3849,378 @@
       "assertion": "火が相摸入道の屋形近くに懸かると、高時は千余騎で葛西が谷に引きこもり、諸大将の兵は東勝寺に満ちた（軍記の記述）",
       "certainty": "estimated",
       "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-rekishinomichi-29",
+      "locator": "「概要」(1枚もの PDF)",
+      "assertion": "文化庁は、鎌倉の出入り口にあたる丘陵に切通が作られ、後に7つを「鎌倉七口」と称したと説明し、切通は鎌倉と外部の往来口だったため鎌倉の防御上きわめて要衝で、戦略的に重要な意味を持っていたとする",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kunishitei-db",
+      "locator": "各史跡の「指定基準」欄(sources/kunishitei-nagoe.md、-asaina、-kewaizaka、-kobukurozaka、-kamegayatsuzaka、-daibutsu-kiritoshi、-isshomasu)",
+      "assertion": "国史跡の名越切通・朝夷奈切通・仮粧坂・巨福呂坂・亀ヶ谷坂・大仏切通の指定基準はいずれも「六．交通・通信施設…経済・生産活動に関する遺跡」で、「二．…城跡…戦跡その他政治に関する遺跡」は付いていない。一升桝遺跡は「二」と「六」の両方",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "zushi-city-nagoe",
+      "locator": "「名越切通とは」",
+      "assertion": "逗子市は、13世紀前半に往来の妨げとなった急な尾根越えの難渋を取り除くため、道幅を広げ路面を切り下げるなどして後に「鎌倉七口」と呼ばれる切通路が整備されたと考えられる、とする。周辺の平場や切岸は「切通の防衛にも関係すると考えられる」と書く",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "zushi-city-nagoe",
+      "locator": "「まんだら堂やぐら群とその周辺」末尾",
+      "assertion": "逗子市は、切通路の周辺に点在する平場も中世に山を削って造られたものが多いようだが、それらが切通の防衛のために使われたものかどうかはわからない、と書く",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "18日巳刻からの合戦について、寄せ手は大勢で新手を入れ替えて攻め入ったが、鎌倉方は「防場殺所」であったため、打って出ては支えて戦ったと書く（軍記の記述。「殺所」を節所＝険しい難所と読むのは解釈で、辞書では確かめていない）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "zushi-nagoe-hozon-kanri-ch3",
+      "locator": "同上「極楽寺坂切通」",
+      "assertion": "極楽寺坂切通は極楽寺開山の忍性が旧東海道の満潮時の迂回路として開いた道と考えられるが不詳。鎌倉時代の切通は現在の道より高く、道沿いの成就院の門前を通っていたといわれている。極楽寺坂切通は国史跡に指定されていない(同 PDF の注)",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "kamakura-city-keikan100",
+      "locator": "sources/kamakura-keikan100-26-gokurakujizaka.md(26 極楽寺坂切通、ページ番号1177)",
+      "assertion": "鎌倉市は、極楽寺坂切通を稲村ヶ崎の波打ち際を通る鎌倉・京都間往還の新道として忍性が開いたと伝えられる、と説明し、かつての道は現在の成就院の山門があるあたりの高さを通っていたとされ、現在は旧状をほとんどとどめていない、と書く。いつ掘り下げたかは書かれていない",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』152頁（コマ81、画像で照合）",
+      "assertion": "18日、高時の家人の諏訪・長崎以下が身命を捨てて防ぎ戦い、その日の「浜の手」の大将の大館を稲瀬川で討ち取った。大館の手は引き退いて「霊山の頂」に陣を取った、と書く。退いた攻め手が高所に陣を取ったことになる（史論の記述。『太平記』は大館宗氏の死を19日、極楽寺坂での本間との組み打ちとし、日と場所が違う）",
+      "certainty": "disputed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「72 赤橋相摸守自害事」",
+      "assertion": "州崎へ向かった赤橋守時（本文は盛時）の陣は、一日一夜の間に六十五度まで切り合い、数万騎の郎従が三百余騎まで減ったと書く。守時はそこで自害し、18日の晩に州崎が一番に破れた（軍記の記述。破れた日時は既存 KC4-07）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「72 赤橋相摸守自害事」",
+      "assertion": "19日早朝に「極楽寺の切通の軍破れて敵攻入」と伝わったので、本間山城左衛門が極楽寺坂へ出て大館宗氏の三万余騎に懸け入り、腰越まで退かせたと書く。切通は一度破れかけ、逆襲で押し返したという筋になる（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十 節71〜82 の日付の並び",
+      "assertion": "『太平記』の筋では、18日巳刻に三方の合戦が始まり、低地の州崎は18日晩に破れる。極楽寺切通は19日に押し返し、21日夜半まで攻め手を入れない。粧坂は夜昼五日もちこたえる。最後は21日夜〜22日に稲村崎の浜から入られ、浜・稲瀬川の陣が後ろから破れ、22日に口々が皆破れる。坂の口は4〜5日もち、破れは低地と浜から来た、という順になる（軍記の筋の整理）",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "21日夜半に極楽寺坂へ来た義貞が明け方の月で見た敵陣は、北は切通まで山が高く路が険しいところに木戸を構え垣楯を掻いて数万の兵が並び、南の稲村崎は砂浜の路が狭いところに波打ち際まで逆茂木を引き、沖四五町に大船を並べ矢倉を掻いて横矢を射させる構えだった、と書く（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "その陣を見た義貞は「此陣の寄手、叶はで引ぬらんも理也」と思った、と書く。攻め手が退いたのはこの構えのためだ、と書き手が説明している（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-online-isshomasu",
+      "locator": "解説 第1〜4段落",
+      "assertion": "一升桝遺跡は、方形の土塁で囲まれた、交通路を監視・防衛する13世紀後半〜14世紀前半頃の城郭遺構で、標高約86mの尾根の分岐点にある。土塁は高さ約1.5〜2.8m、北側に幅約6mの堀切。五合桝遺跡は13世紀中頃〜14世紀前半に一升桝遺跡と対になって鎌倉西側山稜部の防衛施設として機能したと推定され、14世紀末頃から葬送供養の場に転用された。平成12年の調査で、旧鎌倉を取り巻く山稜部の防衛的遺構群はおおむね中世の所産で、西側山稜部の遺構密度が高いことが明らかにされた",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "bunka-online-butsuhojiato",
+      "locator": "解説",
+      "assertion": "元弘3年(1333)の鎌倉攻め関係史料に「鎌倉霊山寺」とあり、仏法寺跡(霊山)一帯は激戦地の一つだった、と文化庁は書く(どの史料かは解説に書かれていない)",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-kyoi-gogomasu-butsuhoji-2003",
+      "locator": "第一章 第2節(1頁)",
+      "assertion": "発掘報告の各調査地の高さ: A区(五合桝)は海抜約72mで成就院の真上、鎌倉市街地を一望でき、極楽寺切通を南上側から見下ろせる。B区(霊山山頂北側の3段の雛壇状地形)は上段が海抜約81mで上段と下段の差約4m。C区(山頂南側の平坦地)は海抜約81m。D区(仏法寺跡の平坦地)は海抜約60m",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-kyoi-gogomasu-butsuhoji-2003",
+      "locator": "第三章 まとめ(32頁)、全国文化財総覧の抄録「特記事項」",
+      "assertion": "鎌倉市教育委員会は、防御のための施設と考えられるA区・B区の五合桝・雛壇状遺構の造成が鎌倉期に行われたことが調査で明らかになったとし、北辺の上層土塁は出土遺物から13世紀後半〜14世紀前半頃に築かれたとする。抄録は極楽寺坂切通周辺(南側丘陵部)の鎌倉〜室町時代の「城郭的性格」から墓所・供養の場への変遷が明らかになった、とまとめる",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "kamakura-kyoi-gogomasu-butsuhoji-2003",
+      "locator": "第一章(1頁)D区",
+      "assertion": "仏法寺跡の平坦地の海側斜面は大正12年(1923)の関東大震災で、霊山ケ崎から稲村ケ崎まで大規模に崩落している(現在の海側の崖・浜の形は1333年と同じではない)",
+      "certainty": "confirmed",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "isshomasu-iseki",
+      "claim_type": "historical_fact",
+      "source_slug": "bunka-online-isshomasu",
+      "locator": "一升桝遺跡の解説",
+      "assertion": "一升桝遺跡は、極楽寺地区と大仏切通を結ぶ交通路を監視・防衛する、土塁で囲まれた13世紀後半〜14世紀前半頃の城郭遺構で、標高約86 mの尾根にある",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "butsuhoji-ato",
+      "claim_type": "historical_fact",
+      "source_slug": "bunka-online-butsuhojiato",
+      "locator": "仏法寺跡の解説",
+      "assertion": "仏法寺跡は極楽寺の13世紀後半から17世紀中頃の有力末寺の寺院跡で、文化庁は元弘3年の鎌倉攻め関係史料に「鎌倉霊山寺」とあり一帯は激戦地の一つだったと書く",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "分析線 kamakura-ryozen-gokurakuji-section（5 m 間隔）",
+      "assertion": "DEM5A の断面では、仏法寺跡の点は約73 m、霊山の頂は約82 m（始点から約75 m）、極楽寺切通の道は約17 m（約225 m）、切通の北側の高みは約45 m（約300 m）",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-ryozen-gokurakuji-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「73 稲村崎成干潟事」",
+      "assertion": "干潟を六万余騎が駆け通って鎌倉中に乱入すると、鎌倉方は後ろの敵に向かえば前の寄せ手が付いて攻め入り、前を防げば後ろの大勢が道を塞ぐので、進退を失ってまともに戦えなかった、と書く。その後「浜の手」が破れ、源氏は若宮小路まで攻め入った（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「75 大仏貞直並金沢貞将討死事」",
+      "assertion": "大仏貞直は昨日まで極楽寺の切通を支えていたが、今朝の浜の合戦で討ち減らされ、「敵に後を被遮て」前後に度を失った、と書く。破れたのは正面の切通ではなく、浜から後ろへ回られたため、という筋になる（軍記の記述。兵数は既存 KC4-11）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「79 安東入道自害事付漢王陵事」",
+      "assertion": "安東入道は三千余騎で稲瀬川へ向かったが、世良田太郎が稲村崎から後ろへ回った勢に陣を破られた、と書く（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "分析線 kamakura-toshoji-section（5 m 間隔）",
+      "assertion": "DEM5A の断面では、小町の低地は約7〜9 m、東勝寺跡の近く（始点から約480 m）は約24〜25 m、東の尾根は約52〜56 m（約580〜600 m）",
+      "certainty": "confirmed",
+      "aspect": "content",
+      "profile_slug": "kamakura-toshoji-section"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "yoshikawa-toshi-kamakura-chuseishi",
+      "locator": "内容紹介",
+      "assertion": "秋山哲雄『都市鎌倉の中世史』（2010）は、「都市計画に基づく難攻不落の武士の都」という鎌倉のイメージに疑問を出し、従来の城塞都市・計画都市論から脱却して鎌倉を捉え直すとする。本文での具体的な論証（切通の防御機能や1333年の陥落の扱い）は未確認",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "kamakura-city-metsubou-2024",
+      "locator": "ページ本文、チラシ PDF",
+      "assertion": "鎌倉市（鎌倉歴史文化交流館）の企画展「北条氏150年 栄華の果て」の案内は、幕府が1333年に「突如として」終わったとし、その経緯を後醍醐天皇の倒幕の呼びかけ、楠木正成らの挙兵、足利尊氏の離反、新田義貞らの挙兵で説明する。鎌倉の地形・切通・稲村ヶ崎には触れていない",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "kotobank-nitta-yoshisada",
+      "locator": "世界大百科事典（旧版）【武蔵国】の言及",
+      "assertion": "辞典の説明: 義貞は武蔵・相模・奥羽の武士の参加を得て幕府を倒し、鎌倉攻めには熊谷・横山・江戸・豊島・武蔵七党など武蔵の武士の活躍が伝えられる。倒幕が武蔵・相模・陸奥・出羽という幕府の直接基盤の武士の動向で決まったところに得宗専制政治の結末をみる",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "interpretation",
+      "source_slug": "ota-city-manga-nitta",
+      "locator": "ページ本文",
+      "assertion": "太田市（文化財課）の説明: 5月18日に巨福呂坂・化粧坂・極楽寺坂の三手に分けて鎌倉市中攻撃を始めたが、幕府の守りも固く攻防一進一退を繰り返す中、22日に稲村ヶ崎を突破して市中へ攻め入った（稲村ヶ崎突破を22日とする。潮・干潟には触れない）",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "tradition",
+      "source_slug": "kotobank-inamuragasaki",
+      "locator": "日本大百科全書「稲村ヶ崎」（［浅香幸雄］）",
+      "assertion": "辞典の説明: 義貞は西側の攻撃口とした極楽寺切通の守備が堅くて破れず、稲村ヶ崎の岩頭から太刀を海に投げて竜神に潮の引くことを祈り、磯伝いに一挙に攻め込んだという伝説がある。稲村ヶ崎の海岸は古くからの交通路で鎌倉の大手口だったが、風波が激しく難路として知られていた",
+      "certainty": "estimated",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kotobank-hojo-tokiyuki",
+      "locator": "山川 日本史小辞典、改訂新版 世界大百科事典「北条時行」",
+      "assertion": "1335年（建武2）、北条時行は挙兵して足利直義軍を破り鎌倉を占領したが、追討に下った足利尊氏に敗れ、20余日で鎌倉を奪還された（中先代の乱）",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kotobank-kitabatake-akiie",
+      "locator": "世界大百科事典（旧版）【青野ヶ原の戦】の言及、ブリタニカ「北畠顕家」",
+      "assertion": "北畠顕家は1337年8月に陸奥の霊山城を発って再び西上し、12月末にいったん鎌倉を占拠した",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kotobank-kanno",
+      "locator": "日本大百科全書・改訂新版 世界大百科事典「観応の擾乱」",
+      "assertion": "観応の擾乱で、直義は1351年11月に鎌倉へ入ったが、尊氏は駿河・伊豆で直義軍を破り、1352年正月に箱根の早川尻で破って鎌倉に入った。同年閏2月には南朝方が上杉憲顕勢を加えて一時尊氏を追って鎌倉を占領した",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kotobank-nitta-yoshioki",
+      "locator": "日本大百科全書・山川 日本史小辞典「新田義興」",
+      "assertion": "1352年、新田義興は弟義宗らと上野で挙兵し、一時は鎌倉を落として関東公方足利基氏を追ったが、武蔵野合戦で尊氏に敗れ越後に退いた",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "historical_fact",
+      "source_slug": "kotobank-ashikaga-shigeuji",
+      "locator": "日本大百科全書（［小要博］）・旺文社日本史事典「足利成氏」、山川「享徳の乱」",
+      "assertion": "1455年（康正1）、鎌倉公方足利成氏は幕命を受けた今川範忠の攻撃を受けて鎌倉を逃れ、下総古河に拠った。旺文社日本史事典は「鎌倉を保つことができず」と書く",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "butsuhoji-ato",
+      "claim_type": "geographic_observation",
+      "source_slug": "kunishitei-db",
+      "locator": "仏法寺跡（heritage/detail/401/00003501）の地図表示の点",
+      "assertion": "国指定文化財等データベースの地図の点の座標は 139.53098514, 35.30735768",
+      "certainty": "estimated",
+      "aspect": "location"
+    },
+    {
+      "entity_type": "site",
+      "entity_slug": "isshomasu-iseki",
+      "claim_type": "geographic_observation",
+      "source_slug": "kunishitei-db",
+      "locator": "一升桝遺跡（heritage/detail/401/00003514）の地図表示の点",
+      "assertion": "国指定文化財等データベースの地図の点の座標は 139.52758283, 35.31460511",
+      "certainty": "estimated",
+      "aspect": "location"
     }
   ]
 }

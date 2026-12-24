@@ -13,6 +13,7 @@ import {
 } from "../../lib/sceneProfiles";
 import type { SceneBeatProfile } from "../../lib/seed/schema";
 import SceneProfileChart from "./SceneProfileChart";
+import SceneProfileNote from "./SceneProfileNote";
 import SceneProfileZoomDialog from "./SceneProfileZoomDialog";
 
 export type SceneProfilesLoadState = "idle" | "loading" | "ready" | "error";
@@ -188,7 +189,7 @@ function SceneProfilesPanelContent({
           </section>
         ))
       )}
-      <p className="scene-profile-note">部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。</p>
+      <SceneProfileNote />
       {a11yTexts.length > 0 ? (
         <ul className="sr-only">
           {a11yTexts.map((text) => (

@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 
 import regionsJson from "../../../data/regions.json";
 import terrainProfilesJson from "../../../data/terrain/profiles.json";
+import { currentSceneHighlights } from "../../chapterScene";
 import { validateRegionRegistry } from "../../history/regions";
+import { buildHighlightedSitesFeatureCollection, buildSitesFeatureCollection } from "../../scenarioGeojson";
 import { interpolateElevationAtDistance } from "../../sceneProfiles";
 import type { SeedDataInput } from "../schema";
 import { validateSeedData } from "../validate";
@@ -294,6 +296,68 @@ describe("data/seed/kamakura.json", () => {
     expect(step?.scene?.beats[2].reveal?.label).toBe("『太平記』の三方");
     expect(step?.scene?.beats[3].reveal?.label).toBe("『梅松論』が挙げる口");
     expect(step?.scene?.beats.filter((beat) => beat.map_items !== undefined)).toHaveLength(8);
+  });
+
+  it("fall-1333 の 11 コマすべてに reading があり、6コマ目と9コマ目に新しい断面を持つ", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+    if (!step?.scene) throw new Error("fall-1333 scene missing");
+
+    expect(step.scene.beats).toHaveLength(11);
+    for (const beat of step.scene.beats) {
+      expect(beat.reading?.text.length).toBeGreaterThan(0);
+      expect(beat.reading?.source_slugs.length).toBeGreaterThan(0);
+      expect(beat.reading?.claim_ids.every((claimId) => /^K[CH]\d+-\d{2}$/u.test(claimId))).toBe(true);
+    }
+
+    const sixthBeat = step.scene.beats[5];
+    const ryozen = sixthBeat.profiles?.find((profile) => profile.profile_slug === "kamakura-ryozen-gokurakuji-section");
+    if (!ryozen) throw new Error("kamakura-ryozen-gokurakuji-section missing");
+    expect(ryozen.ranges?.length).toBeGreaterThan(0);
+    expect(ryozen.battles?.length).toBeGreaterThan(0);
+    const ryozenOutput = loadTerrainProfileOutput(ryozen.profile_slug);
+    for (const distanceM of [
+      ...(ryozen.ranges ?? []).flatMap((range) => [range.start_d_m, range.end_d_m]),
+      ...(ryozen.battles ?? []).map((battle) => battle.d_m),
+    ]) {
+      expect(distanceM).toBeGreaterThanOrEqual(0);
+      expect(distanceM).toBeLessThanOrEqual(ryozenOutput.statistics.total_length_m);
+    }
+
+    const ninthBeat = step.scene.beats[8];
+    const toshoji = ninthBeat.profiles?.find((profile) => profile.profile_slug === "kamakura-toshoji-section");
+    expect(toshoji?.ranges?.length).toBeGreaterThan(0);
+  });
+
+  it("fall-1333 の 6コマ目では仏法寺跡と一升桝遺跡が強調用 GeoJSON に入る", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+    if (!step?.scene) throw new Error("fall-1333 scene missing");
+
+    const highlights = currentSceneHighlights(step, { stepSeq: step.seq, beatIndex: 5, guessedSiteSlug: null });
+    expect(highlights).toEqual(
+      expect.arrayContaining([
+        { site_slug: "butsuhoji-ato", label: "霊山（激戦地の一つ）" },
+        { site_slug: "isshomasu-iseki", label: "尾根の道の見張り" },
+      ]),
+    );
+    const highlighted = buildHighlightedSitesFeatureCollection(result.data.sites, highlights);
+    expect(highlighted.features.map((feature) => feature.properties.slug)).toEqual(
+      expect.arrayContaining(["butsuhoji-ato", "isshomasu-iseki"]),
+    );
+    expect(highlighted.features.find((feature) => feature.properties.slug === "butsuhoji-ato")?.geometry.coordinates).toEqual([
+      139.53098514, 35.30735768,
+    ]);
+    expect(highlighted.features.find((feature) => feature.properties.slug === "isshomasu-iseki")?.geometry.coordinates).toEqual([
+      139.52758283, 35.31460511,
+    ]);
+
+    const sites = buildSitesFeatureCollection(result.data.sites);
+    for (const slug of ["butsuhoji-ato", "isshomasu-iseki"]) {
+      expect(sites.features.find((feature) => feature.properties.slug === slug)?.properties.symbol).toBe("◆");
+    }
   });
 
   it("切通の構造と三方の口の根拠 claim を持つ", () => {

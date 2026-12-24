@@ -256,12 +256,23 @@ export const sceneBeatProfileSchema = z
   })
   .strict();
 
+export const sceneBeatReadingSchema = z
+  .object({
+    text: boundedNonEmptyString(400, "reading の text は 400 字以内にしてください"),
+    source_slugs: z.array(slugSchema).min(1, "reading の出典は 1 件以上にしてください").max(12, "reading の出典は 12 件以内にしてください"),
+    claim_ids: z
+      .array(z.string().regex(/^K[CH]\d+-\d{2}$/u, "claim id は KH1-04 や KC4-09 の形式にしてください"))
+      .max(16, "reading の claim_ids は 16 件以内にしてください"),
+  })
+  .strict();
+
 export const sceneBeatSchema = z
   .object({
     label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
     claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
     caption: boundedNonEmptyString(140, "caption は 140 字以内にしてください"),
     source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
+    reading: sceneBeatReadingSchema.optional(),
     camera: cameraSchema,
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
     map_items: sceneBeatMapItemsSchema.optional(),
@@ -360,6 +371,7 @@ export type SceneProfileUnit = z.output<typeof sceneProfileUnitSchema>;
 export type SceneProfileBattle = z.output<typeof sceneProfileBattleSchema>;
 export type SceneProfileRange = z.output<typeof sceneProfileRangeSchema>;
 export type SceneBeatProfile = z.output<typeof sceneBeatProfileSchema>;
+export type SceneBeatReading = z.output<typeof sceneBeatReadingSchema>;
 export type SceneBeat = z.output<typeof sceneBeatSchema>;
 export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;

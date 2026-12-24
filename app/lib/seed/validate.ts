@@ -469,6 +469,30 @@ export function validateSeedData(
           }
         });
 
+        if (beat.reading) {
+          const readingPath = `${beatPath}.reading`;
+          const seenReadingSourceSlugs = new Set<string>();
+          beat.reading.source_slugs.forEach((sourceSlug, sourceIndex) => {
+            const sourcePath = `${readingPath}.source_slugs[${sourceIndex}]`;
+            if (seenReadingSourceSlugs.has(sourceSlug)) {
+              add(sourcePath, `reading の出典 "${sourceSlug}" が重複しています`);
+            }
+            seenReadingSourceSlugs.add(sourceSlug);
+            if (!sourceSlugs.has(sourceSlug)) {
+              add(sourcePath, `reading が参照する出典 "${sourceSlug}" が存在しません`);
+            }
+          });
+
+          const seenReadingClaimIds = new Set<string>();
+          beat.reading.claim_ids.forEach((claimId, claimIndex) => {
+            const claimPath = `${readingPath}.claim_ids[${claimIndex}]`;
+            if (seenReadingClaimIds.has(claimId)) {
+              add(claimPath, `reading の claim id "${claimId}" が重複しています`);
+            }
+            seenReadingClaimIds.add(claimId);
+          });
+        }
+
         if (beat.highlighted_sites) {
           validateHighlightedSiteList(beat.highlighted_sites, `${beatPath}.highlighted_sites`);
         }
@@ -688,10 +712,10 @@ export function validateSeedData(
 
     if (claim.claim_type === "geographic_observation") {
       const source = sourceBySlug.get(claim.source_slug);
-      if (claim.profile_slug === undefined && source?.kind !== "dataset") {
+      if (claim.aspect !== "location" && claim.profile_slug === undefined && source?.kind !== "dataset") {
         add(
           `${path}.profile_slug`,
-          "claim_type が geographic_observation の場合は profile_slug を指定するか、kind が dataset の出典を参照してください",
+          "claim_type が geographic_observation で aspect が location 以外の場合は profile_slug を指定するか、kind が dataset の出典を参照してください",
         );
       }
     }

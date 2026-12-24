@@ -80,7 +80,7 @@ describe("SceneProfileZoomDialog", () => {
     expect(html).toContain("100 m");
     expect(html).toContain("200 m");
     expect(html).toContain("300 m");
-    expect(html).toContain("部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。");
+    expect(html).toContain("部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。切通の道は後の時代に掘り下げられた所があり、浜や崖も地震などで変わっています。当時の高さとは同じではありません。");
     expect(html).toContain("第1の断面: 攻め手 部隊1 1万余騎 戦う");
     expect(html).toContain("戦闘 戦闘1");
     expect(html).not.toContain("第2の断面: 攻め手");

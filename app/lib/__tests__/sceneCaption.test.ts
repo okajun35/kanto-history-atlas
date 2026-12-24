@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import SceneCaption from "../../components/atlas/SceneCaption";
+import { sceneReadingScrollBehavior } from "../../components/atlas/SceneReading";
 import type { ChapterSceneState } from "../chapterScene";
 import type { SiteSeed, SourceSeed, StepScene, StepSeed } from "../seed/schema";
 
@@ -113,6 +114,52 @@ function renderCaption(state: ChapterSceneState, step: StepSeed = testStep(), pr
     }),
   );
 }
+
+
+
+function readingToggleTags(html: string): string[] {
+  return [...html.matchAll(/<button[^>]*scene-reading-toggle[^>]*>/g)].map((match) => match[0]);
+}
+
+function readingBodyTags(html: string): string[] {
+  return [...html.matchAll(/<div[^>]*data-scene-reading-body="true"[^>]*>/g)].map((match) => match[0]);
+}
+
+function stepWithReading(beatIndexes: readonly number[] = [1]): StepSeed {
+  const step = testStep();
+  for (const beatIndex of beatIndexes) {
+    step.scene!.beats[beatIndex].reading = {
+      text: `検証用の高さの読み ${beatIndex + 1}`,
+      source_slugs: ["source-b"],
+      claim_ids: ["KH1-04"],
+    };
+  }
+  return step;
+}
+
+function stepWithProfilesAndReading(): StepSeed {
+  const step = stepWithReading([1]);
+  step.scene!.beats[1].profiles = [
+    {
+      profile_slug: "test-profile",
+      title: "検証の断面",
+      start_label: "西",
+      end_label: "東",
+      units: [{ side: "attacker", name: "断面の部隊", state: "fighting", d_m: 100 }],
+    },
+  ];
+  return step;
+}
+
+function profilePropsFor(step: StepSeed) {
+  return {
+    sceneProfiles: step.scene!.beats[1].profiles,
+    sceneProfileOutputs: [],
+    sceneProfilesLoadState: "loading" as const,
+    sceneProfilesErrorMessage: null,
+  };
+}
+
 
 describe("SceneCaption", () => {
   it("章名・進み具合・label・claim_type の日本語名・caption・出典を表示する", () => {
@@ -322,5 +369,121 @@ describe("SceneCaption", () => {
     const last = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null });
     expect(last).toContain("解説を読む");
     expect(last).not.toContain("次へ →");
+  });
+  it("reading のあるコマでは「高さの読み（解釈）」を出典の下に閉じた状態で出し、無いコマでは出さない", () => {
+    const step = stepWithReading([1]);
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step);
+    const toggles = readingToggleTags(html);
+    const bodies = readingBodyTags(html);
+
+    expect(toggles.length).toBeGreaterThan(0);
+    expect(bodies).toHaveLength(toggles.length);
+    expect(html).toContain("高さの読み（解釈）");
+    expect(html.indexOf("出典: 第一の出典、第二の出典")).toBeLessThan(html.indexOf("高さの読み（解釈）"));
+    for (const toggle of toggles) {
+      expect(toggle).toContain('aria-expanded="false"');
+      expect(toggle).toContain("aria-controls");
+    }
+    for (const body of bodies) expect(body).toContain("hidden");
+
+    const withoutReading = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null }, testStep());
+    expect(withoutReading).not.toContain("scene-reading-toggle");
+    expect(withoutReading).not.toContain("高さの読み（解釈）");
+  });
+
+  it("開くと「解釈」札・本文・出典が出て claim_ids は出さない", () => {
+    const step = stepWithReading([1]);
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+      initialSceneReadingOpen: true,
+    });
+    const toggles = readingToggleTags(html);
+    const bodies = readingBodyTags(html);
+
+    expect(toggles.length).toBeGreaterThan(0);
+    for (const toggle of toggles) expect(toggle).toContain('aria-expanded="true"');
+    expect(bodies).toHaveLength(toggles.length);
+    for (const body of bodies) expect(body).not.toContain("hidden");
+    expect(html).toContain("解釈");
+    expect(html).toContain("検証用の高さの読み 2");
+    expect(html).toContain("出典: 第二の出典");
+    expect(html).not.toContain("KH1-04");
+  });
+
+  it("開いた状態はコマをまたいで使え、reading の無いコマでは欄を出さない", () => {
+    const step = stepWithReading([1, 2]);
+    const second = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+      initialSceneReadingOpen: true,
+    });
+    const third = renderCaption({ stepSeq: 5, beatIndex: 2, guessedSiteSlug: null }, step, {
+      initialSceneReadingOpen: true,
+    });
+    const withoutReading = renderCaption({ stepSeq: 5, beatIndex: 0, guessedSiteSlug: null }, step, {
+      initialSceneReadingOpen: true,
+    });
+
+    for (const html of [second, third]) {
+      for (const toggle of readingToggleTags(html)) expect(toggle).toContain('aria-expanded="true"');
+      for (const body of readingBodyTags(html)) expect(body).not.toContain("hidden");
+    }
+    expect(second).toContain("検証用の高さの読み 2");
+    expect(third).toContain("検証用の高さの読み 3");
+    expect(withoutReading).not.toContain("scene-reading-toggle");
+  });
+
+  it("開き直した字幕カードでは reading を閉じた状態に戻す", () => {
+    const step = stepWithReading([1]);
+    const beforeClose = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+      initialSceneReadingOpen: true,
+    });
+    const reopened = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step);
+
+    for (const toggle of readingToggleTags(beforeClose)) expect(toggle).toContain('aria-expanded="true"');
+    expect(readingToggleTags(reopened).length).toBeGreaterThan(0);
+    for (const toggle of readingToggleTags(reopened)) expect(toggle).toContain('aria-expanded="false"');
+    for (const body of readingBodyTags(reopened)) expect(body).toContain("hidden");
+  });
+
+  it("狭い画面の説明タブと高さタブで開閉状態を共有し、reading の id を重複させない", () => {
+    const step = stepWithProfilesAndReading();
+    for (const initialSceneCaptionTab of ["description", "profiles"] as const) {
+      const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+        ...profilePropsFor(step),
+        initialSceneCaptionTab,
+        initialSceneReadingOpen: true,
+      });
+      const toggles = readingToggleTags(html);
+      const bodies = readingBodyTags(html);
+      const controlledIds = toggles.map((toggle) => toggle.match(/aria-controls="([^"]+)"/)?.[1]);
+      const bodyIds = bodies.map((body) => body.match(/id="([^"]+)"/)?.[1]);
+
+      expect(toggles.length).toBeGreaterThan(0);
+      expect(bodies).toHaveLength(toggles.length);
+      expect(new Set(controlledIds).size).toBe(controlledIds.length);
+      expect(new Set(bodyIds).size).toBe(bodyIds.length);
+      for (const id of controlledIds) expect(bodyIds).toContain(id);
+      for (const toggle of toggles) expect(toggle).toContain('aria-expanded="true"');
+      for (const body of bodies) expect(body).not.toContain("hidden");
+    }
+  });
+
+  it("高さ（想定図）タブでは断面パネルの下に同じ欄を出す", () => {
+    const step = stepWithProfilesAndReading();
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step, {
+      ...profilePropsFor(step),
+      initialSceneCaptionTab: "profiles",
+    });
+    const mobileContent = html.slice(html.indexOf('class="scene-caption-mobile-content"'));
+
+    expect(mobileContent).toContain("scene-profiles-panel--embedded");
+    expect(mobileContent).toContain("高さの読み（解釈）");
+    expect(mobileContent.indexOf("scene-profiles-panel--embedded")).toBeLessThan(mobileContent.indexOf("高さの読み（解釈）"));
+  });
+
+});
+
+describe("sceneReadingScrollBehavior", () => {
+  it("prefers-reduced-motion では smooth にしない", () => {
+    expect(sceneReadingScrollBehavior(true)).toBe("auto");
+    expect(sceneReadingScrollBehavior(false)).toBe("smooth");
   });
 });

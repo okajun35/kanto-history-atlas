@@ -11,6 +11,7 @@ import {
 } from "../../lib/sceneProfiles";
 import type { SceneBeatProfile } from "../../lib/seed/schema";
 import SceneProfileChart from "./SceneProfileChart";
+import SceneProfileNote from "./SceneProfileNote";
 
 export const SCENE_PROFILE_ZOOM_CHART_WIDTH = 1000;
 export const SCENE_PROFILE_ZOOM_CHART_HEIGHT = 400;
@@ -157,7 +158,7 @@ export default function SceneProfileZoomDialog({
             </button>
           </div>
         ) : null}
-        <p className="scene-profile-note">部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。</p>
+        <SceneProfileNote />
         {a11yText ? (
           <ul className="sr-only">
             <li>{a11yText}</li>

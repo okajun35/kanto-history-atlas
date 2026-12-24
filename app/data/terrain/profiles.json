@@ -211,6 +211,48 @@
       "sampling_interval_m": 5
     },
     {
+      "slug": "kamakura-ryozen-gokurakuji-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "霊山から極楽寺切通を越える 断面",
+        "en": "Section from Ryozen across Gokurakuji Kiridoshi"
+      },
+      "description": {
+        "ja": "仏法寺跡（霊山）の国指定文化財等データベースの地図の点から北北東へ、極楽寺切通の道を越えて極楽寺の側へ下る約470 mの暫定の分析線です。線の位置と向きは地形の高低を見るために決めたもので、1333年の合戦の範囲や陣の位置を示すものではありません。地形は現代の DEM5A で、切通の道は後の時代に掘り下げられたとされます。",
+        "en": "A provisional analytical line of about 470 m from the Agency for Cultural Affairs database map point of the Buppoji site (Ryozen) north-northeast across the Gokurakuji Kiridoshi road and down toward Gokurakuji. Its position and direction were chosen to examine relief; it does not show the extent of the 1333 battle or camp positions. The terrain is modern DEM5A, and the pass road is said to have been cut lower in later periods."
+      },
+      "keywords": ["霊山の断面", "仏法寺跡と極楽寺切通"],
+      "geometry": [
+        [139.53099, 35.30736],
+        [139.533, 35.3113]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
+      "slug": "kamakura-toshoji-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "road_slug": null,
+      "name": {
+        "ja": "小町から東勝寺跡へ 断面",
+        "en": "Section from Komachi to the Toshoji site"
+      },
+      "description": {
+        "ja": "小町の低地から東へ、東勝寺跡の近くを通って東の尾根を越える約1.0 kmの暫定の分析線です。線の位置と向きは地形の高低を見るために決めたもので、1333年の出来事の範囲を示すものではありません。地形は現代の DEM5A です。",
+        "en": "A provisional analytical line of about 1.0 km running east from the Komachi lowland past the Toshoji site and over the eastern ridge. Its position and direction were chosen to examine relief; it does not show the extent of the 1333 events. The terrain is modern DEM5A."
+      },
+      "keywords": ["東勝寺跡の断面", "葛西ケ谷"],
+      "geometry": [
+        [139.554, 35.3195],
+        [139.565, 35.3215]
+      ],
+      "dataset_id": "gsi-dem5a",
+      "sampling_interval_m": 5
+    },
+    {
       "slug": "kyoto-ew",
       "region_slug": "kyoto",
       "mode": "cross_section",

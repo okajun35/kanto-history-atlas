@@ -250,6 +250,127 @@ describe("chapter scene data", () => {
     expect(result.data.steps[0].scene).toEqual(validScene());
   });
 
+  it("正しい reading を受け付けて保持する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].reading = {
+      text: "高い尾根に囲まれた低地を通る道として読む検証用の解釈。",
+      source_slugs: ["source-primary", "source-scene-only"],
+      claim_ids: ["KH1-04", "KC4-09"],
+    };
+
+    const result = validateSceneInput(input);
+    expect(result).toMatchObject({ ok: true, errors: [] });
+    if (!result.ok) return;
+    expect(result.data.steps[0].scene?.beats[0].reading).toEqual({
+      text: "高い尾根に囲まれた低地を通る道として読む検証用の解釈。",
+      source_slugs: ["source-primary", "source-scene-only"],
+      claim_ids: ["KH1-04", "KC4-09"],
+    });
+  });
+
+  it("reading の空の text と 401 字の text を日本語で拒否する", () => {
+    const emptyInput = inputWithScene();
+    emptyInput.steps[0].scene!.beats[0].reading = {
+      text: "",
+      source_slugs: ["source-primary"],
+      claim_ids: [],
+    };
+    const emptyMessages = validationMessages(emptyInput);
+    expect(emptyMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.text") && message.includes("空文字"))).toBe(true);
+
+    const longInput = inputWithScene();
+    longInput.steps[0].scene!.beats[0].reading = {
+      text: "あ".repeat(401),
+      source_slugs: ["source-primary"],
+      claim_ids: [],
+    };
+    const longMessages = validationMessages(longInput);
+    expect(longMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.text") && message.includes("400 字以内"))).toBe(true);
+  });
+
+  it("reading の出典 0 件・13 件・重複・存在しない slug を日本語で拒否する", () => {
+    const emptyInput = inputWithScene();
+    emptyInput.steps[0].scene!.beats[0].reading = { text: "検証用の読み", source_slugs: [], claim_ids: [] };
+    const emptyMessages = validationMessages(emptyInput);
+    expect(emptyMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.source_slugs") && message.includes("1 件以上"))).toBe(true);
+
+    const tooManyInput = inputWithScene();
+    tooManyInput.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: Array.from({ length: 13 }, () => "source-primary"),
+      claim_ids: [],
+    };
+    const tooManyMessages = validationMessages(tooManyInput);
+    expect(tooManyMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.source_slugs") && message.includes("12 件以内"))).toBe(true);
+
+    const duplicateInput = inputWithScene();
+    duplicateInput.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: ["source-primary", "source-primary"],
+      claim_ids: [],
+    };
+    const duplicateMessages = validationMessages(duplicateInput);
+    expect(
+      duplicateMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.source_slugs[1]") && message.includes("重複")),
+    ).toBe(true);
+
+    const missingInput = inputWithScene();
+    missingInput.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: ["missing-source"],
+      claim_ids: [],
+    };
+    const missingMessages = validationMessages(missingInput);
+    expect(
+      missingMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.source_slugs[0]") && message.includes("存在しません")),
+    ).toBe(true);
+  });
+
+  it("reading の claim_ids の形式違い・17 件・重複を日本語で拒否する", () => {
+    const invalidInput = inputWithScene();
+    invalidInput.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: ["source-primary"],
+      claim_ids: ["kh1-04"],
+    };
+    const invalidMessages = validationMessages(invalidInput);
+    expect(
+      invalidMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.claim_ids[0]") && message.includes("形式")),
+    ).toBe(true);
+
+    const tooManyInput = inputWithScene();
+    tooManyInput.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: ["source-primary"],
+      claim_ids: Array.from({ length: 17 }, (_, index) => `KH1-${String(index + 1).padStart(2, "0")}`),
+    };
+    const tooManyMessages = validationMessages(tooManyInput);
+    expect(tooManyMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.claim_ids") && message.includes("16 件以内"))).toBe(true);
+
+    const duplicateInput = inputWithScene();
+    duplicateInput.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: ["source-primary"],
+      claim_ids: ["KH1-04", "KH1-04"],
+    };
+    const duplicateMessages = validationMessages(duplicateInput);
+    expect(
+      duplicateMessages.some((message) => message.startsWith("steps[0].scene.beats[0].reading.claim_ids[1]") && message.includes("重複")),
+    ).toBe(true);
+  });
+
+  it("reading の未定義の項目を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[0].reading = {
+      text: "検証用の読み",
+      source_slugs: ["source-primary"],
+      claim_ids: [],
+      note: "余計な項目",
+    } as never;
+    const messages = validationMessages(input);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[0].reading") && message.includes("Unrecognized key"))).toBe(true);
+  });
+
   it("存在しない出典をコマから参照することを日本語で拒否する", () => {
     const input = inputWithScene();
     input.steps[0].scene!.beats[0].source_slugs = ["missing-source"];

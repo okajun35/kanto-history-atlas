@@ -8,7 +8,7 @@ import terrainProfilesJson from "../../../data/terrain/profiles.json";
 import { validateRegionRegistry } from "../../history/regions";
 import type { SeedDataInput } from "../../seed/schema";
 import { validateSeedData } from "../../seed/validate";
-import { KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS, matchClaimsToBriefClaims, parseKamakuraBrief, requireBriefClaims } from "../kamakuraBrief";
+import { KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS, matchClaimsToBriefClaims, parseKamakuraBrief, requireBriefClaims, type BriefClaim, type KamakuraBrief } from "../kamakuraBrief";
 import { renderScenarioReviewHtml } from "../reviewHtml";
 
 function loadBrief(): string {
@@ -25,6 +25,38 @@ function loadK3SupplementalBrief(): string {
 
 function loadK4SceneBrief(): string {
   return readFileSync(path.resolve(__dirname, "../../../../tmp/k4-scene-claims.md"), "utf8");
+}
+
+function loadHeightBrief(fileName: string): string {
+  return readFileSync(path.resolve(__dirname, "../../../../docs/research/kamakura-1333-height", fileName), "utf8");
+}
+
+const HEIGHT_BRIEF_FILES = [
+  "claims-primary.md",
+  "claims-sites.md",
+  "claims-scholarship.md",
+  "claims-kiro-measurements.md",
+] as const;
+
+function loadHeightBriefs(): KamakuraBrief[] {
+  return HEIGHT_BRIEF_FILES.map((fileName) => parseKamakuraBrief(loadHeightBrief(fileName), { required: false }));
+}
+
+function testBriefClaim(id: string, assertion: string): BriefClaim {
+  return {
+    id,
+    entityType: "step",
+    entitySlug: "fall-1333",
+    sourceSlug: "test-source",
+    locator: "検証用 locator",
+    assertion,
+    certainty: "confirmed",
+    claimType: "interpretation",
+    aspect: "content",
+    confirmation: "検証用 confirmation",
+    required: false,
+    flags: [],
+  };
 }
 
 type TerrainProfileDefinitionJson = {
@@ -115,6 +147,33 @@ describe("parseKamakuraBrief", () => {
     });
   });
 
+  it("KH 行を required=false で読み、KC 行の読み方は変えない", () => {
+    const measurements = parseKamakuraBrief(loadHeightBrief("claims-kiro-measurements.md"), { required: false });
+    const primary = parseKamakuraBrief(loadHeightBrief("claims-primary.md"), { required: false });
+
+    expect(measurements.claims).toHaveLength(6);
+    expect(measurements.claims.find((claim) => claim.id === "KH4-01")).toMatchObject({
+      entityType: "site",
+      entitySlug: "butsuhoji-ato",
+      certainty: "estimated",
+      claimType: "geographic_observation",
+      aspect: "location",
+      required: false,
+    });
+    expect(primary.claims).toHaveLength(29);
+    expect(primary.claims.find((claim) => claim.id === "KH1-05")).toMatchObject({
+      entityType: "step",
+      entitySlug: "fall-1333",
+      claimType: "tradition",
+      aspect: "content",
+      required: false,
+    });
+
+    const k4 = parseKamakuraBrief(loadK4SceneBrief());
+    expect(k4.claims).toHaveLength(13);
+    expect(k4.claims.find((claim) => claim.id === "KC4-01")?.aspect).toBe("location");
+  });
+
   it("OCR のみ・判読に不安・伝承・estimated/disputed を目印として判定できる", () => {
     const brief = parseKamakuraBrief(loadBrief());
     const byId = new Map(brief.claims.map((claim) => [claim.id, claim]));
@@ -129,13 +188,20 @@ describe("parseKamakuraBrief", () => {
 });
 
 describe("matchClaimsToBriefClaims", () => {
-  it("鎌倉シードのすべての claim を assertion から KC/KC2/KC3/KC4 番号へ対応付け、未採用の KC2 は警告にしない", () => {
+  it("鎌倉シードのすべての claim を assertion から KC/KC2/KC3/KC4/KH 番号へ対応付け、未採用の KC2/KH は警告にしない", () => {
     const seed = loadValidatedKamakura();
     const baseBrief = parseKamakuraBrief(loadBrief());
     const brief2 = requireBriefClaims(parseKamakuraBrief(loadBrief2(), { required: false }), KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS);
     const k3Brief = parseKamakuraBrief(loadK3SupplementalBrief());
     const k4Brief = parseKamakuraBrief(loadK4SceneBrief());
-    const briefClaims = [...baseBrief.claims, ...brief2.claims, ...k3Brief.claims, ...k4Brief.claims];
+    const heightBriefs = loadHeightBriefs();
+    const briefClaims = [
+      ...baseBrief.claims,
+      ...brief2.claims,
+      ...k3Brief.claims,
+      ...k4Brief.claims,
+      ...heightBriefs.flatMap((brief) => brief.claims),
+    ];
     const result = matchClaimsToBriefClaims(seed.claims, briefClaims);
 
     expect(result.unmatchedClaims).toEqual([]);
@@ -146,6 +212,8 @@ describe("matchClaimsToBriefClaims", () => {
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KC3-01")).toBe(true);
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KC4-01")).toBe(true);
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KC4-13")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KH1-04")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KH4-06")).toBe(true);
     for (const id of KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS) {
       const briefClaim = brief2.claims.find((claim) => claim.id === id);
       expect(briefClaim, id).toBeDefined();
@@ -232,6 +300,26 @@ describe("renderScenarioReviewHtml", () => {
     expect(fallSection).toContain("部隊: 守り手 金沢越後左近太夫将監 3万余騎 守る d_m 195");
     expect(fallSection).toContain("戦闘: 粧坂 d_m 150");
     expect(fallSection).toContain("範囲: 標高15 m以下 約0.8 km 1830〜2630");
+  });
+
+  it("シーンのコマに reading の本文・出典・claim_ids を出し、brief 行がある id は assertion と並べる", () => {
+    const seed = loadValidatedKamakura();
+    const step = seed.steps.find((candidate) => candidate.slug === "fall-1333");
+    if (!step?.scene?.beats[0].reading) throw new Error("fall-1333 first beat reading missing");
+    const reading = step.scene.beats[0].reading;
+    step.scene.beats[0].reading = { ...reading, claim_ids: ["KH9-99"] };
+    const brief: KamakuraBrief = { claims: [testBriefClaim("KH9-99", "検証用の claim assertion")], chapters: [] };
+    const html = renderScenarioReviewHtml(seed, { brief });
+    const firstSource = seed.sources.find((source) => source.slug === reading.source_slugs[0]);
+    if (!firstSource) throw new Error("reading source missing");
+
+    expect(html).toContain(reading.text);
+    expect(html).toContain("reading 出典");
+    expect(html).toContain(`${firstSource.title} [${firstSource.slug}]`);
+    expect(html).toContain('<code>KH9-99</code><span class="scene-reading-claim-assertion"> — 検証用の claim assertion</span>');
+
+    const withoutBriefRow = renderScenarioReviewHtml(seed);
+    expect(withoutBriefRow).toContain("<li><code>KH9-99</code></li>");
   });
 
   it("ブリーフの無いシナリオでは KC 対応づけの警告を出さない", () => {

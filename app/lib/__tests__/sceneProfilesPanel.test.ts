@@ -60,7 +60,7 @@ describe("SceneProfilesPanel", () => {
     expect(html).toContain("約20 m");
     expect(html).toContain("検証の戦闘");
     expect(html).toContain("検証の低地");
-    expect(html).toContain("部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。");
+    expect(html).toContain("部隊の位置と高さは想定です。地形は現代の数値標高モデル（国土地理院）で、高さを強調して描いています。切通の道は後の時代に掘り下げられた所があり、浜や崖も地震などで変わっています。当時の高さとは同じではありません。");
     expect(html).toContain("攻め手 検証の部隊 1万余騎 戦う 約20 m");
     expect(html).toContain("sr-only");
   });

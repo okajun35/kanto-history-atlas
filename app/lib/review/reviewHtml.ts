@@ -1,8 +1,8 @@
 import { CLAIM_TYPE_LABELS } from "../scenarioFormat";
 import { SCENE_MAP_SIDE_LABELS, SCENE_MAP_UNIT_STATE_LABELS } from "../sceneMapItems";
 import { eventAndDescendantSlugs } from "../seed/eventHierarchy";
-import type { ClaimSeed, SceneBeatMapItems, SceneBeatProfile, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
-import { matchClaimsToBriefClaims, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
+import type { ClaimSeed, SceneBeatMapItems, SceneBeatProfile, SceneBeatReading, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
+import { matchClaimsToBriefClaims, type BriefClaim, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
 
 const CERTAINTY_LABELS: Record<ClaimSeed["certainty"], string> = {
   confirmed: "confirmed",
@@ -82,7 +82,32 @@ function formatSceneProfiles(profiles: readonly SceneBeatProfile[] | undefined):
     .join("；");
 }
 
-function formatScene(step: SeedData["steps"][number]): string {
+function formatSceneReading(
+  reading: SceneBeatReading,
+  sourcesBySlug: ReadonlyMap<string, SourceSeed>,
+  briefClaimsById: ReadonlyMap<string, BriefClaim>,
+): string {
+  const sourceText = reading.source_slugs
+    .map((sourceSlug) => {
+      const source = sourcesBySlug.get(sourceSlug);
+      return source ? `${source.title} [${source.slug}]` : sourceSlug;
+    })
+    .join("、");
+  const claimItems = reading.claim_ids
+    .map((claimId) => {
+      const briefClaim = briefClaimsById.get(claimId);
+      return `<li><code>${escapeHtml(claimId)}</code>${briefClaim ? `<span class="scene-reading-claim-assertion"> — ${escapeHtml(briefClaim.assertion)}</span>` : ""}</li>`;
+    })
+    .join("");
+  const claimList = reading.claim_ids.length > 0 ? `<ul>${claimItems}</ul>` : `<p class="muted">（なし）</p>`;
+  return `<div class="scene-reading-review"><p><strong>reading</strong>: ${escapeHtml(reading.text)}</p><p><strong>reading 出典</strong>: ${escapeHtml(sourceText)}</p><div class="scene-reading-claim-ids"><strong>claim_ids</strong>${claimList}</div></div>`;
+}
+
+function formatScene(
+  step: SeedData["steps"][number],
+  sourcesBySlug: ReadonlyMap<string, SourceSeed>,
+  briefClaimsById: ReadonlyMap<string, BriefClaim>,
+): string {
   if (!step.scene) return "（なし）";
   const items = step.scene.beats
     .map((beat, index) => {
@@ -94,7 +119,8 @@ function formatScene(step: SeedData["steps"][number]): string {
         `予想の候補: ${formatList(beat.guess?.candidate_site_slugs)}`,
         `reveal: ${beat.reveal?.label ?? "（なし）"}`,
       ];
-      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span></li>`;
+      const readingHtml = beat.reading ? formatSceneReading(beat.reading, sourcesBySlug, briefClaimsById) : "";
+      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span>${readingHtml}</li>`;
     })
     .join("\n");
   return `<ol class="scene-beats">${items}</ol>`;
@@ -213,6 +239,7 @@ function renderDefinitionList(values: Array<[string, string]>): string {
 
 export function renderScenarioReviewHtml(seed: SeedData, options: { brief?: KamakuraBrief } = {}): string {
   const sourcesBySlug = new Map(seed.sources.map((source) => [source.slug, source]));
+  const briefClaimsById = new Map((options.brief?.claims ?? []).map((claim) => [claim.id, claim]));
   const matches = matchClaimsToBriefClaims(seed.claims, options.brief?.claims ?? []);
   const entries = options.brief ? matches.entries : seed.claims.map((claim) => ({ claim, briefClaim: null }));
   const publishStatus = seed.scenario.publish_status ?? "published";
@@ -250,7 +277,7 @@ ${renderDefinitionList([
   ["profile_view", escapeHtml(step.profile_view ?? "（指定なし）")],
   ["road_slugs", escapeHtml(formatList(step.road_slugs))],
   ["highlighted_sites", escapeHtml(formatHighlightedSites(step))],
-  ["シーン", formatScene(step)],
+  ["シーン", formatScene(step, sourcesBySlug, briefClaimsById)],
   ...(chapter ? [["表示する史跡", escapeHtml(formatList(chapter.siteSlugs))] as [string, string]] : []),
 ])}
 ${narrative}
@@ -307,7 +334,7 @@ ${renderClaimRows(chapterEntries, sourcesBySlug, `chapter-${step.seq}`)}
 <title>${escapeHtml(seed.scenario.title)} | 公開前レビュー</title>
 <style>
 :root{color-scheme:light;--ink:#24332f;--muted:#64736c;--line:#d9e0d6;--paper:#f7f7f1;--white:#fff;--accent:#315f4d;--warn:#9b5b1e;--warn-bg:#fff3d8}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.65;font-size:14px}main{max-width:1500px;margin:auto;padding:28px}h1{font-size:30px;line-height:1.25;margin:0 0 8px}h2{font-size:22px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:17px;margin:20px 0 8px}h4{font-size:14px;margin:16px 0 5px}p{margin:7px 0}a{color:#285f85}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:#edf1e9;padding:1px 4px;border-radius:3px}.summary,.question{font-size:16px}.chapter,.panel,.warnings{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:18px;margin:22px 0}.draft{display:inline-block;background:#7a4b16;color:white;border-radius:4px;padding:3px 8px;font-weight:700}.config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:12px 0}.config div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;border-bottom:1px solid #edf0ea;padding:4px 0}.config dt{font-weight:700;color:var(--accent)}.config dd{margin:0;overflow-wrap:anywhere}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0 16px;background:white}table{border-collapse:collapse;width:100%;min-width:1050px;font-size:12px;line-height:1.55}th,td{vertical-align:top;text-align:left;border-bottom:1px solid #e5e9e2;padding:8px}th{background:#e8efe5;position:sticky;top:0}tr.needs-attention{background:var(--warn-bg)}td.check{white-space:nowrap}td.kc{font-weight:700;white-space:nowrap}.flag{display:inline-block;margin:2px 3px 0 0;padding:1px 5px;border:1px solid #b87527;border-radius:999px;color:#76410c;background:#fff7e8;font-size:11px;font-weight:700}.badges{margin-top:3px}.confirmation{margin-top:5px;color:var(--muted);font-size:11px}.muted{color:var(--muted)}.warnings{border-color:#c27a2b;background:#fff8e8}.narrative{border-left:3px solid var(--accent);padding-left:10px;margin:10px 0}.event{background:#f1f5ee;padding:10px;border-radius:7px}.meta{color:var(--muted);font-size:12px}@media(max-width:800px){main{padding:12px}.config{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.65;font-size:14px}main{max-width:1500px;margin:auto;padding:28px}h1{font-size:30px;line-height:1.25;margin:0 0 8px}h2{font-size:22px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:17px;margin:20px 0 8px}h4{font-size:14px;margin:16px 0 5px}p{margin:7px 0}a{color:#285f85}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:#edf1e9;padding:1px 4px;border-radius:3px}.summary,.question{font-size:16px}.chapter,.panel,.warnings{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:18px;margin:22px 0}.draft{display:inline-block;background:#7a4b16;color:white;border-radius:4px;padding:3px 8px;font-weight:700}.config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:12px 0}.config div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;border-bottom:1px solid #edf0ea;padding:4px 0}.config dt{font-weight:700;color:var(--accent)}.config dd{margin:0;overflow-wrap:anywhere}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0 16px;background:white}table{border-collapse:collapse;width:100%;min-width:1050px;font-size:12px;line-height:1.55}th,td{vertical-align:top;text-align:left;border-bottom:1px solid #e5e9e2;padding:8px}th{background:#e8efe5;position:sticky;top:0}tr.needs-attention{background:var(--warn-bg)}td.check{white-space:nowrap}td.kc{font-weight:700;white-space:nowrap}.flag{display:inline-block;margin:2px 3px 0 0;padding:1px 5px;border:1px solid #b87527;border-radius:999px;color:#76410c;background:#fff7e8;font-size:11px;font-weight:700}.badges{margin-top:3px}.confirmation{margin-top:5px;color:var(--muted);font-size:11px}.scene-reading-review{margin:7px 0 8px;padding:7px 9px;border-left:3px solid var(--accent);border-radius:5px;background:#f2f6ef}.scene-reading-review p{margin:4px 0}.scene-reading-claim-ids ul{margin:4px 0 2px;padding-left:19px}.scene-reading-claim-assertion{color:var(--muted)}.muted{color:var(--muted)}.warnings{border-color:#c27a2b;background:#fff8e8}.narrative{border-left:3px solid var(--accent);padding-left:10px;margin:10px 0}.event{background:#f1f5ee;padding:10px;border-radius:7px}.meta{color:var(--muted);font-size:12px}@media(max-width:800px){main{padding:12px}.config{grid-template-columns:1fr}}
 </style>
 </head>
 <body>

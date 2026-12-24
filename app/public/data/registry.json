@@ -477,6 +477,24 @@
       }
     },
     {
+      "slug": "kamakura-ryozen-gokurakuji-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "霊山から極楽寺切通を越える 断面",
+        "en": "Section from Ryozen across Gokurakuji Kiridoshi"
+      }
+    },
+    {
+      "slug": "kamakura-toshoji-section",
+      "region_slug": "kamakura",
+      "mode": "cross_section",
+      "name": {
+        "ja": "小町から東勝寺跡へ 断面",
+        "en": "Section from Komachi to the Toshoji site"
+      }
+    },
+    {
       "slug": "kyoto-ew",
       "region_slug": "kyoto",
       "mode": "cross_section",

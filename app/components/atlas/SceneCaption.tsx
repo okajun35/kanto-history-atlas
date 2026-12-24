@@ -15,6 +15,7 @@ import {
 } from "@/lib/sceneProfiles";
 import type { SceneBeatProfile, SiteSeed, SourceSeed, StepSeed } from "@/lib/seed/schema";
 import SceneProfilesPanel, { type SceneProfilesLoadState } from "./SceneProfilesPanel";
+import SceneReading from "./SceneReading";
 
 interface SceneCaptionProps {
   step: StepSeed;
@@ -31,6 +32,7 @@ interface SceneCaptionProps {
   sceneProfilesLoadState?: SceneProfilesLoadState;
   sceneProfilesErrorMessage?: string | null;
   initialSceneCaptionTab?: SceneCaptionTab;
+  initialSceneReadingOpen?: boolean;
 }
 
 export default function SceneCaption({
@@ -48,11 +50,13 @@ export default function SceneCaption({
   sceneProfilesLoadState = "idle",
   sceneProfilesErrorMessage = null,
   initialSceneCaptionTab = "description",
+  initialSceneReadingOpen = false,
 }: SceneCaptionProps) {
   const captionRef = useRef<HTMLElement | null>(null);
   const descriptionTabRef = useRef<HTMLButtonElement | null>(null);
   const profilesTabRef = useRef<HTMLButtonElement | null>(null);
   const [selectedCaptionTab, setSelectedCaptionTab] = useState<SceneCaptionTab>(initialSceneCaptionTab);
+  const [sceneReadingOpen, setSceneReadingOpen] = useState(initialSceneReadingOpen);
   const reactId = useId();
   const scene = step.scene;
   const beat = currentSceneBeat(step, state);
@@ -78,6 +82,16 @@ export default function SceneCaption({
   const profilesTabId = `${reactId}-scene-caption-tab-profiles`;
   const descriptionPanelId = `${reactId}-scene-caption-panel-description`;
   const profilesPanelId = `${reactId}-scene-caption-panel-profiles`;
+  const readingContent = (placement: "desktop" | "mobile-description" | "mobile-profiles") =>
+    beat.reading ? (
+      <SceneReading
+        reading={beat.reading}
+        sources={sources}
+        open={sceneReadingOpen}
+        onToggle={() => setSceneReadingOpen((current) => !current)}
+        contentId={`${reactId}-scene-reading-${placement}`}
+      />
+    ) : null;
 
   const selectCaptionTab = (tab: SceneCaptionTab, moveFocus = false) => {
     setSelectedCaptionTab(tab);
@@ -94,7 +108,7 @@ export default function SceneCaption({
     selectCaptionTab(sceneCaptionTabAfterArrowKey(activeCaptionTab, event.key), true);
   };
 
-  const descriptionContent = (
+  const descriptionContent = (readingPlacement: "desktop" | "mobile-description") => (
     <>
       <div className="scene-caption-text" aria-live="polite">
         <p className="scene-caption-label">{beat.label}</p>
@@ -110,6 +124,7 @@ export default function SceneCaption({
         {mapItemsA11yText && <p className="sr-only">{mapItemsA11yText}</p>}
       </div>
       <p className="scene-caption-sources">出典: {sourceTitles}</p>
+      {readingContent(readingPlacement)}
 
       {beat.guess && (
         <section className="scene-guess" aria-label="予想を選ぶ">
@@ -181,12 +196,12 @@ export default function SceneCaption({
         </div>
       )}
 
-      <div className="scene-caption-desktop-content">{descriptionContent}</div>
+      <div className="scene-caption-desktop-content">{descriptionContent("desktop")}</div>
       <div className="scene-caption-mobile-content">
         {hasSceneProfiles ? (
           <>
             <div role="tabpanel" id={descriptionPanelId} aria-labelledby={descriptionTabId} hidden={activeCaptionTab !== "description"}>
-              {activeCaptionTab === "description" ? descriptionContent : null}
+              {activeCaptionTab === "description" ? descriptionContent("mobile-description") : null}
             </div>
             <div role="tabpanel" id={profilesPanelId} aria-labelledby={profilesTabId} hidden={activeCaptionTab !== "profiles"}>
               {activeCaptionTab === "profiles" ? (
@@ -199,10 +214,11 @@ export default function SceneCaption({
                   errorMessage={sceneProfilesErrorMessage}
                 />
               ) : null}
+              {activeCaptionTab === "profiles" ? readingContent("mobile-profiles") : null}
             </div>
           </>
         ) : (
-          descriptionContent
+          descriptionContent("mobile-description")
         )}
       </div>
 

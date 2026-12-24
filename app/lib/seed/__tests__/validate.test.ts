@@ -246,6 +246,14 @@ describe("validateSeedData", () => {
     expect(messages.some((message) => message.startsWith("sites[0]") && message.includes("claim"))).toBe(true);
   });
 
+  it("claim の aspect に location・date・content 以外を入れると拒否する", () => {
+    const seed = validSeedData();
+    (seed.claims[0] as { aspect: unknown }).aspect = "interpretation（本文内の評価）";
+
+    const result = validateSeedData(seed, testRegionRegistry());
+    expect(result.ok).toBe(false);
+  });
+
   it("published の史跡に aspect location の claim がないことを拒否する", () => {
     const seed = validSeedData();
     seed.claims[0].aspect = "content";
@@ -439,9 +447,11 @@ describe("validateSeedData", () => {
     expect(messages.some((message) => message.startsWith("claims[2].entity_slug") && message.includes("step"))).toBe(true);
   });
 
-  it("geographic_observation は profile_slug または dataset 出典を必要とする", () => {
+  it("geographic_observation は aspect location 以外では profile_slug または dataset 出典を必要とする", () => {
     const seed = validSeedData();
+    seed.claims.push({ ...seed.claims[0], locator: "p. 1 補足", assertion: "架空の位置を裏付ける補足の主張" });
     seed.claims[0].claim_type = "geographic_observation";
+    seed.claims[0].aspect = "content";
     const messages = validationPaths(seed);
     expect(messages.some((message) => message.startsWith("claims[0].profile_slug") && message.includes("dataset"))).toBe(true);
 
@@ -453,6 +463,10 @@ describe("validateSeedData", () => {
 
     delete (seed.claims[0] as { profile_slug?: string }).profile_slug;
     seed.sources[0].kind = "dataset";
+    expect(validateSeedData(seed, testRegionRegistry())).toMatchObject({ ok: true, errors: [] });
+
+    seed.sources[0].kind = "primary";
+    seed.claims[0].aspect = "location";
     expect(validateSeedData(seed, testRegionRegistry())).toMatchObject({ ok: true, errors: [] });
   });
 
