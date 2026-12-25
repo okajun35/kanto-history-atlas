@@ -36,6 +36,7 @@ import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
 import { useSceneMapItems } from "@/hooks/useSceneMapItems";
 import { useSceneNarration } from "@/hooks/useSceneNarration";
+import { useSceneViewshed } from "@/hooks/useSceneViewshed";
 import { useSceneTerrainExaggeration } from "@/hooks/useSceneTerrainExaggeration";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
@@ -364,6 +365,13 @@ export default function AtlasApp() {
     playback,
     sceneState: chapterSceneState,
     reducedMotion,
+  });
+
+  useSceneViewshed({
+    mapRef,
+    mapReady,
+    playback,
+    sceneState: chapterSceneState,
   });
 
   const chapterExplanationScrollPendingRef = useRef(false);

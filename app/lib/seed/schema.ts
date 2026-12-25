@@ -266,6 +266,13 @@ export const sceneBeatReadingSchema = z
   })
   .strict();
 
+export const sceneBeatViewshedSchema = z
+  .object({
+    slug: slugSchema,
+    label: boundedNonEmptyString(30, "viewshed の label は 30 字以内にしてください"),
+  })
+  .strict();
+
 export const sceneBeatNarrationSchema = z
   .object({
     audio_src: z
@@ -290,6 +297,7 @@ export const sceneBeatSchema = z
     source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
     focus: z.enum(["map", "profile"], "focus は map・profile のいずれかにしてください").optional(),
     subtitle: boundedNonEmptyString(60, "subtitle は 60 字以内にしてください").optional(),
+    viewshed: sceneBeatViewshedSchema.optional(),
     reading: sceneBeatReadingSchema.optional(),
     narration: sceneBeatNarrationSchema.optional(),
     camera: cameraSchema,
@@ -392,6 +400,7 @@ export type SceneProfileRange = z.output<typeof sceneProfileRangeSchema>;
 export type SceneBeatProfile = z.output<typeof sceneBeatProfileSchema>;
 export type SceneBeatReading = z.output<typeof sceneBeatReadingSchema>;
 export type SceneBeatNarration = z.output<typeof sceneBeatNarrationSchema>;
+export type SceneBeatViewshed = z.output<typeof sceneBeatViewshedSchema>;
 export type SceneBeat = z.output<typeof sceneBeatSchema>;
 export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;

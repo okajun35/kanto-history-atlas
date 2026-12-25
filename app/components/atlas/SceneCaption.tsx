@@ -133,6 +133,16 @@ export default function SceneCaption({
     selectCaptionTab(sceneCaptionTabAfterArrowKey(activeCaptionTab, event.key), true);
   };
 
+  const viewshedLegend = beat.viewshed ? (
+    <div className="scene-viewshed-legend">
+      <p className="scene-viewshed-legend-line">
+        <span className="scene-viewshed-legend-swatch" aria-hidden="true" />
+        <span>{beat.viewshed.label}</span>
+      </p>
+      <p className="scene-viewshed-note">現代の地形で試算。木・建物・当時の地形・夜の暗さは含みません。</p>
+    </div>
+  ) : null;
+
   const focusedDescriptionContent = (readingPlacement: "desktop" | "mobile-description") => {
     const detailsId = `${reactId}-scene-focused-details-${readingPlacement}`;
     return (
@@ -145,6 +155,7 @@ export default function SceneCaption({
               {hasUnitStrength && <span>兵の数は軍記物語の記述です。</span>}
             </p>
           ) : null}
+          {viewshedLegend}
         </div>
         <button
           type="button"
@@ -157,14 +168,14 @@ export default function SceneCaption({
         </button>
         {sceneDetailsOpen ? (
           <div id={detailsId} className="scene-focused-details">
-            {descriptionContent(readingPlacement)}
+            {descriptionContent(readingPlacement, false)}
           </div>
         ) : null}
       </>
     );
   };
 
-  const descriptionContent = (readingPlacement: "desktop" | "mobile-description") => (
+  const descriptionContent = (readingPlacement: "desktop" | "mobile-description", includeViewshedLegend = true) => (
     <>
       <div className="scene-caption-text" aria-live="polite">
         <p className="scene-caption-label">{beat.label}</p>
@@ -177,6 +188,7 @@ export default function SceneCaption({
           </div>
         )}
         <p className="scene-caption-body">{beat.caption}</p>
+        {includeViewshedLegend ? viewshedLegend : null}
         {mapItemsA11yText && <p className="sr-only">{mapItemsA11yText}</p>}
       </div>
       <p className="scene-caption-sources">出典: {sourceTitles}</p>

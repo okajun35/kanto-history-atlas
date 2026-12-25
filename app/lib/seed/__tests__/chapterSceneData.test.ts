@@ -414,6 +414,54 @@ describe("chapter scene data", () => {
     ).toBe(true);
   });
 
+  it("正しい viewshed を受け付けて保持する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].viewshed = {
+      slug: "kamakura-ryozen",
+      label: "霊山の頂から見える範囲（地形の試算）",
+    };
+
+    const result = validateSceneInput(input);
+    expect(result).toMatchObject({ ok: true, errors: [] });
+    if (!result.ok) return;
+    expect(result.data.steps[0].scene?.beats[1].viewshed).toEqual({
+      slug: "kamakura-ryozen",
+      label: "霊山の頂から見える範囲（地形の試算）",
+    });
+  });
+
+  it("31 字と空文字の viewshed label を日本語で拒否する", () => {
+    const longInput = inputWithScene();
+    longInput.steps[0].scene!.beats[1].viewshed = { slug: "kamakura-ryozen", label: "あ".repeat(31) };
+    const longMessages = validationMessages(longInput);
+    expect(
+      longMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].viewshed.label") && message.includes("30 字以内"),
+      ),
+    ).toBe(true);
+
+    const emptyInput = inputWithScene();
+    emptyInput.steps[0].scene!.beats[1].viewshed = { slug: "kamakura-ryozen", label: "" };
+    const emptyMessages = validationMessages(emptyInput);
+    expect(
+      emptyMessages.some(
+        (message) => message.startsWith("steps[0].scene.beats[1].viewshed.label") && message.includes("空文字"),
+      ),
+    ).toBe(true);
+  });
+
+  it("slug 形式ではない viewshed slug と未定義の項目を拒否する", () => {
+    const input = inputWithScene();
+    input.steps[0].scene!.beats[1].viewshed = { slug: "Kamakura_Ryozen", label: "検証用の凡例" };
+    const messages = validationMessages(input);
+    expect(messages.some((message) => message.startsWith("steps[0].scene.beats[1].viewshed.slug") && message.includes("slug"))).toBe(true);
+
+    const extraInput = inputWithScene();
+    extraInput.steps[0].scene!.beats[1].viewshed = { slug: "kamakura-ryozen", label: "検証用の凡例", note: "余計な項目" } as never;
+    const extraMessages = validationMessages(extraInput);
+    expect(extraMessages.some((message) => message.startsWith("steps[0].scene.beats[1].viewshed"))).toBe(true);
+  });
+
   it("reading の空の text と 401 字の text を日本語で拒否する", () => {
     const emptyInput = inputWithScene();
     emptyInput.steps[0].scene!.beats[0].reading = {

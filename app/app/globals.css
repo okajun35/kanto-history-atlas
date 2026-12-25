@@ -2329,6 +2329,36 @@ select {
   line-height: 1.45;
 }
 
+.scene-viewshed-legend {
+  margin: 6px 0 0;
+}
+
+.scene-viewshed-legend-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.scene-viewshed-legend-swatch {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border: 1px solid rgb(36 51 47 / 30%);
+  background: #e8681a;
+}
+
+.scene-viewshed-note {
+  margin: 2px 0 0 16px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 .scene-focused-details-toggle {
   margin-top: 7px;
   padding: 4px 8px;

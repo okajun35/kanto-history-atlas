@@ -334,6 +334,21 @@ describe("SceneCaption", () => {
     expect(html).toContain("検証用の地形の本文");
   });
 
+  it("viewshed のある focus の無いコマでは、字幕カードと狭い画面の説明に凡例と注記を出す", () => {
+    const step = testStep();
+    step.scene!.beats[1].viewshed = {
+      slug: "kamakura-ryozen",
+      label: "霊山の頂から見える範囲（地形の試算）",
+    };
+
+    const html = renderCaption({ stepSeq: 5, beatIndex: 1, guessedSiteSlug: null }, step);
+
+    expect((html.match(/scene-viewshed-legend-line/g) ?? [])).toHaveLength(2);
+    expect((html.match(/霊山の頂から見える範囲（地形の試算）/g) ?? [])).toHaveLength(2);
+    expect((html.match(/現代の地形で試算。木・建物・当時の地形・夜の暗さは含みません。/g) ?? [])).toHaveLength(2);
+    expect(html).toContain("scene-viewshed-legend-swatch");
+  });
+
   it("高さ（想定図）タブでは本文と出典を出さず、断面パネルと注記を出す", () => {
     const step = testStep();
     step.scene!.beats[1].profiles = [

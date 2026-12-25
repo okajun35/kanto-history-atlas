@@ -1,7 +1,7 @@
 import { CLAIM_TYPE_LABELS } from "../scenarioFormat";
 import { SCENE_MAP_SIDE_LABELS, SCENE_MAP_UNIT_STATE_LABELS } from "../sceneMapItems";
 import { eventAndDescendantSlugs } from "../seed/eventHierarchy";
-import type { ClaimSeed, SceneBeatMapItems, SceneBeatNarration, SceneBeatProfile, SceneBeatReading, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
+import type { ClaimSeed, SceneBeatMapItems, SceneBeatNarration, SceneBeatProfile, SceneBeatReading, SceneBeatViewshed, SeedData, SourceSeed, StepHighlightedSite } from "../seed/schema";
 import { matchClaimsToBriefClaims, type BriefClaim, type ClaimBriefMatch, type KamakuraBrief } from "./kamakuraBrief";
 
 const CERTAINTY_LABELS: Record<ClaimSeed["certainty"], string> = {
@@ -91,6 +91,10 @@ function formatSceneFocusAndSubtitle(beat: { focus?: "map" | "profile"; subtitle
   return `focus: ${beat.focus ?? "（なし）"} / subtitle: ${beat.subtitle ?? "（なし）"}`;
 }
 
+function formatSceneViewshed(viewshed: SceneBeatViewshed): string {
+  return `viewshed: ${viewshed.slug} / label: ${viewshed.label}`;
+}
+
 function formatSceneReading(
   reading: SceneBeatReading,
   sourcesBySlug: ReadonlyMap<string, SourceSeed>,
@@ -130,8 +134,9 @@ function formatScene(
       ];
       const readingHtml = beat.reading ? formatSceneReading(beat.reading, sourcesBySlug, briefClaimsById) : "";
       const focusHtml = `<br><span class="muted">${escapeHtml(formatSceneFocusAndSubtitle(beat))}</span>`;
+      const viewshedHtml = beat.viewshed ? `<br><span class="muted">${escapeHtml(formatSceneViewshed(beat.viewshed))}</span>` : "";
       const narrationHtml = `<br><span class="muted">${escapeHtml(formatSceneNarration(beat.narration))}</span>`;
-      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span>${focusHtml}${narrationHtml}${readingHtml}</li>`;
+      return `<li><strong>${index + 1}. ${escapeHtml(beat.label)}</strong>（${escapeHtml(CLAIM_TYPE_LABELS[beat.claim_type])}）<br>${escapeHtml(beat.caption)}<br><span class="muted">${escapeHtml(details.join(" / "))}</span>${focusHtml}${viewshedHtml}${narrationHtml}${readingHtml}</li>`;
     })
     .join("\n");
   return `<ol class="scene-beats">${items}</ol>`;

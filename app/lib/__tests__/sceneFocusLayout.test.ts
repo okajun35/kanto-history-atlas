@@ -185,6 +185,21 @@ describe("focus のあるコマの字幕バー", () => {
     expect(open).toContain("scene-caption--focus-details-open");
   });
 
+  it("viewshed のある focus map のコマでは、字幕バーと狭い画面の説明に凡例と注記を出す", () => {
+    const step = focusedStep("map");
+    step.scene!.beats[0].viewshed = {
+      slug: "kamakura-ryozen",
+      label: "霊山の頂から見える範囲（地形の試算）",
+    };
+
+    const html = renderFocusedCaption(step, { initialSceneDetailsOpen: true });
+
+    expect((html.match(/scene-viewshed-legend-line/g) ?? [])).toHaveLength(2);
+    expect((html.match(/霊山の頂から見える範囲（地形の試算）/g) ?? [])).toHaveLength(2);
+    expect((html.match(/現代の地形で試算。木・建物・当時の地形・夜の暗さは含みません。/g) ?? [])).toHaveLength(2);
+    expect(html).toContain("scene-viewshed-legend-swatch");
+  });
+
   it("focus の無いコマは従来どおり caption を出し、字幕バーの部品を出さない", () => {
     const step = focusedStep("profile");
     delete step.scene?.beats[0].focus;

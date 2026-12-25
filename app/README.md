@@ -172,6 +172,8 @@ DEM は遅延読み込みです。2D のまま、かつ標高段彩が無効な�
 
 地域別の標高段彩は MapLibre の color-relief レイヤーで描画します。色の区切りは `data/regions.json` の `elevation_ramp` に地域ごとに持ち、凡例にも同じ数値を表示します。色の区切りが地域ごとに異なるため、地域間で色を比較しないよう画面に注意を表示します。
 
+シーンに重ねる可視領域（viewshed）の PNG/JSON は `public/data/viewshed/` に置き、コマの `viewshed.slug` と同じ名前にします。作り方は `docs/research/kamakura-1333-height/tools/viewshed.py` を参照してください。
+
 ## 地形断面の定義と生成
 
 断面の定義は `data/terrain/profiles.json` に置き、zod と `lib/terrain/terrainProfiles.ts` の追加検証で確認します。共通項目は `slug`、`region_slug`、`mode`、説明、キーワード、`dataset_id`、`sampling_interval_m` です。`mode` は `cross_section`（2 地点を結ぶ分析線）と `route`（歴史街道の区間に沿う断面）があります。頂点が地域の `max_bounds` 内にあること、サンプリング間隔が DEM 解像度以上であることなどを検証し、エラーメッセージは日本語にしています。

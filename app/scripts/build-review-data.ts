@@ -10,6 +10,7 @@ import { loadRadialMarkerCatalogFromSeedFiles } from "../lib/terrain/radialMarke
 import { loadRouteSegmentCatalogFromSeedFiles } from "../lib/terrain/seedRouteSegments";
 import { KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS, matchClaimsToBriefClaims, parseKamakuraBrief, requireBriefClaims } from "../lib/review/kamakuraBrief";
 import { parseHakoneBrief } from "../lib/review/hakoneBrief";
+import { loadKamakuraHeightBriefs } from "../lib/review/kamakuraHeightClaims";
 import { renderScenarioReviewHtml } from "../lib/review/reviewHtml";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,9 +21,7 @@ const kamakuraBriefPath = path.resolve(appRoot, "..", "tmp", "kamakura-input", "
 const kamakuraBrief2Path = path.resolve(appRoot, "..", "tmp", "kamakura-input", "kamakura-brief-2.md");
 const kamakuraK3BriefPath = path.resolve(appRoot, "..", "tmp", "k3-supplemental-claims.md");
 const kamakuraK4BriefPath = path.resolve(appRoot, "..", "tmp", "k4-scene-claims.md");
-const kamakuraHeightBriefPaths = ["claims-primary.md", "claims-sites.md", "claims-scholarship.md", "claims-kiro-measurements.md"].map((fileName) =>
-  path.resolve(appRoot, "..", "docs", "research", "kamakura-1333-height", fileName),
-);
+const kamakuraHeightResearchDir = path.resolve(appRoot, "..", "docs", "research", "kamakura-1333-height");
 const hakoneBriefPath = path.resolve(appRoot, "..", "tmp", "hakone-input", "hakone-brief.md");
 const terrainDatasetsPath = path.join(appRoot, "data", "terrain", "datasets.json");
 const terrainProfilesPath = path.join(appRoot, "data", "terrain", "profiles.json");
@@ -83,9 +82,7 @@ function main(): void {
     : undefined;
   const kamakuraK3Brief = existsSync(kamakuraK3BriefPath) ? parseKamakuraBrief(readFileSync(kamakuraK3BriefPath, "utf8")) : undefined;
   const kamakuraK4Brief = existsSync(kamakuraK4BriefPath) ? parseKamakuraBrief(readFileSync(kamakuraK4BriefPath, "utf8")) : undefined;
-  const kamakuraHeightBriefs = kamakuraHeightBriefPaths
-    .filter((briefPath) => existsSync(briefPath))
-    .map((briefPath) => parseKamakuraBrief(readFileSync(briefPath, "utf8"), { required: false }));
+  const kamakuraHeightBriefs = loadKamakuraHeightBriefs(kamakuraHeightResearchDir);
   const kamakuraBrief =
     kamakuraBaseBrief || kamakuraBrief2 || kamakuraK3Brief || kamakuraK4Brief || kamakuraHeightBriefs.length > 0
       ? {

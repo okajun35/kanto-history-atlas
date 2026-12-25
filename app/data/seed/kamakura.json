@@ -1756,12 +1756,12 @@
             ],
             "camera": {
               "center": [
-                139.5275,
-                35.3045
+                139.522,
+                35.312
               ],
-              "zoom": 15.6,
-              "pitch": 65,
-              "bearing": 70
+              "zoom": 13.7,
+              "pitch": 45,
+              "bearing": 0
             },
             "highlighted_sites": [
               {
@@ -1888,7 +1888,7 @@
               }
             ],
             "reading": {
-              "text": "義貞は、山が高く道の険しい切通と、逆茂木と船で固めた浜を見て、攻め手が退いたのも当然だと思った、と『太平記』は書く。書き手自身が、地形と構えを守りの強さの理由にしている。切通の南の霊山（約80 m）には、切通を見下ろす五合桝の土塁（約72 m）があり、鎌倉期の防御施設と考えられている。文化庁は霊山一帯を元弘3年の激戦地の一つとする。北西の尾根には、極楽寺と大仏切通を結ぶ道を見張る一升桝遺跡（約86 m）もある。一方で、突破されたのは高さ0 m近い浜だった。海側の崖と浜は1923年の関東大震災で崩れ、今の形は当時と違う。",
+              "text": "義貞は、山が高く道の険しい切通と、逆茂木と船で固めた浜を見て、攻め手が退いたのも当然だと思った、と『太平記』は書く。切通の南の霊山（約80 m）には、切通を見下ろす五合桝の土塁（約72 m）があり、鎌倉期の防御施設と考えられている。ただ、今の地形で見通しを試算すると、霊山の頂から見えるのは町と由比ヶ浜の側で、腰越から近づく七里ヶ浜は稲村ヶ崎の尾根の陰になる。西の浜を見通せるのは岬の上くらいで、沖に並べた船は、その死角を海から埋める配置とも読める。突破されたのは、その高さ0 m近い浜だった。海側の崖と浜は1923年の関東大震災で崩れ、木や夜の暗さも試算に入っていない。",
               "source_slugs": [
                 "taiheiki-10-wikisource",
                 "kamakura-kyoi-gogomasu-butsuhoji-2003",
@@ -1906,7 +1906,9 @@
                 "KH2-28",
                 "KH4-03",
                 "KH4-04",
-                "KH4-05"
+                "KH4-05",
+                "KH5-01",
+                "KH5-02"
               ]
             },
             "narration": {
@@ -1914,7 +1916,11 @@
               "duration_s": 23.17
             },
             "focus": "map",
-            "subtitle": "切通の上は固められていた。義貞は、高さ0 m近い浜を回った（伝承）。"
+            "subtitle": "霊山の上からは町と由比ヶ浜が見える。七里ヶ浜は稲村ヶ崎の陰で見えない（地形の試算）。",
+            "viewshed": {
+              "slug": "kamakura-ryozen",
+              "label": "霊山の頂から見える範囲（地形の試算）"
+            }
           },
           {
             "label": "5月22日 浜の合戦",
@@ -4271,6 +4277,36 @@
       "assertion": "国指定文化財等データベースの地図の点の座標は 139.52758283, 35.31460511",
       "certainty": "estimated",
       "aspect": "location"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "可視領域の試算 kamakura-ryozen（霊山の頂、地面 約83.5 m、目の高さ 1.5 m・相手 1.5 m）",
+      "assertion": "DEM5A の試算では、霊山の頂から由比ヶ浜・若宮大路・町の低地のほぼ全部が見通せるが、腰越から稲村ヶ崎へ近づく七里ヶ浜は稲村ヶ崎の尾根の陰になり、13点中2点しか見通せない",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "可視領域の試算 kamakura-inamuragasaki-top（稲村ヶ崎の上、地面 約43.7 m）",
+      "assertion": "DEM5A の試算では、稲村ヶ崎の上からは七里ヶ浜の13点中6点と由比ヶ浜の両方が見通せ、調べた点の中で西の浜を見通せるのはここだけだった",
+      "certainty": "confirmed",
+      "aspect": "content"
+    },
+    {
+      "entity_type": "step",
+      "entity_slug": "fall-1333",
+      "claim_type": "geographic_observation",
+      "source_slug": "gsi-dem5a",
+      "locator": "可視領域の試算（五合桝のあたり・北の縁・一升桝遺跡）",
+      "assertion": "DEM5A の試算では、極楽寺切通の道は霊山の頂や一升桝遺跡からは見通せず、切通のすぐ上の縁（想定の点、約63 m）まで出ると見通せる",
+      "certainty": "confirmed",
+      "aspect": "content"
     }
   ]
 }
