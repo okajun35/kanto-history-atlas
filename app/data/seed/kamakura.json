@@ -1120,7 +1120,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-01.mp3",
               "duration_s": 15.65
-            }
+            },
+            "focus": "map",
+            "subtitle": "三方は丘陵、南は遠浅の海。陸から入る道は、丘陵を越える切通だった。"
           },
           {
             "label": "関戸で三手に分かれる",
@@ -1165,7 +1167,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-02.mp3",
               "duration_s": 15.07
-            }
+            },
+            "focus": "map",
+            "subtitle": "攻め手は関戸で三手に分かれ、鎌倉の三つの口へ向かった（『太平記』）。"
           },
           {
             "label": "5月18日 三方から",
@@ -1564,7 +1568,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-04.mp3",
               "duration_s": 19.23
-            }
+            },
+            "focus": "map",
+            "subtitle": "『梅松論』では、稲村崎を経て前浜を焼き、口々の合戦は22日まで続いた。"
           },
           {
             "label": "5月18〜19日",
@@ -1744,7 +1750,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-05.mp3",
               "duration_s": 20.11
-            }
+            },
+            "focus": "profile",
+            "subtitle": "低い州崎は18日の晩に一番に破れた。切通の極楽寺口では、攻め手が腰越まで退いた。"
           },
           {
             "label": "5月21日夜半 稲村ヶ崎",
@@ -2070,7 +2078,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-07.mp3",
               "duration_s": 18.44
-            }
+            },
+            "focus": "profile",
+            "subtitle": "極楽寺の切通を支えた守り手は、低い浜の側の合戦で崩れた（『太平記』）。"
           },
           {
             "label": "峰から見下ろす",
@@ -2081,12 +2091,12 @@
             ],
             "camera": {
               "center": [
-                139.553,
-                35.317
+                139.539,
+                35.3155
               ],
-              "zoom": 14.6,
-              "pitch": 72,
-              "bearing": 160
+              "zoom": 13.9,
+              "pitch": 50,
+              "bearing": 40
             },
             "profiles": [
               {
@@ -2111,19 +2121,28 @@
               }
             ],
             "reading": {
-              "text": "高さは守り手だけのものではなかった。『梅松論』は、攻め手が峰続きに陣を取り、退いた攻め手も霊山の頂に陣を取ったと書く。町は標高15 m以下の谷にあり、尾根を取られると上から見下ろされる。文化庁は、霊山一帯を元弘3年の激戦地の一つとしている。",
+              "text": "高さは守り手だけのものではなかった。『梅松論』は、攻め手が峰続きに陣を取り、退いた攻め手も霊山の頂に陣を取ったと書く。町は標高15 m以下の谷にあり、尾根を取られると上から見下ろされる。今の地形で見通しを試算すると、霊山の頂からは町と由比ヶ浜のほぼ全部が見える。ただ、『梅松論』の「霊山の頂」が今の霊山（仏法寺跡の山）と同じ山かは確かめられていない（推定）。文化庁は、霊山一帯を元弘3年の激戦地の一つとしている。",
               "source_slugs": [
                 "baishoron-gunsho-13",
-                "bunka-online-butsuhojiato"
+                "bunka-online-butsuhojiato",
+                "gsi-dem5a"
               ],
               "claim_ids": [
                 "KH1-14",
-                "KH2-23"
+                "KH2-23",
+                "KH1-15",
+                "KH5-01"
               ]
             },
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-08.mp3",
               "duration_s": 14.11
+            },
+            "focus": "map",
+            "subtitle": "『梅松論』では、退いた攻め手が霊山の頂に陣を取った。今の地形では、そこから町と由比ヶ浜が見える（試算）。",
+            "viewshed": {
+              "slug": "kamakura-ryozen",
+              "label": "霊山の頂から見える範囲（地形の試算）"
             }
           },
           {
@@ -2194,7 +2213,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-09.mp3",
               "duration_s": 20.04
-            }
+            },
+            "focus": "profile",
+            "subtitle": "東勝寺跡は、町（約8 m）から一段上がった谷戸の奥（約25 m）にある。背後は尾根（約50 m）。"
           },
           {
             "label": "数を地形で確かめる",
@@ -2263,7 +2284,9 @@
             "narration": {
               "audio_src": "/audio/scenes/kamakura/fall-1333/beat-10.mp3",
               "duration_s": 17.48
-            }
+            },
+            "focus": "profile",
+            "subtitle": "町の低地（標高15 m以下）の幅は、東西断面で約0.8 km。六十万七千余騎と見比べる。"
           },
           {
             "label": "なぜ守りきれなかったのか",
