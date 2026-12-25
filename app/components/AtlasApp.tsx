@@ -18,7 +18,7 @@ import RoadComparison from "@/components/RoadComparison";
 import ScenarioPanel from "@/components/ScenarioPanel";
 import SceneCaption from "@/components/atlas/SceneCaption";
 import SceneFocusBackdrop from "@/components/atlas/SceneFocusBackdrop";
-import SceneMapProfileReveal from "@/components/atlas/SceneMapProfileReveal";
+import SceneMapProfileReveal, { sceneMapProfileRevealOpen } from "@/components/atlas/SceneMapProfileReveal";
 import SceneProfilesPanel from "@/components/atlas/SceneProfilesPanel";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
@@ -42,7 +42,7 @@ import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
 import { shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
 import { currentSceneBeat } from "@/lib/chapterScene";
-import { collectSceneProfileSlugs } from "@/lib/sceneProfiles";
+import { collectSceneProfileSlugs, sceneMapProfileLineSlugs, sceneSingleProfileMapEnabled } from "@/lib/sceneProfiles";
 import { defaultLayerVisibility, type LayerVisibility } from "@/lib/map/layerState";
 import { roadsForDisplay, usesRoisEdoRoadDataset } from "@/lib/roadGeojson";
 import type { TerrainMode } from "@/lib/mapCommands";
@@ -327,6 +327,8 @@ export default function AtlasApp() {
     () => currentChapterSceneBeat?.profiles ?? EMPTY_SCENE_BEAT_PROFILES,
     [currentChapterSceneBeat],
   );
+  const sceneFocus = currentChapterSceneBeat?.focus;
+  const sceneBeatKey = chapterSceneState ? `${chapterSceneState.stepSeq}:${chapterSceneState.beatIndex}` : "";
   const sceneProfileSlugs = useMemo(() => sceneBeatProfiles.map((profile) => profile.profile_slug), [sceneBeatProfiles]);
   const {
     profiles: sceneProfileOutputs,
@@ -463,7 +465,8 @@ export default function AtlasApp() {
     mapReady,
     profile: activeComparisonSlugs ? null : elevationProfile,
     highlight: profileHighlight,
-    enabled: layers?.["profile-lines"] === true,
+    enabled:
+      layers?.["profile-lines"] === true && sceneSingleProfileMapEnabled({ sceneActive: chapterSceneState !== null, focus: sceneFocus }),
     onMapHighlight: handleMapProfileHighlight,
   });
 
@@ -475,14 +478,22 @@ export default function AtlasApp() {
     onMapHighlight: handleMapProfileHighlight,
   });
 
+  const [sceneMapProfileRevealSelection, setSceneMapProfileRevealSelection] = useState({ beatKey: "", open: false });
+  const sceneMapProfileRevealed = sceneMapProfileRevealOpen(sceneMapProfileRevealSelection, sceneBeatKey);
+  const handleSceneMapProfileRevealOpenChange = useCallback(
+    (open: boolean) => setSceneMapProfileRevealSelection({ beatKey: sceneBeatKey, open }),
+    [sceneBeatKey],
+  );
   const sceneMapLineSlugs = useMemo(
     () =>
-      chapterSceneState
-        ? sceneBeatProfiles.length > 0
-          ? sceneProfileSlugs
-          : (playback?.currentStep.profile_slugs ?? [])
-        : null,
-    [chapterSceneState, playback?.currentStep, sceneBeatProfiles, sceneProfileSlugs],
+      sceneMapProfileLineSlugs({
+        sceneActive: chapterSceneState !== null,
+        focus: sceneFocus,
+        beatProfileSlugs: sceneProfileSlugs,
+        stepProfileSlugs: playback?.currentStep.profile_slugs ?? [],
+        profileRevealOpen: sceneMapProfileRevealed,
+      }),
+    [chapterSceneState, playback?.currentStep.profile_slugs, sceneFocus, sceneMapProfileRevealed, sceneProfileSlugs],
   );
   const profileLinesForMap = useMemo(() => {
     if (!sceneMapLineSlugs) return profileLineProfiles;
@@ -549,8 +560,13 @@ export default function AtlasApp() {
   const highlightedProfileSampleIndex =
     activeProfileSlug && profileHighlight?.profileSlug === activeProfileSlug ? profileHighlight.sampleIndex : null;
 
-  const sceneFocus = currentChapterSceneBeat?.focus;
-  const sceneBeatKey = chapterSceneState ? `${chapterSceneState.stepSeq}:${chapterSceneState.beatIndex}` : "";
+  const [sceneCaptionHeight, setSceneCaptionHeight] = useState<number | null>(null);
+  const handleSceneCaptionHeightChange = useCallback((height: number | null) => {
+    setSceneCaptionHeight((current) => {
+      if (height === null) return current === null ? current : null;
+      return current !== null && Math.abs(current - height) < 0.5 ? current : height;
+    });
+  }, []);
   const sceneHasProfiles = Boolean(scenario && playback && chapterSceneState && sceneBeatProfiles.length > 0);
   const sceneProfilesVisible = sceneHasProfiles && sceneFocus === undefined;
   const focusedSceneProfilesVisible = sceneHasProfiles && sceneFocus === "profile";
@@ -585,6 +601,7 @@ export default function AtlasApp() {
           profiles={sceneProfileOutputs}
           loadState={sceneProfilesLoadState}
           errorMessage={sceneProfilesErrorMessage}
+          captionHeight={sceneCaptionHeight ?? undefined}
         />
       )}
       {chapterSceneState && sceneFocus === "map" && sceneHasProfiles && (
@@ -594,6 +611,7 @@ export default function AtlasApp() {
           profiles={sceneProfileOutputs}
           loadState={sceneProfilesLoadState}
           errorMessage={sceneProfilesErrorMessage}
+          onOpenChange={handleSceneMapProfileRevealOpenChange}
         />
       )}
       {scenario && playback && chapterSceneState && (
@@ -611,6 +629,7 @@ export default function AtlasApp() {
           sceneProfileOutputs={sceneProfileOutputs}
           sceneProfilesLoadState={sceneProfilesLoadState}
           sceneProfilesErrorMessage={sceneProfilesErrorMessage}
+          onCaptionHeightChange={handleSceneCaptionHeightChange}
           narrationControls={{
             enabled: sceneNarration.enabled,
             autoAdvance: sceneNarration.autoAdvance,

@@ -456,4 +456,30 @@ describe("data/seed/kamakura.json", () => {
     expect(elevationAt(hama.profile_slug, hamaAttacker.d_m)).toBeLessThan(5);
   });
 
+  it("fall-1333 の全11コマに focus と subtitle があり、profile のコマに断面、8コマ目に霊山の見える範囲がある", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+    if (!step?.scene) throw new Error("fall-1333 scene missing");
+
+    expect(step.scene.beats).toHaveLength(11);
+    expect(step.scene.beats.map((beat) => beat.focus)).toEqual([
+      "map",
+      "map",
+      "profile",
+      "map",
+      "profile",
+      "map",
+      "profile",
+      "map",
+      "profile",
+      "profile",
+      "profile",
+    ]);
+    for (const beat of step.scene.beats) {
+      expect(beat.subtitle?.length).toBeGreaterThan(0);
+      if (beat.focus === "profile") expect(beat.profiles?.length).toBeGreaterThan(0);
+    }
+    expect(step.scene.beats[7].viewshed?.slug).toBe("kamakura-ryozen");
+  });
 });

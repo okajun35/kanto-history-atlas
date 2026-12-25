@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { currentSceneBeat, sceneRevealAnswer, type ChapterSceneState } from "@/lib/chapterScene";
 import { CLAIM_TYPE_LABELS } from "@/lib/scenarioFormat";
@@ -36,6 +36,7 @@ interface SceneCaptionProps {
   initialSceneCaptionTab?: SceneCaptionTab;
   initialSceneReadingOpen?: boolean;
   initialSceneDetailsOpen?: boolean;
+  onCaptionHeightChange?(height: number | null): void;
 }
 
 export default function SceneCaption({
@@ -56,6 +57,7 @@ export default function SceneCaption({
   initialSceneCaptionTab,
   initialSceneReadingOpen = false,
   initialSceneDetailsOpen = false,
+  onCaptionHeightChange,
 }: SceneCaptionProps) {
   const captionRef = useRef<HTMLElement | null>(null);
   const descriptionTabRef = useRef<HTMLButtonElement | null>(null);
@@ -66,6 +68,28 @@ export default function SceneCaption({
   const profilesBeatKey = `${state.stepSeq}:${state.beatIndex}`;
   const [sceneDetailsOpenState, setSceneDetailsOpenState] = useState({ beatKey: profilesBeatKey, open: initialSceneDetailsOpen });
   const reactId = useId();
+
+  useEffect(() => {
+    if (!onCaptionHeightChange) return;
+    const element = captionRef.current;
+    if (!element) return;
+    const notify = () => onCaptionHeightChange(Math.round(element.getBoundingClientRect().height));
+    notify();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", notify);
+      return () => {
+        window.removeEventListener("resize", notify);
+        onCaptionHeightChange(null);
+      };
+    }
+    const observer = new ResizeObserver(notify);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      onCaptionHeightChange(null);
+    };
+  }, [onCaptionHeightChange]);
+
   const scene = step.scene;
   const beat = currentSceneBeat(step, state);
   if (!scene || !beat) return null;

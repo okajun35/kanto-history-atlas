@@ -12,6 +12,8 @@ import {
   moveSceneProfileZoomIndex,
   sceneBeatShowsAssumptionNote,
   sceneBeatShowsStrengthNote,
+  sceneMapProfileLineSlugs,
+  sceneSingleProfileMapEnabled,
   sceneCaptionTabAfterArrowKey,
   sceneProfileDistanceTicks,
   sharedSceneProfileElevationDomain,
@@ -393,5 +395,44 @@ describe("scene beat note predicates", () => {
         }),
       ),
     ).toBe(true);
+  });
+});
+
+describe("sceneSingleProfileMapEnabled", () => {
+  it("focus map のコマでは単独断面の地図表示を止め、それ以外では今までどおりにする", () => {
+    expect(sceneSingleProfileMapEnabled({ sceneActive: true, focus: "map" })).toBe(false);
+    expect(sceneSingleProfileMapEnabled({ sceneActive: true, focus: "profile" })).toBe(true);
+    expect(sceneSingleProfileMapEnabled({ sceneActive: true, focus: undefined })).toBe(true);
+    expect(sceneSingleProfileMapEnabled({ sceneActive: false, focus: "map" })).toBe(true);
+  });
+});
+
+describe("sceneMapProfileLineSlugs", () => {
+  const input = {
+    sceneActive: true,
+    focus: undefined,
+    beatProfileSlugs: ["beat-profile"],
+    stepProfileSlugs: ["step-profile"],
+    profileRevealOpen: false,
+  } as const;
+
+  it("focus map のコマでは閉じているとき断面の線を空にし、開いているときそのコマの断面を返す", () => {
+    expect(sceneMapProfileLineSlugs({ ...input, focus: "map" })).toEqual([]);
+    expect(sceneMapProfileLineSlugs({ ...input, focus: "map", profileRevealOpen: true })).toEqual(["beat-profile"]);
+  });
+
+  it("focus map で断面の無いコマでは、開けなくても章の断面を出さない", () => {
+    expect(sceneMapProfileLineSlugs({ ...input, focus: "map", beatProfileSlugs: [] })).toEqual([]);
+    expect(sceneMapProfileLineSlugs({ ...input, focus: "map", beatProfileSlugs: [], profileRevealOpen: true })).toEqual([]);
+  });
+
+  it("focus 無しと focus profile では従来どおりコマまたは章の断面を返す", () => {
+    expect(sceneMapProfileLineSlugs(input)).toEqual(["beat-profile"]);
+    expect(sceneMapProfileLineSlugs({ ...input, beatProfileSlugs: [] })).toEqual(["step-profile"]);
+    expect(sceneMapProfileLineSlugs({ ...input, focus: "profile" })).toEqual(["beat-profile"]);
+  });
+
+  it("シーンの外では全件表示に戻すため null を返す", () => {
+    expect(sceneMapProfileLineSlugs({ ...input, sceneActive: false })).toBeNull();
   });
 });
