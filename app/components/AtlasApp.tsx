@@ -17,6 +17,8 @@ import RadialSection from "@/components/RadialSection";
 import RoadComparison from "@/components/RoadComparison";
 import ScenarioPanel from "@/components/ScenarioPanel";
 import SceneCaption from "@/components/atlas/SceneCaption";
+import SceneFocusBackdrop from "@/components/atlas/SceneFocusBackdrop";
+import SceneMapProfileReveal from "@/components/atlas/SceneMapProfileReveal";
 import SceneProfilesPanel from "@/components/atlas/SceneProfilesPanel";
 import Timeline from "@/components/Timeline";
 import { useAtlasCommands } from "@/hooks/useAtlasCommands";
@@ -33,15 +35,19 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useComparisonMapSync } from "@/hooks/useComparisonMapSync";
 import { useScenarioMapSync } from "@/hooks/useScenarioMapSync";
 import { useSceneMapItems } from "@/hooks/useSceneMapItems";
+import { useSceneNarration } from "@/hooks/useSceneNarration";
+import { useSceneViewshed } from "@/hooks/useSceneViewshed";
 import { useSceneTerrainExaggeration } from "@/hooks/useSceneTerrainExaggeration";
 import { useScenarioPlayer } from "@/hooks/useScenarioPlayer";
 import { useTerrainMapSync } from "@/hooks/useTerrainMapSync";
 import { shouldPauseForFreeExploration } from "@/lib/chapterDisplay";
 import { currentSceneBeat } from "@/lib/chapterScene";
+import { collectSceneProfileSlugs } from "@/lib/sceneProfiles";
 import { defaultLayerVisibility, type LayerVisibility } from "@/lib/map/layerState";
 import { roadsForDisplay, usesRoisEdoRoadDataset } from "@/lib/roadGeojson";
 import type { TerrainMode } from "@/lib/mapCommands";
 import type { SceneBeatProfile } from "@/lib/seed/schema";
+import { preloadElevationProfiles } from "@/lib/terrainProfileCache";
 
 const EMPTY_SCENE_BEAT_PROFILES: readonly SceneBeatProfile[] = [];
 
@@ -294,6 +300,29 @@ export default function AtlasApp() {
     if (!playback || !chapterSceneState) return null;
     return currentSceneBeat(playback.currentStep, chapterSceneState);
   }, [playback, chapterSceneState]);
+  const chapterSceneBeats = playback?.currentStep.scene?.beats ?? [];
+  const stepSceneProfileSlugs = useMemo(() => collectSceneProfileSlugs(playback?.currentStep.scene), [playback?.currentStep.scene]);
+  const chapterSceneKey =
+    playback && chapterSceneState
+      ? `${playback.scenario.scenario.slug}:${chapterSceneState.stepSeq}:${playback.stepDisplayRevision}`
+      : null;
+
+  useEffect(() => {
+    if (!chapterSceneKey || stepSceneProfileSlugs.length === 0) return;
+    void preloadElevationProfiles(stepSceneProfileSlugs);
+  }, [chapterSceneKey, stepSceneProfileSlugs]);
+
+  const sceneNarration = useSceneNarration({
+    active: chapterSceneState !== null && currentChapterSceneBeat !== null,
+    sceneKey: chapterSceneKey,
+    narrationAvailable: chapterSceneBeats.some((beat) => beat.narration !== undefined),
+    beat: currentChapterSceneBeat,
+    beatIndex: chapterSceneState?.beatIndex ?? 0,
+    beatCount: chapterSceneBeats.length,
+    guessSelected: chapterSceneState?.guessedSiteSlug != null,
+    nextNarrationAudioSrc: chapterSceneState ? (chapterSceneBeats[chapterSceneState.beatIndex + 1]?.narration?.audio_src ?? null) : null,
+    onAdvance: goToNextChapterSceneBeat,
+  });
   const sceneBeatProfiles = useMemo(
     () => currentChapterSceneBeat?.profiles ?? EMPTY_SCENE_BEAT_PROFILES,
     [currentChapterSceneBeat],
@@ -303,7 +332,7 @@ export default function AtlasApp() {
     profiles: sceneProfileOutputs,
     loadState: sceneProfilesLoadState,
     errorMessage: sceneProfilesErrorMessage,
-  } = useElevationProfiles(sceneProfileSlugs);
+  } = useElevationProfiles(sceneProfileSlugs, { includePartial: true });
 
   useTerrainMapSync({
     mapRef,
@@ -336,6 +365,13 @@ export default function AtlasApp() {
     playback,
     sceneState: chapterSceneState,
     reducedMotion,
+  });
+
+  useSceneViewshed({
+    mapRef,
+    mapReady,
+    playback,
+    sceneState: chapterSceneState,
   });
 
   const chapterExplanationScrollPendingRef = useRef(false);
@@ -376,13 +412,6 @@ export default function AtlasApp() {
     loadState: elevationProfileLoadState,
     errorMessage: elevationProfileError,
   } = useElevationProfile(activeProfileSlug);
-  const stepSceneProfileSlugs = useMemo(() => {
-    const slugs = new Set<string>();
-    for (const beat of playback?.currentStep.scene?.beats ?? []) {
-      for (const profile of beat.profiles ?? []) slugs.add(profile.profile_slug);
-    }
-    return [...slugs];
-  }, [playback?.currentStep]);
   const profileLineSlugs = useMemo(() => {
     const slugs = profilesForRegion.map((profile) => profile.slug);
     for (const slug of stepSceneProfileSlugs) {
@@ -520,20 +549,47 @@ export default function AtlasApp() {
   const highlightedProfileSampleIndex =
     activeProfileSlug && profileHighlight?.profileSlug === activeProfileSlug ? profileHighlight.sampleIndex : null;
 
-  const sceneProfilesVisible = Boolean(scenario && playback && chapterSceneState && sceneBeatProfiles.length > 0);
+  const sceneFocus = currentChapterSceneBeat?.focus;
+  const sceneBeatKey = chapterSceneState ? `${chapterSceneState.stepSeq}:${chapterSceneState.beatIndex}` : "";
+  const sceneHasProfiles = Boolean(scenario && playback && chapterSceneState && sceneBeatProfiles.length > 0);
+  const sceneProfilesVisible = sceneHasProfiles && sceneFocus === undefined;
+  const focusedSceneProfilesVisible = sceneHasProfiles && sceneFocus === "profile";
+  const sceneShellProfilesActive = sceneProfilesVisible || focusedSceneProfilesVisible;
 
   return (
-    <main className={`${chapterSceneState ? "atlas-shell scene-active" : "atlas-shell"}${sceneProfilesVisible ? " scene-profiles-active" : ""}`}>
+    <main
+      className={`${chapterSceneState ? "atlas-shell scene-active" : "atlas-shell"}${sceneShellProfilesActive ? " scene-profiles-active" : ""}${chapterSceneState && sceneFocus ? ` scene-focus-${sceneFocus}-active` : ""}`}
+    >
       {selection?.draftData === true && (
         <div className="draft-banner" role="status">
           下書き（確認前）
         </div>
       )}
       <div ref={containerRef} className="map-container" aria-label={`${region?.name.ja ?? "地域"}の歴史地図`} />
+      {chapterSceneState && <SceneFocusBackdrop focus={sceneFocus} />}
       <TerrainModeBadge mode={terrainMode} exaggeration={terrainExaggeration} />
       {sceneProfilesVisible && (
         <SceneProfilesPanel
-          beatKey={chapterSceneState ? `${chapterSceneState.stepSeq}:${chapterSceneState.beatIndex}` : undefined}
+          beatKey={sceneBeatKey}
+          definitions={sceneBeatProfiles}
+          profiles={sceneProfileOutputs}
+          loadState={sceneProfilesLoadState}
+          errorMessage={sceneProfilesErrorMessage}
+        />
+      )}
+      {focusedSceneProfilesVisible && (
+        <SceneProfilesPanel
+          presentation="focused"
+          beatKey={sceneBeatKey}
+          definitions={sceneBeatProfiles}
+          profiles={sceneProfileOutputs}
+          loadState={sceneProfilesLoadState}
+          errorMessage={sceneProfilesErrorMessage}
+        />
+      )}
+      {chapterSceneState && sceneFocus === "map" && sceneHasProfiles && (
+        <SceneMapProfileReveal
+          beatKey={sceneBeatKey}
           definitions={sceneBeatProfiles}
           profiles={sceneProfileOutputs}
           loadState={sceneProfilesLoadState}
@@ -555,6 +611,15 @@ export default function AtlasApp() {
           sceneProfileOutputs={sceneProfileOutputs}
           sceneProfilesLoadState={sceneProfilesLoadState}
           sceneProfilesErrorMessage={sceneProfilesErrorMessage}
+          narrationControls={{
+            enabled: sceneNarration.enabled,
+            autoAdvance: sceneNarration.autoAdvance,
+            playbackState: sceneNarration.playbackState,
+            playbackStateBeatIndex: sceneNarration.playbackStateBeatIndex,
+            errorMessage: sceneNarration.errorMessage,
+            onToggleNarration: sceneNarration.toggleNarration,
+            onToggleAutoAdvance: sceneNarration.toggleAutoAdvance,
+          }}
         />
       )}
       <section className="control-panel" aria-labelledby="atlas-title">

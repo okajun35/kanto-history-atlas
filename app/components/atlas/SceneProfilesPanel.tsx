@@ -25,10 +25,14 @@ interface SceneProfilesPanelProps {
   errorMessage: string | null;
   embedded?: boolean;
   beatKey?: string;
+  presentation?: "standard" | "focused";
 }
 
 const CHART_WIDTH = 320;
 const CHART_HEIGHT = 160;
+const FOCUSED_CHART_WIDTH = 380;
+const FOCUSED_CHART_HEIGHT = 240;
+const FOCUSED_CHART_FONT_SCALE = 1.45;
 
 interface SceneProfileZoomState {
   beatKey: string;
@@ -40,10 +44,14 @@ function SceneProfileChartBlock({
   model,
   zoomButtonRef,
   onOpenZoom,
+  zoomEnabled = true,
+  largeText = false,
 }: {
   model: SceneProfileChartModel;
   zoomButtonRef(element: HTMLButtonElement | null): void;
   onOpenZoom(): void;
+  zoomEnabled?: boolean;
+  largeText?: boolean;
 }) {
   const { definition } = model;
   return (
@@ -60,12 +68,13 @@ function SceneProfileChartBlock({
           aria-label={`${definition.title}を拡大`}
           aria-haspopup="dialog"
           data-scene-profile-zoom-key={definition.profile_slug}
+          disabled={!zoomEnabled}
           onClick={onOpenZoom}
         >
           拡大
         </button>
       </div>
-      <SceneProfileChart model={model} onChartClick={onOpenZoom} />
+      <SceneProfileChart model={model} largeText={largeText} onChartClick={zoomEnabled ? onOpenZoom : undefined} />
     </section>
   );
 }
@@ -77,6 +86,7 @@ function SceneProfilesPanelContent({
   errorMessage,
   embedded = false,
   beatKey: beatKeyProp,
+  presentation = "standard",
 }: SceneProfilesPanelProps) {
   const beatKey = beatKeyProp ?? definitions.map((definition) => definition.profile_slug).join("\n");
   const zoomButtonRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -94,16 +104,27 @@ function SceneProfilesPanelContent({
     [definitions, outputsBySlug],
   );
   const sharedDomain = useMemo(() => sharedSceneProfileElevationDomain(orderedOutputs), [orderedOutputs]);
-  const models = useMemo(
+  const chartWidth = presentation === "focused" ? FOCUSED_CHART_WIDTH : CHART_WIDTH;
+  const chartHeight = presentation === "focused" ? FOCUSED_CHART_HEIGHT : CHART_HEIGHT;
+  const chartFontScale = presentation === "focused" ? FOCUSED_CHART_FONT_SCALE : 1;
+  const modelsBySlug = useMemo(
     () =>
-      loadState === "ready"
-        ? definitions.flatMap((definition) => {
-            const output = outputsBySlug.get(definition.profile_slug);
-            return output === undefined ? [] : [buildSceneProfileChartModel(definition, output, sharedDomain, CHART_WIDTH, CHART_HEIGHT)];
-          })
-        : [],
-    [definitions, loadState, outputsBySlug, sharedDomain],
+      new Map(
+        definitions.flatMap((definition) => {
+          const output = outputsBySlug.get(definition.profile_slug);
+          return output === undefined
+            ? []
+            : [
+                [
+                  definition.profile_slug,
+                  buildSceneProfileChartModel(definition, output, sharedDomain, chartWidth, chartHeight, { fontScale: chartFontScale }),
+                ] as const,
+              ];
+        }),
+      ),
+    [chartFontScale, chartHeight, chartWidth, definitions, outputsBySlug, sharedDomain],
   );
+  const models = useMemo(() => Array.from(modelsBySlug.values()), [modelsBySlug]);
   const outputsForModels = useMemo(
     () =>
       models
@@ -157,38 +178,41 @@ function SceneProfilesPanelContent({
 
   return (
     <section
-      className={`scene-profiles-panel ${embedded ? "scene-profiles-panel--embedded" : "scene-profiles-panel--desktop"}`}
+      className={`scene-profiles-panel ${embedded ? "scene-profiles-panel--embedded" : "scene-profiles-panel--desktop"}${presentation === "focused" ? " scene-profiles-panel--focused" : ""}`}
       aria-labelledby={headingId}
     >
       <h2 id={headingId}>高さで見る（想定図）</h2>
-      {loadState === "error" ? (
-        definitions.map((definition) => (
+      {definitions.map((definition, index) => {
+        const model = modelsBySlug.get(definition.profile_slug);
+        if (model) {
+          return (
+            <SceneProfileChartBlock
+              key={model.definition.profile_slug}
+              model={model}
+              zoomEnabled={loadState === "ready"}
+              largeText={presentation === "focused"}
+              zoomButtonRef={(element) => {
+                if (element) zoomButtonRefs.current.set(model.definition.profile_slug, element);
+                else zoomButtonRefs.current.delete(model.definition.profile_slug);
+              }}
+              onOpenZoom={() => openZoom(index)}
+            />
+          );
+        }
+        return (
           <section className="scene-profile-chart-block" key={definition.profile_slug}>
             <h3>{definition.title}</h3>
-            <p className="scene-profile-error">断面を読み込めませんでした</p>
-            {errorMessage === null ? null : <span className="sr-only">{errorMessage}</span>}
+            {loadState === "error" ? (
+              <>
+                <p className="scene-profile-error">断面を読み込めませんでした</p>
+                {errorMessage === null ? null : <span className="sr-only">{errorMessage}</span>}
+              </>
+            ) : (
+              <div className="scene-profile-chart-loading" />
+            )}
           </section>
-        ))
-      ) : loadState === "ready" ? (
-        models.map((model, index) => (
-          <SceneProfileChartBlock
-            key={model.definition.profile_slug}
-            model={model}
-            zoomButtonRef={(element) => {
-              if (element) zoomButtonRefs.current.set(model.definition.profile_slug, element);
-              else zoomButtonRefs.current.delete(model.definition.profile_slug);
-            }}
-            onOpenZoom={() => openZoom(index)}
-          />
-        ))
-      ) : (
-        definitions.map((definition) => (
-          <section className="scene-profile-chart-block" key={definition.profile_slug}>
-            <h3>{definition.title}</h3>
-            <div className="scene-profile-chart-loading" />
-          </section>
-        ))
-      )}
+        );
+      })}
       <SceneProfileNote />
       {a11yTexts.length > 0 ? (
         <ul className="sr-only">

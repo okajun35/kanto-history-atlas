@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -296,6 +296,24 @@ describe("data/seed/kamakura.json", () => {
     expect(step?.scene?.beats[2].reveal?.label).toBe("『太平記』の三方");
     expect(step?.scene?.beats[3].reveal?.label).toBe("『梅松論』が挙げる口");
     expect(step?.scene?.beats.filter((beat) => beat.map_items !== undefined)).toHaveLength(8);
+  });
+
+  it("fall-1333 の 11 コマすべてに narration があり、音声ファイルが public 配下に実在する", () => {
+    const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
+    if (!result.ok) throw new Error(`kamakura seed must validate: ${JSON.stringify(result.errors)}`);
+    const step = result.data.steps.find((candidate) => candidate.slug === "fall-1333");
+    if (!step?.scene) throw new Error("fall-1333 scene missing");
+
+    expect(step.scene.beats).toHaveLength(11);
+    for (const [beatIndex, beat] of step.scene.beats.entries()) {
+      const narration = beat.narration;
+      expect(narration, `beat ${beatIndex + 1} must have narration`).toBeDefined();
+      expect(narration?.audio_src).toMatch(/^\/audio\/scenes\/[a-z0-9/_-]+\.mp3$/);
+      expect(narration?.duration_s).toBeGreaterThan(0);
+      expect(narration?.duration_s).toBeLessThanOrEqual(120);
+      const audioPath = path.resolve(__dirname, "../../../public", narration?.audio_src.replace(/^\//, "") ?? "");
+      expect(existsSync(audioPath), `${narration?.audio_src} must exist`).toBe(true);
+    }
   });
 
   it("fall-1333 の 11 コマすべてに reading があり、6コマ目と9コマ目に新しい断面を持つ", () => {

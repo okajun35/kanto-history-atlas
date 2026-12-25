@@ -51,6 +51,10 @@ uv run --with geopandas --with pyogrio --with shapely python scripts/prepare_dat
 
 章にはさらに任意で `scene` を持たせられます。`scene` は 2〜12 件の `beats`（コマ）を持ち、1 コマは `label`（24 字以内）、`claim_type`、`caption`（140 字以内）、1 件以上の `source_slugs`、`camera`、任意の `highlighted_sites`（章と同じ形）、任意の `map_items`、`guess: { candidate_site_slugs }`（2〜10 件）、`reveal: { label }`（24 字以内）を持ちます。コマのカメラ中心が地域の `max_bounds` に入ること、出典と史跡の参照が存在すること、コマ内で重複しないことを検証します。`guess` のコマはシーン内で 1 件までで、`highlighted_sites` と `reveal` を付けられません。`reveal` は前に `guess` のコマがあり、`reveal` を付けるコマ自身に 1 件以上の `highlighted_sites` があるときだけ付けられます。published のシナリオでは、コマで強調する史跡と予想候補も published の史跡だけです。`claim_type` が `geographic_observation` のコマは、claim と同様に `kind: "dataset"` の出典を 1 件以上含めます。公開 JSON では、コマだけが参照する出典も公開用 `sources` に含めます。SQL では `scene` を章の `chapter` JSON に入れます。レビュー HTML では章の定義にコマの label・分類・caption・出典・強調・`map_items`・`profiles`・予想候補・reveal を出します。
 
+コマには任意で `narration`（`audio_src` / `duration_s`）を持たせられます。音声は `public` 配下の mp3 で、レビュー HTML ではコマごとにパスと長さを出します。
+シーン内に `narration` があるとき、字幕カードに「読み上げ」「自動で進む」を出します。シーンを開いたとき最初と次のコマの音声を先読みし、読み上げ中はボタン内に「読み上げ中」を出します。自動では音声終了から通常 1.5 秒後に次のコマへ進みます（音声のないコマでは表示から 8 秒）。`guess` のコマでは 6 秒待ち、予想を選んだときは 3 秒で進みます。
+コマには任意で `focus`（`map` / `profile`）と 60 字以内の `subtitle` を持たせられます。`focus` のあるコマでは短い字幕バーを中央下に出し、`profile` では大きな断面パネルを上中央に、`map` では断面を隠して「断面を見る」で出します。幅 899 px 以下では `profile` のコマで高さタブを既定にし、`map` のコマでは字幕カードを低くします。シーン内の断面 JSON は使い回し、開いたときに全コマ分を同時 4 件まで先読みします。
+
 コマには任意で `reading`（高さの読みなど、史料や調査からの解釈）を持たせられます。`text` は空でなく 400 字以内、`source_slugs` は 1〜12 件で重複なし、`claim_ids` は 0〜16 件で `KH1-04` / `KC4-09` の形です。
 字幕カードでは出典の下に「高さの読み（解釈）」をたたんで出し、開くと「解釈」札・本文・出典を読めます。開閉状態はコマをまたいで保ち、シーンを閉じると閉じた状態に戻します。`claim_ids` は利用者向け画面には出さず、レビュー HTML に本文・出典と一緒に出します。
 鎌倉第5章 `fall-1333` の高さの読みの調査資料は `docs/research/kamakura-1333-height/` にあり、KH 行の claim はレビュー対応づけにも使います。
@@ -167,6 +171,8 @@ Amplify は適用済みマイグレーションの checksum を記録するた�
 DEM は遅延読み込みです。2D のまま、かつ標高段彩が無効なら DEM タイルを取得しません。標高段彩を有効にしたとき、または初めて 3D に切り替えたときに raster-dem ソースを追加します。3D では pitch を傾け、高さ強調倍率（1〜3倍）を選べます。倍率は表示だけに使い、断面図の数値には使いません。DEM タイルの取得に失敗し続けた場合は 2D へ戻し、2D 地図と事前計算済みの断面図は利用できる状態を保ちます。
 
 地域別の標高段彩は MapLibre の color-relief レイヤーで描画します。色の区切りは `data/regions.json` の `elevation_ramp` に地域ごとに持ち、凡例にも同じ数値を表示します。色の区切りが地域ごとに異なるため、地域間で色を比較しないよう画面に注意を表示します。
+
+シーンに重ねる可視領域（viewshed）の PNG/JSON は `public/data/viewshed/` に置き、コマの `viewshed.slug` と同じ名前にします。作り方は `docs/research/kamakura-1333-height/tools/viewshed.py` を参照してください。
 
 ## 地形断面の定義と生成
 

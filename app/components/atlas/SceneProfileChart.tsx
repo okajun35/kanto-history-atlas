@@ -11,6 +11,7 @@ import {
 interface SceneProfileChartProps {
   model: SceneProfileChartModel;
   showDistanceTicks?: boolean;
+  largeText?: boolean;
   onChartClick?: () => void;
 }
 
@@ -105,7 +106,7 @@ function BattleMarker({ model, marker }: { model: SceneProfileChartModel; marker
   );
 }
 
-export default function SceneProfileChart({ model, showDistanceTicks = false, onChartClick }: SceneProfileChartProps) {
+export default function SceneProfileChart({ model, showDistanceTicks = false, largeText = false, onChartClick }: SceneProfileChartProps) {
   const { chart, definition } = model;
   const yTicks = sceneProfileElevationTicks(chart.yDomain);
   const distanceTicks = showDistanceTicks ? sceneProfileDistanceTicks(model.totalLengthM) : [];
@@ -113,7 +114,7 @@ export default function SceneProfileChart({ model, showDistanceTicks = false, on
 
   return (
     <svg
-      className={`scene-profile-chart${showDistanceTicks ? " scene-profile-chart--zoom" : ""}${onChartClick ? " scene-profile-chart--clickable" : ""}`}
+      className={`scene-profile-chart${showDistanceTicks ? " scene-profile-chart--zoom" : ""}${largeText ? " scene-profile-chart--focus" : ""}${onChartClick ? " scene-profile-chart--clickable" : ""}`}
       viewBox={`0 0 ${chart.width} ${chart.height}`}
       aria-hidden="true"
       focusable="false"

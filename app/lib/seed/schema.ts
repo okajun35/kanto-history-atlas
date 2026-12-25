@@ -266,13 +266,40 @@ export const sceneBeatReadingSchema = z
   })
   .strict();
 
+export const sceneBeatViewshedSchema = z
+  .object({
+    slug: slugSchema,
+    label: boundedNonEmptyString(30, "viewshed の label は 30 字以内にしてください"),
+  })
+  .strict();
+
+export const sceneBeatNarrationSchema = z
+  .object({
+    audio_src: z
+      .string()
+      .regex(
+        /^\/audio\/scenes\/[a-z0-9/_-]+\.mp3$/,
+        "audio_src は /audio/scenes/ で始まり、英小文字・数字・ハイフン・アンダースコア・スラッシュだけを使う .mp3 のパスにしてください",
+      ),
+    duration_s: z
+      .number()
+      .finite()
+      .positive("duration_s は 0 より大きくしてください")
+      .max(120, "duration_s は 120 以下にしてください"),
+  })
+  .strict();
+
 export const sceneBeatSchema = z
   .object({
     label: boundedNonEmptyString(24, "コマの label は 24 字以内にしてください"),
     claim_type: z.enum(CLAIM_TYPES, "claim_type は historical_fact・geographic_observation・interpretation・tradition のいずれかにしてください"),
     caption: boundedNonEmptyString(140, "caption は 140 字以内にしてください"),
     source_slugs: z.array(slugSchema).min(1, "コマの出典は 1 件以上にしてください"),
+    focus: z.enum(["map", "profile"], "focus は map・profile のいずれかにしてください").optional(),
+    subtitle: boundedNonEmptyString(60, "subtitle は 60 字以内にしてください").optional(),
+    viewshed: sceneBeatViewshedSchema.optional(),
     reading: sceneBeatReadingSchema.optional(),
+    narration: sceneBeatNarrationSchema.optional(),
     camera: cameraSchema,
     highlighted_sites: z.array(stepHighlightedSiteSchema).optional(),
     map_items: sceneBeatMapItemsSchema.optional(),
@@ -372,6 +399,8 @@ export type SceneProfileBattle = z.output<typeof sceneProfileBattleSchema>;
 export type SceneProfileRange = z.output<typeof sceneProfileRangeSchema>;
 export type SceneBeatProfile = z.output<typeof sceneBeatProfileSchema>;
 export type SceneBeatReading = z.output<typeof sceneBeatReadingSchema>;
+export type SceneBeatNarration = z.output<typeof sceneBeatNarrationSchema>;
+export type SceneBeatViewshed = z.output<typeof sceneBeatViewshedSchema>;
 export type SceneBeat = z.output<typeof sceneBeatSchema>;
 export type StepScene = z.output<typeof stepSceneSchema>;
 export type StepSeed = z.output<typeof stepSchema>;

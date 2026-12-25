@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { validateRegionRegistry } from "../../history/regions";
 import type { SeedDataInput } from "../../seed/schema";
 import { validateSeedData } from "../../seed/validate";
 import { KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS, matchClaimsToBriefClaims, parseKamakuraBrief, requireBriefClaims, type BriefClaim, type KamakuraBrief } from "../kamakuraBrief";
+import { kamakuraHeightClaimFileNames, loadKamakuraHeightBriefs } from "../kamakuraHeightClaims";
 import { renderScenarioReviewHtml } from "../reviewHtml";
 
 function loadBrief(): string {
@@ -27,19 +28,14 @@ function loadK4SceneBrief(): string {
   return readFileSync(path.resolve(__dirname, "../../../../tmp/k4-scene-claims.md"), "utf8");
 }
 
+const HEIGHT_BRIEF_DIR = path.resolve(__dirname, "../../../../docs/research/kamakura-1333-height");
+
 function loadHeightBrief(fileName: string): string {
-  return readFileSync(path.resolve(__dirname, "../../../../docs/research/kamakura-1333-height", fileName), "utf8");
+  return readFileSync(path.join(HEIGHT_BRIEF_DIR, fileName), "utf8");
 }
 
-const HEIGHT_BRIEF_FILES = [
-  "claims-primary.md",
-  "claims-sites.md",
-  "claims-scholarship.md",
-  "claims-kiro-measurements.md",
-] as const;
-
 function loadHeightBriefs(): KamakuraBrief[] {
-  return HEIGHT_BRIEF_FILES.map((fileName) => parseKamakuraBrief(loadHeightBrief(fileName), { required: false }));
+  return loadKamakuraHeightBriefs(HEIGHT_BRIEF_DIR);
 }
 
 function testBriefClaim(id: string, assertion: string): BriefClaim {
@@ -174,6 +170,17 @@ describe("parseKamakuraBrief", () => {
     expect(k4.claims.find((claim) => claim.id === "KC4-01")?.aspect).toBe("location");
   });
 
+  it("高さの調査資料ディレクトリの claims-*.md をすべて読む", () => {
+    const expectedFileNames = readdirSync(HEIGHT_BRIEF_DIR).filter((fileName) => /^claims-.*\.md$/u.test(fileName)).sort();
+
+    expect(kamakuraHeightClaimFileNames(HEIGHT_BRIEF_DIR)).toEqual(expectedFileNames);
+    const briefs = loadKamakuraHeightBriefs(HEIGHT_BRIEF_DIR);
+    expect(briefs).toHaveLength(expectedFileNames.length);
+    const claimIds = briefs.flatMap((brief) => brief.claims.map((claim) => claim.id));
+    expect(claimIds).toEqual(expect.arrayContaining(["KH1-01", "KH4-06", "KH5-01", "KH5-02", "KH5-03"]));
+    expect(briefs.flatMap((brief) => brief.claims).every((claim) => claim.required === false)).toBe(true);
+  });
+
   it("OCR のみ・判読に不安・伝承・estimated/disputed を目印として判定できる", () => {
     const brief = parseKamakuraBrief(loadBrief());
     const byId = new Map(brief.claims.map((claim) => [claim.id, claim]));
@@ -214,6 +221,9 @@ describe("matchClaimsToBriefClaims", () => {
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KC4-13")).toBe(true);
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KH1-04")).toBe(true);
     expect(result.entries.some((entry) => entry.briefClaim?.id === "KH4-06")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KH5-01")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KH5-02")).toBe(true);
+    expect(result.entries.some((entry) => entry.briefClaim?.id === "KH5-03")).toBe(true);
     for (const id of KAMAKURA_BRIEF2_REVIEW_REQUIRED_IDS) {
       const briefClaim = brief2.claims.find((claim) => claim.id === id);
       expect(briefClaim, id).toBeDefined();
@@ -263,6 +273,7 @@ describe("renderScenarioReviewHtml", () => {
         ...parseKamakuraBrief(loadBrief2(), { required: false }).claims,
         ...parseKamakuraBrief(loadK3SupplementalBrief()).claims,
         ...parseKamakuraBrief(loadK4SceneBrief()).claims,
+        ...loadHeightBriefs().flatMap((brief) => brief.claims),
       ],
       chapters: baseBrief.chapters,
     };
@@ -300,6 +311,11 @@ describe("renderScenarioReviewHtml", () => {
     expect(fallSection).toContain("部隊: 守り手 金沢越後左近太夫将監 3万余騎 守る d_m 195");
     expect(fallSection).toContain("戦闘: 粧坂 d_m 150");
     expect(fallSection).toContain("範囲: 標高15 m以下 約0.8 km 1830〜2630");
+    expect(fallSection).toContain("focus: profile / subtitle: 粧坂と極楽寺の切通は、道の両側が高い。州崎には、その高みがない。");
+    expect(fallSection).toContain("focus: map / subtitle: 霊山の上からは町と由比ヶ浜が見える。七里ヶ浜は稲村ヶ崎の陰で見えない（地形の試算）。");
+    expect(fallSection).toContain("viewshed: kamakura-ryozen / label: 霊山の頂から見える範囲（地形の試算）");
+    expect(fallSection).toMatch(/音声: \/audio\/scenes\/kamakura\/fall-1333\/beat-01\.mp3（\d+(?:\.\d+)?秒）/);
+    expect(fallSection.match(/音声: \/audio\/scenes\/kamakura\/fall-1333\/beat-\d{2}\.mp3（\d+(?:\.\d+)?秒）/g)).toHaveLength(11);
   });
 
   it("シーンのコマに reading の本文・出典・claim_ids を出し、brief 行がある id は assertion と並べる", () => {

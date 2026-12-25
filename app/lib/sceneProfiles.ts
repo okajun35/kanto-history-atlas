@@ -1,6 +1,6 @@
 import { buildProfileChartGeometry, type ProfileChartGeometry, type ProfileChartSample } from "./terrain/profileChart";
 import { unitBadgeParts } from "./sceneMapItems";
-import type { SceneBeat, SceneBeatProfile, SceneProfileBattle, SceneProfileRange, SceneProfileUnit } from "./seed/schema";
+import type { SceneBeat, SceneBeatProfile, SceneProfileBattle, SceneProfileRange, SceneProfileUnit, StepScene } from "./seed/schema";
 
 export interface SceneProfileElevationProfile {
   slug: string;
@@ -8,6 +8,19 @@ export interface SceneProfileElevationProfile {
   statistics: {
     total_length_m: number;
   };
+}
+
+export function collectSceneProfileSlugs(scene: Pick<StepScene, "beats"> | null | undefined): string[] {
+  const slugs: string[] = [];
+  const seen = new Set<string>();
+  for (const beat of scene?.beats ?? []) {
+    for (const profile of beat.profiles ?? []) {
+      if (seen.has(profile.profile_slug)) continue;
+      seen.add(profile.profile_slug);
+      slugs.push(profile.profile_slug);
+    }
+  }
+  return slugs;
 }
 
 type ElevationSample = Pick<ProfileChartSample, "d_m" | "elev_m">;

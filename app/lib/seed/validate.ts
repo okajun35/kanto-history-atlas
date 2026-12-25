@@ -469,6 +469,13 @@ export function validateSeedData(
           }
         });
 
+        if (beat.focus !== undefined && beat.subtitle === undefined) {
+          add(`${beatPath}.focus`, "focus を指定するコマには subtitle を指定してください");
+        }
+        if (beat.focus === "profile" && (beat.profiles ?? []).length === 0) {
+          add(`${beatPath}.focus`, "focus が profile のコマには profiles を指定してください");
+        }
+
         if (beat.reading) {
           const readingPath = `${beatPath}.reading`;
           const seenReadingSourceSlugs = new Set<string>();

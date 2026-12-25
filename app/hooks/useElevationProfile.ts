@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { terrainProfileOutputSchema, type TerrainProfileOutput } from "@/lib/terrain/profileOutputSchema";
+import { sharedTerrainProfileCache } from "@/lib/terrainProfileCache";
+import type { TerrainProfileOutput } from "@/lib/terrain/profileOutputSchema";
 
 export type ElevationProfileLoadState = "idle" | "loading" | "ready" | "error";
 
@@ -18,49 +19,47 @@ export interface ElevationProfilesState {
   errorMessage: string | null;
 }
 
-type LoadedProfilesState =
-  | { key: string; status: "ready"; profiles: TerrainProfileOutput[] }
-  | { key: string; status: "error"; errorMessage: string };
-
-async function fetchTerrainProfile(profileSlug: string, signal: AbortSignal): Promise<TerrainProfileOutput> {
-  const response = await fetch(`/data/terrain/profiles/${encodeURIComponent(profileSlug)}.json`, { signal });
-  if (!response.ok) throw new Error(`断面データを取得できませんでした (${response.status})`);
-  const json = (await response.json()) as unknown;
-  const parsed = terrainProfileOutputSchema.safeParse(json);
-  if (!parsed.success) throw new Error("断面データの形式が正しくありません");
-  if (parsed.data.slug !== profileSlug) throw new Error("断面データの slug が一致しません");
-  return parsed.data;
+interface UseElevationProfilesOptions {
+  includePartial?: boolean;
 }
 
-export function useElevationProfiles(profileSlugs: readonly string[]): ElevationProfilesState {
+export function useElevationProfiles(
+  profileSlugs: readonly string[],
+  { includePartial = false }: UseElevationProfilesOptions = {},
+): ElevationProfilesState {
   const requestKey = profileSlugs.join("\n");
-  const [loadedState, setLoadedState] = useState<LoadedProfilesState | null>(null);
+  const [, setCacheVersion] = useState(0);
 
   useEffect(() => {
     if (!requestKey) return;
-    const slugs = requestKey.split("\n");
-    const abortController = new AbortController();
-    Promise.all(slugs.map((slug) => fetchTerrainProfile(slug, abortController.signal)))
-      .then((profiles) => {
-        if (!abortController.signal.aborted) {
-          setLoadedState({ key: requestKey, status: "ready", profiles });
-        }
-      })
-      .catch((error: unknown) => {
-        if (abortController.signal.aborted) return;
-        setLoadedState({
-          key: requestKey,
-          status: "error",
-          errorMessage: error instanceof Error ? error.message : "断面データを読み込めませんでした",
-        });
-      });
-    return () => abortController.abort();
+    let cancelled = false;
+    const notify = () => {
+      if (!cancelled) setCacheVersion((version) => version + 1);
+    };
+    for (const profileSlug of requestKey.split("\n")) {
+      void sharedTerrainProfileCache.load(profileSlug).then(notify, notify);
+    }
+    return () => {
+      cancelled = true;
+    };
   }, [requestKey]);
 
   if (!requestKey) return { profiles: [], loadState: "idle", errorMessage: null };
-  if (loadedState?.key !== requestKey) return { profiles: [], loadState: "loading", errorMessage: null };
-  if (loadedState.status === "error") return { profiles: [], loadState: "error", errorMessage: loadedState.errorMessage };
-  return { profiles: loadedState.profiles, loadState: "ready", errorMessage: null };
+  const slugs = requestKey.split("\n");
+  const entries = slugs.map((profileSlug) => sharedTerrainProfileCache.getEntry(profileSlug));
+  const readyProfiles = entries.flatMap((entry) => (entry?.status === "ready" ? [entry.profile] : []));
+  const errorEntry = entries.find((entry) => entry?.status === "error");
+  if (errorEntry?.status === "error") {
+    return {
+      profiles: includePartial ? readyProfiles : [],
+      loadState: "error",
+      errorMessage: errorEntry.errorMessage,
+    };
+  }
+  if (entries.every((entry) => entry?.status === "ready")) {
+    return { profiles: readyProfiles, loadState: "ready", errorMessage: null };
+  }
+  return { profiles: includePartial ? readyProfiles : [], loadState: "loading", errorMessage: null };
 }
 
 export function useElevationProfile(profileSlug: string | null): ElevationProfileState {

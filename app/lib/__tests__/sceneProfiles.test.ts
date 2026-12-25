@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildSceneProfileA11yText,
+  collectSceneProfileSlugs,
   buildSceneProfileChartModel,
   effectiveSceneCaptionTab,
   formatSceneProfileDistance,
@@ -53,6 +54,20 @@ function profile(samples: Array<{ d_m: number; elev_m: number | null }>, totalLe
     statistics: { total_length_m: totalLength },
   };
 }
+
+describe("collectSceneProfileSlugs", () => {
+  it("シーンの全コマから重複しない断面 slug をコマ順に集める", () => {
+    const scene = {
+      beats: [
+        { profiles: [{ profile_slug: "first" }, { profile_slug: "shared" }] },
+        {},
+        { profiles: [{ profile_slug: "shared" }, { profile_slug: "last" }] },
+      ],
+    } as Parameters<typeof collectSceneProfileSlugs>[0];
+
+    expect(collectSceneProfileSlugs(scene)).toEqual(["first", "shared", "last"]);
+  });
+});
 
 describe("interpolateElevationAtDistance", () => {
   it("sample の間を線形補間し、端の外では端の有効値を使う", () => {
