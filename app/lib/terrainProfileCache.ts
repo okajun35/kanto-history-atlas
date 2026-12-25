@@ -46,8 +46,8 @@ export class TerrainProfileCache {
   load(profileSlug: string): Promise<TerrainProfileOutput> {
     const entry = this.entries.get(profileSlug);
     if (entry?.status === "ready") return Promise.resolve(entry.profile);
-    if (entry?.status === "error") return Promise.reject(new Error(entry.errorMessage));
     if (entry?.status === "loading") return entry.promise;
+    // error のときは読み直す（一時的な通信の失敗をページを開き直すまで持ち越さない）
 
     let resolvePromise!: (profile: TerrainProfileOutput) => void;
     let rejectPromise!: (reason: Error) => void;

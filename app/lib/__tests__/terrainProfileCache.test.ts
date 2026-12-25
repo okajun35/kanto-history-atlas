@@ -90,3 +90,20 @@ describe("TerrainProfileCache", () => {
     expect(cache.getEntry("missing-profile")).toMatchObject({ status: "error", errorMessage: "network error" });
   });
 });
+
+describe("TerrainProfileCache の読み直し", () => {
+  it("失敗した slug は、次に load したときに読み直す", async () => {
+    const fetchProfile = vi
+      .fn<(slug: string) => Promise<TerrainProfileOutput>>()
+      .mockRejectedValueOnce(new Error("network error"))
+      .mockResolvedValueOnce(testProfile("flaky-profile"));
+    const cache = new TerrainProfileCache({ concurrency: 4, fetchProfile });
+
+    await expect(cache.load("flaky-profile")).rejects.toThrow("network error");
+    expect(cache.getEntry("flaky-profile")).toMatchObject({ status: "error" });
+
+    await expect(cache.load("flaky-profile")).resolves.toMatchObject({ slug: "flaky-profile" });
+    expect(fetchProfile).toHaveBeenCalledTimes(2);
+    expect(cache.getEntry("flaky-profile")).toMatchObject({ status: "ready" });
+  });
+});
