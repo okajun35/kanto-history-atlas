@@ -2277,7 +2277,7 @@ select {
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgb(255 254 250 / 35%);
+  background: rgb(255 254 250 / 55%);
   pointer-events: none;
 }
 
@@ -2314,7 +2314,7 @@ select {
 .scene-focused-subtitle {
   margin: 0;
   color: var(--ink);
-  font-size: 19px;
+  font-size: clamp(18px, 1.25vw, 24px);
   font-weight: 700;
   line-height: 1.55;
 }
@@ -2376,6 +2376,11 @@ select {
 
 .scene-focused-details .scene-caption-label {
   font-size: 15px;
+}
+
+.scene-profile-chart--focus {
+  width: auto;
+  height: auto;
 }
 
 .scene-profile-chart--focus .scene-profile-y-tick,
@@ -2459,6 +2464,7 @@ select {
     transform: translateX(-50%);
     flex-wrap: wrap;
     align-items: flex-start;
+    justify-content: center;
     gap: 8px 12px;
     animation: scene-focus-fade-in 250ms ease-out;
   }
@@ -2471,7 +2477,7 @@ select {
   }
 
   .scene-profiles-panel--focused .scene-profile-chart-block {
-    flex: 1 1 260px;
+    flex: 0 0 auto;
     min-width: 0;
     margin-bottom: 0;
   }

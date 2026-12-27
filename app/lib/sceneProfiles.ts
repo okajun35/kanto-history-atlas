@@ -23,6 +23,34 @@ export function collectSceneProfileSlugs(scene: Pick<StepScene, "beats"> | null 
   return slugs;
 }
 
+export function sceneSingleProfileMapEnabled({
+  sceneActive,
+  focus,
+}: {
+  sceneActive: boolean;
+  focus: SceneBeat["focus"] | undefined;
+}): boolean {
+  return !(sceneActive && focus === "map");
+}
+
+export function sceneMapProfileLineSlugs({
+  sceneActive,
+  focus,
+  beatProfileSlugs,
+  stepProfileSlugs,
+  profileRevealOpen,
+}: {
+  sceneActive: boolean;
+  focus: SceneBeat["focus"] | undefined;
+  beatProfileSlugs: readonly string[];
+  stepProfileSlugs: readonly string[];
+  profileRevealOpen: boolean;
+}): readonly string[] | null {
+  if (!sceneActive) return null;
+  if (focus === "map") return profileRevealOpen ? beatProfileSlugs : [];
+  return beatProfileSlugs.length > 0 ? beatProfileSlugs : stepProfileSlugs;
+}
+
 type ElevationSample = Pick<ProfileChartSample, "d_m" | "elev_m">;
 
 function nearestValidSample(samples: readonly ElevationSample[], distanceM: number): ElevationSample & { elev_m: number } {

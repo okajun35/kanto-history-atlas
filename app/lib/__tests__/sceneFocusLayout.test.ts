@@ -8,6 +8,7 @@ import SceneMapProfileReveal, { sceneMapProfileRevealOpen } from "../../componen
 import SceneProfilesPanel from "../../components/atlas/SceneProfilesPanel";
 import type { ChapterSceneState } from "../chapterScene";
 import type { SceneBeatProfile, SiteSeed, SourceSeed, StepSeed } from "../seed/schema";
+import { layoutFocusedSceneProfiles } from "../sceneFocusLayout";
 import type { SceneProfileElevationProfile } from "../sceneProfiles";
 
 const sites: SiteSeed[] = [
@@ -238,16 +239,107 @@ describe("focus profile の断面パネルと幕", () => {
 
     expect(html).toContain("scene-profiles-panel--focused");
     expect((html.match(/scene-profile-chart-block/g) ?? [])).toHaveLength(3);
-    expect((html.match(/viewBox="0 0 380 240"/g) ?? [])).toHaveLength(3);
+    expect((html.match(/viewBox="0 0 368 240"/g) ?? [])).toHaveLength(3);
     expect(html).toContain("scene-profile-chart--focus");
     expect(html).toContain("を拡大");
     expect(html).toContain("部隊の位置と高さは想定です。");
+  });
+
+  it("1枚では幅を中身に合わせ、SVG を viewBox と同じ px サイズで出す", () => {
+    const html = renderToStaticMarkup(
+      createElement(SceneProfilesPanel, {
+        definitions: [focusProfileDefinition(1)],
+        profiles: [profileOutput("test-profile-1")],
+        loadState: "ready",
+        errorMessage: null,
+        presentation: "focused",
+      }),
+    );
+
+    expect(html).toContain("scene-profiles-panel--focused-count-1");
+    expect(html).toMatch(/width:662px/);
+    expect(html).toContain('viewBox="0 0 640 240"');
+    expect(html).toContain('width="640"');
+    expect(html).toContain('height="240"');
   });
 
   it("focus profile では幕を出し、focus map と focus 無しでは出さない", () => {
     expect(renderToStaticMarkup(createElement(SceneFocusBackdrop, { focus: "profile" }))).toContain("scene-focus-backdrop");
     expect(renderToStaticMarkup(createElement(SceneFocusBackdrop, { focus: "map" }))).toBe("");
     expect(renderToStaticMarkup(createElement(SceneFocusBackdrop, { focus: undefined }))).toBe("");
+  });
+});
+
+describe("layoutFocusedSceneProfiles", () => {
+  const captionHeight = 210;
+
+  it.each([
+    { count: 1, chartWidth: 640, panelWidth: 662 },
+    { count: 2, chartWidth: 640, panelWidth: 1314 },
+  ])("1・2枚ではグラフを 640px までに収め、パネルを内容幅に合わせる", ({ count, chartWidth, panelWidth }) => {
+    const layout = layoutFocusedSceneProfiles({ chartCount: count, viewportWidth: 1920, viewportHeight: 1080, captionHeight });
+
+    expect(layout.chartWidth).toBe(chartWidth);
+    expect(layout.chartWidth).toBeLessThanOrEqual(640);
+    expect(layout.panelWidth).toBe(panelWidth);
+  });
+
+  it("3枚では従来の 1200px 幅のパネルに 380px までのグラフを並べる", () => {
+    const layout = layoutFocusedSceneProfiles({ chartCount: 3, viewportWidth: 1920, viewportHeight: 1080, captionHeight });
+
+    expect(layout.panelWidth).toBe(1200);
+    expect(layout.chartWidth).toBe(380);
+    expect(layout.chartWidth).toBeLessThanOrEqual(640);
+  });
+
+  it("幅 900px では 2枚を画面内に並べられる幅に縮める", () => {
+    const layout = layoutFocusedSceneProfiles({ chartCount: 2, viewportWidth: 900, viewportHeight: 700, captionHeight });
+
+    expect(layout.chartWidth).toBe(417);
+    expect(layout.panelWidth).toBe(868);
+    expect(layout.panelWidth).toBeLessThanOrEqual(900 - 32);
+  });
+
+  it("1・2・3枚で文字の表示倍率をそろえ、12〜16px に収める", () => {
+    const layouts = [1, 2, 3].map((chartCount) =>
+      layoutFocusedSceneProfiles({ chartCount, viewportWidth: 1920, viewportHeight: 1080, captionHeight }),
+    );
+
+    for (const layout of layouts) {
+      const fontSizes = Object.values(layout.fontSizesPx);
+      expect(layout.textScale).toBe(1);
+      expect(Math.min(...fontSizes)).toBeGreaterThanOrEqual(12);
+      expect(Math.max(...fontSizes)).toBeLessThanOrEqual(16);
+    }
+    expect(layouts[0].fontSizesPx).toEqual(layouts[1].fontSizesPx);
+    expect(layouts[1].fontSizesPx).toEqual(layouts[2].fontSizesPx);
+  });
+
+  it("パネルの下端と字幕バーの上端の間を 16px 以上空ける", () => {
+    const viewportHeight = 1080;
+    const layout = layoutFocusedSceneProfiles({ chartCount: 1, viewportWidth: 1920, viewportHeight, captionHeight });
+    const panelBottom = 16 + layout.panelMaxHeight;
+    const captionTop = viewportHeight - 24 - captionHeight;
+
+    expect(captionTop - panelBottom).toBeGreaterThanOrEqual(16);
+  });
+
+  it("低い画面ではグラフの高さを縮め、160px でも収まらなければスクロールにする", () => {
+    const shrunk = layoutFocusedSceneProfiles({ chartCount: 1, viewportWidth: 1280, viewportHeight: 560, captionHeight: 180 });
+    expect(shrunk.chartHeight).toBe(186);
+    expect(shrunk.scrollable).toBe(false);
+
+    const scrolling = layoutFocusedSceneProfiles({ chartCount: 1, viewportWidth: 1280, viewportHeight: 520, captionHeight: 180 });
+    expect(scrolling.chartHeight).toBe(160);
+    expect(scrolling.scrollable).toBe(true);
+  });
+
+  it("実測したグラフ以外の高さを使って、必要なときだけスクロールにする", () => {
+    const input = { chartCount: 2, viewportWidth: 1280, viewportHeight: 800, captionHeight: 444 } as const;
+    expect(layoutFocusedSceneProfiles(input).chartHeight).toBe(162);
+    const measured = layoutFocusedSceneProfiles({ ...input, nonChartHeight: 124 });
+    expect(measured.chartHeight).toBe(176);
+    expect(measured.scrollable).toBe(false);
   });
 });
 

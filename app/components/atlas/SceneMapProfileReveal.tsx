@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { SceneBeatProfile } from "@/lib/seed/schema";
 import type { SceneProfileElevationProfile } from "@/lib/sceneProfiles";
@@ -18,6 +18,7 @@ interface SceneMapProfileRevealProps {
   loadState: SceneProfilesLoadState;
   errorMessage: string | null;
   initialOpen?: boolean;
+  onOpenChange?(open: boolean): void;
 }
 
 export function sceneMapProfileRevealOpen(selection: SceneMapProfileRevealSelection, beatKey: string): boolean {
@@ -31,9 +32,14 @@ export default function SceneMapProfileReveal({
   loadState,
   errorMessage,
   initialOpen = false,
+  onOpenChange,
 }: SceneMapProfileRevealProps) {
   const [selection, setSelection] = useState<SceneMapProfileRevealSelection>({ beatKey, open: initialOpen });
   const open = sceneMapProfileRevealOpen(selection, beatKey);
+
+  useEffect(() => {
+    return () => onOpenChange?.(false);
+  }, [beatKey, onOpenChange]);
 
   return (
     <>
@@ -41,7 +47,11 @@ export default function SceneMapProfileReveal({
         type="button"
         className="scene-map-profile-reveal-button"
         aria-expanded={open}
-        onClick={() => setSelection({ beatKey, open: !open })}
+        onClick={() => {
+          const nextOpen = !open;
+          setSelection({ beatKey, open: nextOpen });
+          onOpenChange?.(nextOpen);
+        }}
       >
         断面を見る
       </button>

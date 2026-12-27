@@ -115,6 +115,8 @@ export default function SceneProfileChart({ model, showDistanceTicks = false, la
   return (
     <svg
       className={`scene-profile-chart${showDistanceTicks ? " scene-profile-chart--zoom" : ""}${largeText ? " scene-profile-chart--focus" : ""}${onChartClick ? " scene-profile-chart--clickable" : ""}`}
+      width={largeText ? chart.width : undefined}
+      height={largeText ? chart.height : undefined}
       viewBox={`0 0 ${chart.width} ${chart.height}`}
       aria-hidden="true"
       focusable="false"
