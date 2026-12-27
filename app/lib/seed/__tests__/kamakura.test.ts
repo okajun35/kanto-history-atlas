@@ -99,7 +99,7 @@ const coordinateExpectations: Array<[string, string, number]> = [
 ];
 
 describe("data/seed/kamakura.json", () => {
-  it("鎌倉地域の検証を通る draft シナリオである", () => {
+  it("鎌倉地域の検証を通る published シナリオである", () => {
     const result = validateSeedData(loadKamakuraSeed(), regionValidation.data, { terrainProfiles: kamakuraProfiles, radialSections: kamakuraRadials });
     expect(result).toMatchObject({ ok: true, errors: [] });
     if (!result.ok) throw new Error("kamakura seed must validate");
@@ -107,13 +107,13 @@ describe("data/seed/kamakura.json", () => {
     expect(result.data.scenario).toMatchObject({
       slug: "kamakura-natural-fortress",
       region_slug: "kamakura",
-      publish_status: "draft",
+      publish_status: "published",
       start_year: 1063,
       end_year: 1333,
     });
     expect(result.data.steps).toHaveLength(6);
-    expect(result.data.sites.every((site) => site.publish_status === "draft")).toBe(true);
-    expect(result.data.events.every((event) => event.publish_status === "draft")).toBe(true);
+    expect(result.data.sites.every((site) => site.publish_status === "published")).toBe(true);
+    expect(result.data.events.every((event) => event.publish_status === "published")).toBe(true);
   });
 
   it("章 K01〜K06、決定済みの display_year と event_slug を持つ", () => {
@@ -236,7 +236,7 @@ describe("data/seed/kamakura.json", () => {
       expect(eventsBySlug.get(slug)).toMatchObject({
         start_date: "1333",
         date_precision: "year",
-        publish_status: "draft",
+        publish_status: "published",
         parent_event_slug: "nitta-attack-1333",
       });
     }

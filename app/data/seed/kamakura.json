@@ -13,7 +13,7 @@
       ],
       "zoom": 13.5
     },
-    "publish_status": "draft",
+    "publish_status": "published",
     "intro": {
       "question": "なぜ頼朝は鎌倉を政治拠点に選び、なぜその政権は滅亡したのか。",
       "overview": "鎌倉は、源氏ゆかりの地であると同時に、三方を丘陵に囲まれ南に海が開ける地形の中にあった。頼朝はこの地に拠点を置き、御家人の宿所が集まる政治都市が育ち、丘陵を越える切通や海につながる港が整えられた。一方、1333年には多数の武士を集めた攻め手が峰や口を押さえ、幕府は滅びた。地形の有利さと限界を、章ごとの問い、東西・南北の断面、全方位断面でたどる。",
@@ -561,7 +561,7 @@
       "lat": 35.323846,
       "location_basis": "original_site",
       "description": "治承4年（1180）、頼朝が由比郷にあった八幡宮を小林郷の北山に移したと『吾妻鏡』が記す社。県の解説は、1180年に現在地に造営され、参道の若宮大路とともに鎌倉の中心軸になったとする。点は現在の境内の代表点。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "okura-bakufu-monument",
@@ -571,7 +571,7 @@
       "lat": 35.32447924,
       "location_basis": "monument",
       "description": "頼朝が治承4年12月に移り住んだ大倉郷の御所（大倉御所）を記念する碑。碑は大正期に建てられたもので、御所の範囲や建物の位置を示すものではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "wakamiya-oji-dankazura-monument",
@@ -581,7 +581,7 @@
       "lat": 35.31975441,
       "location_basis": "monument",
       "description": "鶴岡八幡宮から由比ヶ浜へ向かう若宮大路の段葛に建つ碑。若宮大路は国史跡、段葛は県指定史跡。道は線だが、このデータには線が無いため碑の点で示す。点は碑の位置で、道の遺構や範囲ではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "yuigahama",
@@ -591,7 +591,7 @@
       "lat": 35.31002589,
       "location_basis": "estimated",
       "description": "鎌倉の南に開く現在の海岸。『吾妻鏡』には「由比浦」として出る。点は景観百選の代表点で、中世の海岸線の位置は確かめていない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "inamuragasaki-monument",
@@ -601,7 +601,7 @@
       "lat": 35.30271866,
       "location_basis": "monument",
       "description": "鎌倉の西の海に突き出た岬。1934年に「稲村ヶ崎（新田義貞徒渉伝説地）」として国史跡に指定。新田義貞が干潟を渡った話は伝承として扱う。点は大正期に建てられた碑の位置で、遺構や範囲ではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-kobukurozaka",
@@ -611,7 +611,7 @@
       "lat": 35.32752241,
       "location_basis": "estimated",
       "description": "鶴岡八幡宮の北から山内方面へ抜ける坂。『梅松論』の「袋坂」、『太平記』の「巨福呂坂」は1333年の攻め口として出る。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-asaina",
@@ -621,7 +621,7 @@
       "lat": 35.32664139,
       "location_basis": "estimated",
       "description": "鎌倉と六浦を結ぶ切通。市の解説は『吾妻鏡』の六浦路にあたる道筋と考え、仁治2年（1241）から北条泰時の監督で工事が行われたとする。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-nagoe",
@@ -631,7 +631,7 @@
       "lat": 35.3083677,
       "location_basis": "estimated",
       "description": "鎌倉の南東、三浦半島方面へ抜ける切通。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-kamegayatsu",
@@ -641,7 +641,7 @@
       "lat": 35.33009674,
       "location_basis": "estimated",
       "description": "扇ガ谷から山ノ内へ抜ける坂。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-kewaizaka",
@@ -651,7 +651,7 @@
       "lat": 35.32607895,
       "location_basis": "estimated",
       "description": "鎌倉の北西の出入口。『太平記』は新田義貞の本隊がここから攻めたと記す（軍記）。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-daibutsu",
@@ -661,7 +661,7 @@
       "lat": 35.31859818,
       "location_basis": "estimated",
       "description": "長谷・常盤から西へ抜ける切通。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kiridoshi-gokurakuji",
@@ -671,7 +671,7 @@
       "lat": 35.3092422,
       "location_basis": "estimated",
       "description": "鎌倉の西の出入口。1333年の攻防で『太平記』『梅松論』の両方に出る。国史跡ではなく、歴史の道百選の選定箇所にも含まれない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "yui-wakamiya",
@@ -681,7 +681,7 @@
       "lat": 35.312576,
       "location_basis": "estimated",
       "description": "『吾妻鏡』は、鶴岡の社がもと康平6年（1063）に源頼義によって由比郷に勧請されたと伝える。この地をその場所とするのは昭和2年の碑の比定で、確かめた発掘資料は無い。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "jufukuji",
@@ -691,7 +691,7 @@
       "lat": 35.324337,
       "location_basis": "estimated",
       "description": "県の解説は、頼朝の父義朝の館跡とされる地に1200年に建てられた寺とする。『吾妻鏡』治承4年10月7日条の「亀谷御旧跡」と同じ場所かは、確かめた資料に明記が無い。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "wakaejima-monument",
@@ -701,7 +701,7 @@
       "lat": 35.30080954,
       "location_basis": "monument",
       "description": "貞永元年（1232）に船の着岸の便のため築かれた港の跡。国史跡。点は碑の位置で、築港遺構の範囲ではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "toshoji-ato",
@@ -711,7 +711,7 @@
       "lat": 35.320463,
       "location_basis": "ruins",
       "description": "北条得宗家の氏寺の跡。1333年5月22日に北条高時らが自害した場所とされ、国史跡。発掘で元弘3年に存在したと推定される遺構が確認されている。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "suzaki-battlefield-monument",
@@ -721,7 +721,7 @@
       "lat": 35.33506365,
       "location_basis": "monument",
       "description": "1956年建立の碑。碑文は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃ったと書く。『太平記』は、赤橋守時が州崎の敵に向かったと書く。点は碑の位置で、戦場の範囲ではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "butsuhoji-ato",
@@ -731,7 +731,7 @@
       "lat": 35.30735768,
       "location_basis": "ruins",
       "description": "極楽寺切通の南の霊山にある寺院跡で国史跡。文化庁は、元弘3年の鎌倉攻め関係史料に「鎌倉霊山寺」とあり一帯は激戦地の一つだったとする。切通を見下ろす五合桝の土塁も鎌倉期の防御施設と考えられている。点は国指定文化財等データベースの地図の点で、遺構の範囲や中心ではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "isshomasu-iseki",
@@ -741,7 +741,7 @@
       "lat": 35.31460511,
       "location_basis": "ruins",
       "description": "極楽寺地区と大仏切通を結ぶ尾根の道を見張る、土塁で囲まれた13世紀後半〜14世紀前半頃の城郭遺構で国史跡（標高約86 m）。点は国指定文化財等データベースの地図の点で、遺構の範囲や中心ではない。",
-      "publish_status": "draft"
+      "publish_status": "published"
     }
   ],
   "events": [
@@ -754,7 +754,7 @@
       "japanese_date": "康平6年8月",
       "site_slug": "yui-wakamiya",
       "summary": "『吾妻鏡』は、前九年合戦の際に源頼義が石清水八幡を由比郷に勧請し、永保元年（1081）に義家が修復したと、1180年の記事の中で伝える。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "yoritomo-enters-kamakura-1180",
@@ -765,7 +765,7 @@
       "japanese_date": "治承4年10月6日",
       "site_slug": null,
       "summary": "『吾妻鏡』は10月6日に頼朝が相模国に着き民家を宿所としたと記し、翌7日には鶴岡を遥拝し、父義朝の亀谷の旧跡を訪れたと記す。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "tsurugaoka-relocated-1180",
@@ -776,7 +776,7 @@
       "japanese_date": "治承4年10月12日",
       "site_slug": "tsurugaoka-hachimangu",
       "summary": "頼朝は祖先をまつるため、由比郷の八幡宮を小林郷の北山に移した。まず茅葺きの仮の社殿とした。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "okura-gosho-1180",
@@ -787,7 +787,7 @@
       "japanese_date": "治承4年12月12日",
       "site_slug": "okura-bakufu-monument",
       "summary": "10月に工事を始めた大倉郷の新しい御所に頼朝が移り、311人が出仕した。御家人も宿所を構え、東国の人々が頼朝を「鎌倉主」として推したと『吾妻鏡』は記す。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "wakamiya-oji-road-1182",
@@ -798,7 +798,7 @@
       "japanese_date": "養和2年（寿永元年）3月15日",
       "site_slug": "wakamiya-oji-dankazura-monument",
       "summary": "政子の懐妊の祈りとして、鶴岡の社頭から由比浦まで道をつくった。頼朝が自ら指図し、北条時政らが土石を運んだと『吾妻鏡』は記す。この道を若宮大路・段葛とするのは後の解説・碑による。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "wakaejima-1232",
@@ -809,7 +809,7 @@
       "japanese_date": "貞永元年7月12日〜8月9日",
       "site_slug": "wakaejima-monument",
       "summary": "勧進聖の往阿弥陀仏の申請で、船の着岸の不便をなくすため和賀江島を築くことになり、北条泰時が協力した。7月15日に着工し、8月9日に完成したと『吾妻鏡』は記す。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "rokuura-road-1241",
@@ -820,7 +820,7 @@
       "japanese_date": "仁治元年11月30日（議定）、仁治2年4月5日（着工）",
       "site_slug": "kiridoshi-asaina",
       "summary": "鎌倉と六浦津の間に道を通すことを決め、御家人に工区を割り当てた。翌年4月に着工し、北条泰時が現場に臨んだ。工事が遅れたとき泰時は自分の馬で土石を運ばせたと『吾妻鏡』は記す。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "nitta-attack-1333",
@@ -831,7 +831,7 @@
       "japanese_date": "元弘3年5月18日",
       "site_slug": null,
       "summary": "『太平記』『梅松論』とも、5月18日に新田義貞らの軍勢が鎌倉へ攻め寄せ、22日まで切通などの出入口で戦いが続いたと記す（どちらも軍記・史論）。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "gokuraku-front-1333",
@@ -843,7 +843,7 @@
       "site_slug": "kiridoshi-gokurakuji",
       "parent_event_slug": "nitta-attack-1333",
       "summary": "『太平記』は、大館宗氏・江田行義の軍が極楽寺の切通に向かったと記す。碑事典の「十一人塚」の碑文は、宗氏が5月19日に討たれたとする。21日夜に義貞が極楽寺坂へ向かう話は稲村ヶ崎の伝承につながる。軍記と碑文の記述として扱う。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kobukurozaka-front-1333",
@@ -855,7 +855,7 @@
       "site_slug": "kiridoshi-kobukurozaka",
       "parent_event_slug": "nitta-attack-1333",
       "summary": "『太平記』は堀口貞満・大島守之を巨福呂坂へ向かわせたと書く一方、州崎古戦場の碑は同じ2人が州崎口から攻めたとする。『梅松論』は袋坂などの口で戦いが続いたと書く。攻め口の食い違いを両方示す。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kewaizaka-front-1333",
@@ -867,7 +867,7 @@
       "site_slug": "kiridoshi-kewaizaka",
       "parent_event_slug": "nitta-attack-1333",
       "summary": "『太平記』は義貞・義助の本隊を粧坂から寄せたと書き、普恩寺信忍が粧坂で5日間昼夜戦ったと記す。鎌倉市はここが主戦場になったと説明する。軍記と後世の解説による場面として扱う。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "inamuragasaki-tide-1333",
@@ -878,7 +878,7 @@
       "japanese_date": "『太平記』元弘3年5月21日夜／『梅松論』5月18日",
       "site_slug": "inamuragasaki-monument",
       "summary": "稲村崎の海岸が急に干潟になり、新田勢が渡って鎌倉に入ったという話。『太平記』は義貞が太刀を海に投じて祈ったと書き、『梅松論』は太刀の話を書かず「仏神の加護」と人が言ったとする。伝承として扱う。",
-      "publish_status": "draft"
+      "publish_status": "published"
     },
     {
       "slug": "kamakura-bakufu-falls-1333",
@@ -889,7 +889,7 @@
       "japanese_date": "元弘3年5月22日",
       "site_slug": "toshoji-ato",
       "summary": "北条高時と一門は東勝寺（葛西ヶ谷）で自害し、幕府は滅亡した。鎌倉市の解説は、後醍醐天皇の挙兵、楠木正成らの挙兵、足利尊氏の離反、関東での新田義貞らの挙兵を経て滅亡に至ったとする。",
-      "publish_status": "draft"
+      "publish_status": "published"
     }
   ],
   "steps": [
@@ -3771,6 +3771,16 @@
     },
     {
       "entity_type": "event",
+      "entity_slug": "kewaizaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "5月18日、極楽寺の切通・巨福呂坂・粧坂の三方から攻め寄せたと書き、粧坂はそのうちの一つ（軍記物語の記述。既存 KC-90 と同じ節）",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
       "entity_slug": "kobukurozaka-front-1333",
       "claim_type": "tradition",
       "source_slug": "kcn-sisekihi",
@@ -3778,6 +3788,26 @@
       "assertion": "昭和31年（1956）3月建立の碑は、堀口貞満・大島守之が州崎口から攻め、赤橋守時が迎え撃って戦闘60数度の末に自刃したと書く。『太平記』（KC2-94）が堀口・大島を巨福呂坂に向かわせたとするのと、攻め口が食い違う。位置は寺分448付近",
       "certainty": "disputed",
       "aspect": "location"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kobukurozaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "taiheiki-10-wikisource",
+      "locator": "巻第十「71 鎌倉合戦事」",
+      "assertion": "5月18日、極楽寺の切通・巨福呂坂・粧坂の三方から攻め寄せたと書き、巨福呂坂はそのうちの一つ（軍記物語の記述。既存 KC-90 と同じ節）",
+      "certainty": "estimated",
+      "aspect": "date"
+    },
+    {
+      "entity_type": "event",
+      "entity_slug": "kobukurozaka-front-1333",
+      "claim_type": "tradition",
+      "source_slug": "baishoron-gunsho-13",
+      "locator": "『梅松論』152頁（コマ81）",
+      "assertion": "18日から22日まで、山内・袋坂・極楽寺の切通など鎌倉の口々で合戦が続いたと書く（軍記の記述）",
+      "certainty": "estimated",
+      "aspect": "date"
     },
     {
       "entity_type": "event",

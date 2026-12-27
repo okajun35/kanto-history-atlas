@@ -112,7 +112,7 @@ describe("parseKamakuraBrief", () => {
   it("KC2 の10列表を追加調査として読み、required=false にできる", () => {
     const brief = parseKamakuraBrief(loadBrief2(), { required: false });
 
-    expect(brief.claims).toHaveLength(100);
+    expect(brief.claims).toHaveLength(103);
     expect(brief.claims.find((claim) => claim.id === "KC2-94")).toMatchObject({
       entityType: "event",
       certainty: "estimated",
