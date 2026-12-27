@@ -377,6 +377,15 @@
   ],
   "scenarios": [
     {
+      "slug": "kamakura-natural-fortress",
+      "title": "鎌倉 ― 天然の要害の興亡",
+      "summary": "なぜ頼朝は鎌倉を政治拠点に選び、なぜその政権は滅亡したのか。源氏ゆかりの地、三方の山と南の海、切通と港、1333年の鎌倉攻めを、地形と史料の根拠を分けてたどる。",
+      "region_slug": "kamakura",
+      "start_year": 1063,
+      "end_year": 1333,
+      "publish_status": "published"
+    },
+    {
       "slug": "s06-black-ships",
       "title": "ペリーの黒船来航",
       "summary": "1853年と1854年、ペリーが率いるアメリカ艦隊が江戸湾に来航し、1854年に横浜で日米和親条約が結ばれた。浦賀・久里浜・横浜と、来航を受けて築かれた品川台場を、江戸末期の海岸線とあわせて見る。",
@@ -513,5 +522,22 @@
       }
     }
   ],
-  "radial_sections": []
+  "radial_sections": [
+    {
+      "slug": "kamakura-radial-tsurugaoka",
+      "region_slug": "kamakura",
+      "name": {
+        "ja": "鶴岡八幡宮から見た全方位",
+        "en": "All directions from Tsurugaoka Hachimangu"
+      }
+    },
+    {
+      "slug": "kamakura-radial-okura",
+      "region_slug": "kamakura",
+      "name": {
+        "ja": "大倉幕府旧蹟碑から見た全方位",
+        "en": "All directions from the Okura Bakufu monument"
+      }
+    }
+  ]
 }
